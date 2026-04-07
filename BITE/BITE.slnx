@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../BITE.Core/BITE.Core.csproj" />
+  <Project Path="BITE.Api.csproj" />
+</Solution>
