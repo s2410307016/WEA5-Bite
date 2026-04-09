@@ -5,10 +5,10 @@ using System.Text;
 
 namespace BITE.Core
 {
-    public class Adress
+    public class Address
     {
-        private int Id { get; set; }
-
+        private int Id { get; set; }    // is this FK for Restaurant? Otherwise, do we really need an ID for address?
+                                        // maybe use compound PK for DB
         public string Country { get; set; } = "";
 
         public string Street { get; set; } = "";
