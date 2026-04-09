@@ -15,7 +15,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BITE.Core\BITE.Core.csproj" />
+    <ProjectReference Include="..\Bite.Infrastructure\BITE.Infrastructure.csproj" />
+    <ProjectReference Include="..\BITE\BITE.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Core\" />
+    <Folder Include="Infrastructure\" />
+    <Folder Include="Api\" />
   </ItemGroup>
 
 </Project>

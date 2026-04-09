@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Core
+namespace BITE.Core.Entities
 {
     public class Coordinates
     {

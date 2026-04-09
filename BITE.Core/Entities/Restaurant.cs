@@ -1,6 +1,4 @@
-﻿using BITE.Core.Entities;
-
-namespace BITE.Core
+﻿namespace BITE.Core.Entities
 {
     public class Restaurant
     {
