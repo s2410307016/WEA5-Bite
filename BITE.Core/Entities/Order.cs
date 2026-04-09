@@ -1,9 +1,9 @@
-﻿using BITE.Core.Entities;
+﻿using BITE.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Core
+namespace BITE.Core.Entities
 {
     public class Order
     {
@@ -18,6 +18,8 @@ namespace BITE.Core
         public string? Note { get; set; }
 
         public Adress Adress { get; set; } = new Adress();
+
+        public List<OrderItem> Items { get; set; } = new();
 
         // Token? Link?
 

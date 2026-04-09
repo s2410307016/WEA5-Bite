@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="../BITE.Core/BITE.Core.csproj" />
+  <Project Path="../Bite.Infrastructure/BITE.Infrastructure.csproj" Id="25f38bdb-77f2-445e-a1a8-4a8fd56c23d0" />
+  <Project Path="../BITE.Tests/BITE.Tests.csproj" Id="073d6c9c-084d-41ba-9680-237b575d7d79" />
   <Project Path="BITE.Api.csproj" />
 </Solution>
