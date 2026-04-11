@@ -5,18 +5,20 @@ using System.Text;
 
 namespace BITE.Core.Interfaces
 {
-    internal interface IRestaurantRepository
+    public interface IRestaurantRepository
     {
-        Restaurant? GetById(int id);
+        //Restaurant? GetById(int id);
 
-        Restaurant? GetByName(string name);
+        //Restaurant? GetByName(string name);
 
-        IEnumerable<Restaurant> GetAll();
+        //IEnumerable<Restaurant> GetAll();
 
-        void Add(Restaurant restaurant);
+        //void Add(Restaurant restaurant);
 
-        void Update(Restaurant restaurant);
+        //void Update(Restaurant restaurant);
 
-        void Remove(Restaurant restaurant);
+        //void Remove(Restaurant restaurant);
+
+        Task<Restaurant?> GetByIdAsync(int id);
     }
 }
