@@ -28,11 +28,11 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
-  env_file:
-    - .env
-  volumes:
-    - ./scripts:/scripts
-  entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
+    env_file:
+      - .env
+    volumes:
+      - ./scripts:/scripts
+    entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
 
 networks:
   bite-network:

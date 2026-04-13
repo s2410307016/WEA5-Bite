@@ -1,0 +1,2 @@
+#force git to end all .sh files with the linux style line break "lf".
+*.sh text eol=lf
