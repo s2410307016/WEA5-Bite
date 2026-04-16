@@ -18,7 +18,7 @@ CREATE TABLE Address (
     Latitude DECIMAL(9,6),
     Longitude DECIMAL(9,6),
 
-    CONSTRAINT FK_Restaurant_Address
+    CONSTRAINT FK_Address_Restaurant
             FOREIGN KEY (RestaurantId)
             REFERENCES Restaurant(Id)
 );
@@ -40,7 +40,7 @@ CREATE TABLE Category (
     Name   NVARCHAR(255) NOT NULL,
     MenuId INT          NOT NULL,
 
-    CONSTRAINT FK_Restaurant_Address
+    CONSTRAINT FK_Category_Menu
             FOREIGN KEY (MenuId)
             REFERENCES Menu(Id)
 );
@@ -68,7 +68,7 @@ CREATE TABLE Orders (
     Note NVARCHAR(255),
     Street NVARCHAR(200) NOT NULL,
     City NVARCHAR(100) NOT NULL,
-    ZipCode NVARCHAR(20) NOT NULL
+    ZipCode NVARCHAR(20) NOT NULL,
 
     CONSTRAINT FK_Orders_Restaurant
             FOREIGN KEY (RestaurantId)
