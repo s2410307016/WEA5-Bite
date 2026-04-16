@@ -26,4 +26,12 @@ echo "Running init script..."
   -C \
   -i /scripts/02-create-tables.sql
 
+/opt/mssql-tools/bin/sqlcmd \
+  -S sqlserver \
+  -U sa \
+  -P "$SA_PASSWORD" \
+  -d biteDB \
+  -C \
+  -i /scripts/03-seed-data.sql
+
 echo "Database initialization completed."
