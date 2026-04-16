@@ -1,6 +1,8 @@
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
+    networks:
+      - bite-network
     container_name: bite-sqlserver
     environment:
       ACCEPT_EULA: "Y"
@@ -18,11 +20,20 @@ services:
       retries: 20
       start_period: 20s
 
-#  db-init:
-#    image: mcr.microsoft.com/mssql/server:2022-latest
-#    depends_on:
-#      sqlserver:
-#        condition: service_healthy
-#    volumes:
-#      - ./db:/db
-#    entrypoint: ["/bin/bash", "/db/init-db.sh"]
+  db-init:
+    image: mcr.microsoft.com/mssql-tools
+    networks:
+      - bite-network
+    container_name: db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - ./scripts:/scripts
+    entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
+
+networks:
+  bite-network:
+    name: bite-network
