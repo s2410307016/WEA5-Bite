@@ -2,14 +2,13 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Core.Entities
+namespace BITE.Core.Entities                        // List<DeliveryTerms> will be sorted ascending by MaxDistanceInKm -> when a client orders, we will iterate over the list and check if the distance is higher than the current element. if so -> next element. If the distance is higher than the highest MaxDistanceInKm -> the restaurant doesn't deliver to that address
 {
     public class DeliveryTerms                      // we need to think about how this will be input in the app
-    {                                               // I think we need a Dictionary that holds distance in km (key) and price (value) -> This way, we can provide the restaurant with more flexibility when entering the data.
-        public double DeliveryCosts { get; set; }   // this should be calculated in the app for each order.
-
-        public double MinimumValue { get; set; }
-
-        public double DistanceInKm { get; set; }
+    {
+        public int Id { get; set; }
+        public required double DeliveryCosts { get; set; }   // costs for distance <= MaxDistanceInKm -> final cost will be calculated in the app for each order.
+        public required double MinimumValue { get; set; }
+        public required double MaxDistanceInKm { get; set; }
     }
 }

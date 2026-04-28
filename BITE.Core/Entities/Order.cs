@@ -7,25 +7,17 @@ namespace BITE.Core.Entities
 {
     public class Order
     {
-        public int Id { get; set; }     //I think we should create a key for each order like this (YYYYMMDD-ID) -> (compound key with Date?)
-
+        public int Id { get; set; }             // idea: create Id like so: YYYYMMDD-ID -> to never cross number value boundaries
         public DateTime OrderDate { get; set; } = DateTime.Now;
-
         public OrderStatus Status { get; set; }
-
-        public double totalPrice { get; set; }  // do we need info like VAT and price before/after VAT? -> doesn't have to be stored in the DB?
-
+        public double totalPrice { get; set; }  // will be calculated from MenuItem-Price * Quantity
         public string? Note { get; set; }
-
-        public Address Address { get; set; } = new Address();
-
-        public required Restaurant Restaurant { get; set; }    //added Restaurant
-
-        public required Student Student { get; set; }          //added Student
-
-        public Dictionary<MenuItem, int> OrderedItems { get; set; } = new Dictionary<MenuItem, int>();    //added Dictionary<MenuItem>
-
-        public List<OrderItem> Items { get; set; } = new();
+        public required Address DeliveryAddress { get; set; }
+        public required int RestaurantId { get; set; }
+        public required int CustomerId { get; set; }
+        public required List<OrderItem> Items { get; set; }
+        public PaymentMethod PaymentMethod { get; set; }    // we are unsure, if we need to take care of payment as well
+        public PaymentStatus PaymentStatus { get; set; }
 
         // Token? Link?
 

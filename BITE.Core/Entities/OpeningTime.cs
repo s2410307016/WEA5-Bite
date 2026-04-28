@@ -1,14 +1,15 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace BITE.Core.Entities
 {
-    public class OpeningTime                            //for later: how do we treat rest days? -> only display "Ruhetag" if Open and Close are: null/equal?
+    public class OpeningTime                            // for rest days -> we display "Ruhetag" if there is no OpeningTime element for a given day
     {
-        public int Id { get; set; }                     //does ID refer to restaurant (FK)? Otherwise, I don't think we need an Id for this
+        public int Id { get; set; }                     // we need an Id, because when we want to delete one OpeningTime, we need to look it up first
 
-        public DayOfWeek DayOfWeek { get; set; }        //Keep in mind: Sunday = 0 in enum DayOfWeek
+        public DayOfWeek DayOfWeek { get; set; }        // !!!!in enum DayOfWeek -> Sunday = 0, BUT in DB "IDENTITY" starts with 1!!!!
 
         public TimeOnly Open { get; set; }
 
