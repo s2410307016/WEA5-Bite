@@ -24,10 +24,4 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Core\" />
-    <Folder Include="Infrastructure\" />
-    <Folder Include="Api\" />
-  </ItemGroup>
-
 </Project>

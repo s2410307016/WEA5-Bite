@@ -7,7 +7,7 @@ namespace BITE.Core.Entities
 {
     public class Address
     {
-        private int Id { get; set; }
+        public int Id { get; set; }
         public required string Country { get; set; } = "";
         public required string Street { get; set; } = "";
         public required int Streetnumber { get; set; }
