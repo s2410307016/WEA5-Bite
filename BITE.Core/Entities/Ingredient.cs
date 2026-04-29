@@ -4,6 +4,5 @@ using System.Text;
 
 namespace BITE.Core.Entities
 {
-    public record Ingredient(int Id, string Name);
-                                                      
+    public record Ingredient(int Id, int MenuItemId, string Name);
 }

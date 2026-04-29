@@ -10,6 +10,6 @@ namespace BITE.Core.Entities
         public required int OrderId { get; set; }
         public required int MenuItemId { get; set; }
         public required int Quantity { get; set; }
-        public required double Price { get; set; }
+        public required decimal Price { get; set; }
     }
 }
