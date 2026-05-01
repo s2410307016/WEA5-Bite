@@ -20,18 +20,18 @@ namespace BITE.Tests.Infrastructure
                 OwnerId = 1,
                 Name = "Test Restaurant",
                 WebhookUrl = "TestHookUrl",
-                Address = new Address
+                Addresses = new List<Address>
                 {
-                    Country = "Austria",
-                    Street = "Test Street",
-                    Streetnumber = 42,
-                    City = "Linz",
-                    PostalCode = 4020,
-                    Coordinates = new Coordinates
+                    new Address
                     {
-                        Latitude = 42,
-                        Longitude = 42,
+                        Country = "Austria",
+                        Street = "Test Street",
+                        Streetnumber = 42,
+                        City = "Linz",
+                        PostalCode = 4020,
+                        Coordinates = new Coordinates(42m, 42m)
                     }
+
                 }
             };
 
@@ -72,18 +72,18 @@ namespace BITE.Tests.Infrastructure
                 OwnerId = 1,
                 Name = "Test Restaurant",
                 WebhookUrl = "TestHookUrl",
-                Address = new Address
+                Addresses = new List<Address>
                 {
-                    Country = "Austria",
-                    Street = "Test Street",
-                    Streetnumber = 42,
-                    City = "Linz",
-                    PostalCode = 4020,
-                    Coordinates = new Coordinates
+                    new Address
                     {
-                        Latitude = 42,
-                        Longitude = 42,
+                        Country = "Austria",
+                        Street = "Test Street",
+                        Streetnumber = 42,
+                        City = "Linz",
+                        PostalCode = 4020,
+                        Coordinates = new Coordinates(42m, 42m)
                     }
+
                 }
             };
 
@@ -110,18 +110,18 @@ namespace BITE.Tests.Infrastructure
                 OwnerId = 1,
                 Name = "Test Restaurant",
                 WebhookUrl = "TestHookUrl",
-                Address = new Address
+                Addresses = new List<Address>
                 {
-                    Country = "Austria",
-                    Street = "Test Street",
-                    Streetnumber = 42,
-                    City = "Linz",
-                    PostalCode = 4020,
-                    Coordinates = new Coordinates
+                    new Address
                     {
-                        Latitude = 42,
-                        Longitude = 42,
+                        Country = "Austria",
+                        Street = "Test Street",
+                        Streetnumber = 42,
+                        City = "Linz",
+                        PostalCode = 4020,
+                        Coordinates = new Coordinates(42m, 42m)
                     }
+
                 }
             };
 
@@ -147,17 +147,16 @@ namespace BITE.Tests.Infrastructure
                 OwnerId = 1,
                 Name = "Test Restaurant",
                 WebhookUrl = "TestHookUrl",
-                Address = new Address
+                Addresses = new List<Address>
                 {
-                    Country = "Austria",
-                    Street = "Test Street",
-                    Streetnumber = 42,
-                    City = "Linz",
-                    PostalCode = 4020,
-                    Coordinates = new Coordinates
+                    new Address
                     {
-                        Latitude = 42,
-                        Longitude = 42,
+                        Country = "Austria",
+                        Street = "Test Street",
+                        Streetnumber = 42,
+                        City = "Linz",
+                        PostalCode = 4020,
+                        Coordinates = new Coordinates(42m, 42m)
                     }
                 }
             });
@@ -168,17 +167,16 @@ namespace BITE.Tests.Infrastructure
                 OwnerId = 2,
                 Name = "Test Update",
                 WebhookUrl = "UrlTest",
-                Address = new Address
+                Addresses = new List<Address>
                 {
-                    Country = "Germany",
-                    Street = "Street",
-                    Streetnumber = 69,
-                    City = "Nuernberg",
-                    PostalCode = 85025,
-                    Coordinates = new Coordinates
+                    new Address
                     {
-                        Latitude = 1,
-                        Longitude = 1,
+                        Country = "Germany",
+                        Street = "Street",
+                        Streetnumber = 69,
+                        City = "Nuernberg",
+                        PostalCode = 85025,
+                        Coordinates = new Coordinates(1m, 1m)
                     }
                 }
             };
@@ -193,8 +191,8 @@ namespace BITE.Tests.Infrastructure
             Assert.Equal("Test Update", updated.Name);
             Assert.Equal(2, updated.OwnerId);
             Assert.Equal("UrlTest", updated.WebhookUrl);
-            Assert.Equal("Germany", updated.Address.Country);
-            Assert.Equal("Nuernberg", updated.Address.City);
+            Assert.Equal("Germany", updated.Addresses[0].Country);
+            Assert.Equal("Nuernberg", updated.Addresses[0].City);
         }
     }
 }

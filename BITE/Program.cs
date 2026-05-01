@@ -1,40 +1,41 @@
 using BITE.Core.Interfaces;
 using BITE.Infrastructure;
+using BITE.Infrastructure.Dal.Ado;
+using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Utils;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient", SqlClientFactory.Instance);
+builder.Services.AddScoped<IConnectionFactory>(_ =>
+    DefaultConnectionFactory.FromConfiguration(
+        builder.Configuration,
+        "BiteDb",
+        "ProviderName"
+    )
+);
 
-//var section = builder.Configuration
-//    .GetSection("ConnectionStrings:RestaurantDb");
+builder.Services.AddScoped<IRestaurantDaoAsync, AdoRestaurantDao>();
 
-//var connectionString = section["ConnectionString"];
-//var providerName = section["ProviderName"];
-
-//builder.Services.AddScoped<IDbConnectionFactory>(_ =>
-//    new DbConnectionFactory(connectionString!, providerName!));
-
-//builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
-
-//// Add services to the container.
+// Add services to the container.
 
 builder.Services.AddControllers();
-//// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-//builder.Services.AddOpenApi();
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-//// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
-//app.UseHttpsRedirection();
+app.UseHttpsRedirection();
 
-//app.UseAuthorization();
+app.UseAuthorization();
 
 app.MapControllers();
 

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace BITE.Infrastructure.Dal.Common
 {
-    internal class AdoTemplate
+    public class AdoTemplate(IConnectionFactory factory)
     {
     }
 }

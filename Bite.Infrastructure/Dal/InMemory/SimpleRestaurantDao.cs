@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using BITE.Core.Entities;
 using BITE.Core.Interfaces;
 
@@ -23,18 +23,18 @@ namespace BITE.Infrastructure.Dal.InMemory
                     Email = "pflitzi@test.at",
                     WebhookUrl = "https://example.com/webhook/pizzi-flitzi",
                     ImageUrl = null,
-                    Address = new Address
+
+                    Addresses = new List<Address>
                     {
-                        Id = 1,
-                        Country = "Austria",
-                        Street = "Schnellstraße",
-                        Streetnumber = 10,
-                        City = "Enns",
-                        PostalCode = 4470,
-                        Coordinates = new Coordinates
+                        new Address
                         {
-                            Latitude = 69.420,
-                            Longitude = 67.67
+                            Id = 1,
+                            Country = "Austria",
+                            Street = "Schnellstraße",
+                            Streetnumber = 10,
+                            City = "Enns",
+                            PostalCode = 4470,
+                            Coordinates = new Coordinates(69.420m, 67.67m)
                         }
                     }
                 }
@@ -79,8 +79,8 @@ namespace BITE.Infrastructure.Dal.InMemory
 
             exists.OwnerId = restaurant.OwnerId;
             exists.Name = restaurant.Name;
-            exists.Address = restaurant.Address;
-            exists.Menu = restaurant.Menu;
+            exists.Addresses = restaurant.Addresses;
+            exists.Menus = restaurant.Menus;
             exists.Email = restaurant.Email;
             exists.Phone = restaurant.Phone;
             exists.WebhookUrl = restaurant.WebhookUrl;

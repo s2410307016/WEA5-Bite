@@ -6,10 +6,10 @@ namespace BITE.Core.Entities
 {
     public class Coordinates
     {
-        public double Latitude { get; }
-        public double Longitude { get; }
+        public decimal Latitude { get; set; }
+        public decimal Longitude { get; set; }
 
-        public Coordinates(double latitude, double longitude)
+        public Coordinates(decimal latitude, decimal longitude)
         {
             if (latitude < -90 || latitude > 90)
                 throw new ArgumentOutOfRangeException(nameof(latitude)); // add bounds at +/- 90°
