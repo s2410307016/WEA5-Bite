@@ -99,22 +99,12 @@ GO
 
 CREATE TABLE Orders (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
-
     OrderDate DATETIME2 NOT NULL DEFAULT GETDATE(),
     Status INT NOT NULL,
-
     TotalPrice DECIMAL(10, 2) NOT NULL,
     Note NVARCHAR(255) NULL,
-
-    DeliveryStreet NVARCHAR(255) NOT NULL,
-    DeliveryStreetNumber NVARCHAR(255) NOT NULL,
-    DeliveryCity NVARCHAR(255) NOT NULL,
-    DeliveryPostalCode NVARCHAR(255) NOT NULL,
-    DeliveryCountry NVARCHAR(255) NOT NULL,
-
     RestaurantId INT NOT NULL,
     CustomerId INT NOT NULL,
-
     PaymentMethod INT NOT NULL,
     PaymentStatus INT NOT NULL,
 
@@ -137,6 +127,22 @@ CREATE TABLE Orders (
 
     CONSTRAINT CK_Orders_PaymentStatus
             CHECK (PaymentStatus BETWEEN 0 AND 2)
+);
+GO
+
+CREATE TABLE DeliveryAddressSnapshot (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    OrderId INT NOT NULL UNIQUE,
+    Street NVARCHAR(255) NOT NULL,
+    StreetNumber NVARCHAR(50) NOT NULL,
+    City NVARCHAR(255) NOT NULL,
+    PostalCode NVARCHAR(50) NOT NULL,
+    Country NVARCHAR(255) NOT NULL,
+
+    CONSTRAINT FK_DeliveryAddressSnapshot_Order
+            FOREIGN KEY (OrderId)
+            REFERENCES Orders(Id)
+            ON DELETE CASCADE
 );
 GO
 
@@ -180,7 +186,11 @@ CREATE TABLE OpeningTimes (
             CHECK (DayOfWeek IS NULL OR DayOfWeek BETWEEN 0 AND 6),
 
     CONSTRAINT CK_OpeningTimes_TimeRange
-            CHECK (OpenFrom < OpenTo),
+            CHECK (
+                OpenFrom IS NULL
+                OR OpenTo IS NULL
+                OR OpenFrom < OpenTo
+            ),
 
     CONSTRAINT CK_OpeningTimes_EitherDayOrDate
             CHECK (
@@ -200,7 +210,6 @@ GO
 CREATE TABLE DeliveryTerms (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
     RestaurantId INT NOT NULL,
-
     DeliveryCosts DECIMAL(10, 2) NOT NULL,
     MinimumValue DECIMAL(10, 2) NOT NULL,
     MaxDistanceInKm DECIMAL(5, 2) NOT NULL,
@@ -222,15 +231,11 @@ GO
 
 CREATE TABLE Users (
     Id INT IDENTITY(1,1) PRIMARY KEY,
-
     Username NVARCHAR(100) NOT NULL,
     FirstName NVARCHAR(100) NOT NULL,
     LastName NVARCHAR(100) NOT NULL,
-
     Role INT NOT NULL,
-
     PasswordHash NVARCHAR(255) NOT NULL,
-
     OAuthProvider NVARCHAR(100) NULL,
     OAuthSubjectId NVARCHAR(255) NULL,
 

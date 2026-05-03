@@ -1,22 +1,23 @@
 using BITE.Core.Interfaces;
 using BITE.Infrastructure;
+using BITE.Infrastructure.Dal.Ado;
+using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Utils;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
-DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient", SqlClientFactory.Instance);
+builder.Services.AddScoped<IConnectionFactory>(_ =>
+    DefaultConnectionFactory.FromConfiguration(
+        builder.Configuration,
+        "BiteDb",
+        "ProviderName"
+    )
+);
 
-var section = builder.Configuration
-    .GetSection("ConnectionStrings:RestaurantDb");
-
-var connectionString = section["ConnectionString"];
-var providerName = section["ProviderName"];
-
-builder.Services.AddScoped<IDbConnectionFactory>(_ =>
-    new DbConnectionFactory(connectionString!, providerName!));
-
-builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
+builder.Services.AddScoped<IRestaurantDaoAsync, AdoRestaurantDao>();
 
 // Add services to the container.
 
