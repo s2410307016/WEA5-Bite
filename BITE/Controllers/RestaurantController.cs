@@ -9,7 +9,7 @@ namespace BITE.Api.Controllers;
 public class RestaurantController(IRestaurantDaoAsync retaurantDao) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult<IEnumerable<Restaurant>>> FindAllAsync()
+    public async Task<ActionResult<IEnumerable<Restaurant>>> FindAllAsync()
     {
         var restaurants = await retaurantDao.FindAllAsync();
 
