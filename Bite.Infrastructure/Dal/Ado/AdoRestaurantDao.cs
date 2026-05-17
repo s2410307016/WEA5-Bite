@@ -139,7 +139,7 @@ namespace BITE.Infrastructure.Dal.Ado
             command.Transaction = transaction;
 
             command.CommandText = """
-                insert into Menu (RestaurandId, Title)
+                insert into Menu (RestaurantId, Title)
                 values (@RestaurantId, @Title)
                 """;
 
@@ -155,14 +155,14 @@ namespace BITE.Infrastructure.Dal.Ado
             command.Transaction = transaction;
 
             command.CommandText = """
-                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinumumValue, MaxDistanceInKm)
-                values (@RestaurantId, @DeliveryCosts, @MinimumValue, MaxDistanceInKM)
+                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
                 """;
 
             AddParameter(command, "@RestaurantId", restaurantId);
             AddParameter(command, "@DeliveryCosts", deliveryTerms.DeliveryCosts);
             AddParameter(command, "@MinimumValue", deliveryTerms.MinimumValue);
-            AddParameter(command, "@MaxDistanceInKM", deliveryTerms.MaxDistanceInKm);
+            AddParameter(command, "@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm);
 
             await command.ExecuteNonQueryAsync();
         }
@@ -305,11 +305,50 @@ namespace BITE.Infrastructure.Dal.Ado
 
         public async Task<bool> DeleteAsync(int id)
         {
-            const string sql = "delete from Restaurant where Id = @Id";
+            await using var connection = await connectionFactory.CreateConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
 
-            int rowsAffected = await template.ExecuteAsync(sql, new QueryParameter("@Id", id));
+            try
+            {
+                await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    "delete from Address where RestaurantId = @Id",
+                    new QueryParameter("@Id", id));
 
-            return rowsAffected > 0;
+                await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    "delete from OpeningTimes where RestaurantId = @Id",
+                    new QueryParameter("@Id", id));
+
+                await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    "delete from DeliveryTerms where RestaurantId = @Id",
+                    new QueryParameter("@Id", id));
+
+                await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    "delete from Menu where RestaurantId = @Id",
+                    new QueryParameter("@Id", id));
+
+                var affectedRows = await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    "delete from Restaurant where Id = @Id",
+                    new QueryParameter("@Id", id));
+
+                await transaction.CommitAsync();
+
+                return affectedRows > 0;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<IEnumerable<Restaurant>> FindAllAsync()
