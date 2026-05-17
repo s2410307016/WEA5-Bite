@@ -9,7 +9,7 @@ jobs:
     name: Unit Tests
     
     steps:
-      - uses: action/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: action/setup-dotnet@v4
@@ -28,7 +28,7 @@ jobs:
       SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
 
     steps:
-      - uses: action/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: action/setup-dotnet@v4
@@ -44,4 +44,3 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose down -v
-            
