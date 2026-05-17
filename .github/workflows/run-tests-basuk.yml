@@ -8,7 +8,7 @@ jobs:
     runs-on: [self-hosted, linux, basuk]
     name: Unit Tests
     env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: /tmp/dotnet
     
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
     name: Integration Tests
     env:
       SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+      DOTNET_INSTALL_DIR: /tmp/dotnet
 
     steps:
       - uses: actions/checkout@v4
