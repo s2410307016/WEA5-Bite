@@ -4,231 +4,376 @@ using BITE.Infrastructure.Dal.Common;
 using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Common;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
     public class AdoRestaurantDao(IConnectionFactory connectionFactory) : IRestaurantDaoAsync
     {
-        public Task<Restaurant> CreateAsync(Restaurant restaurant)
+        private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
+
+        #region "MapperFunctions"
+
+        private Restaurant MapRestaurantToRow(IDataRecord row)
         {
-            throw new NotImplementedException();
+            return new Restaurant
+            {
+                Id = (int)row["Id"],
+                OwnerId = (int)row["OwnerId"],
+                Name = (string)row["Name"],
+                Phone = row["Phone"] as string,
+                Email = row["Email"] as string,
+                WebhookUrl = (string)row["WebhookUrl"],
+                ImageUrl = row["ImageUrl"] as string,
+
+                Addresses = [],
+                OpeningTimes = [],
+                DeliveryTerms = [],
+                Menus = []
+            };
         }
 
-        public Task<bool> DeleteAsync(int id)
+        private Menu MapMenuToRow(IDataRecord row)
         {
-            throw new NotImplementedException();
+            return new Menu
+            {
+                Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
+                Title = (string)row["Title"]
+            };
+        }
+
+        private static DeliveryTerms MapDeliveryTermsToRow(IDataRecord row)
+        {
+            return new DeliveryTerms
+            {
+                Id = (int)row["Id"],
+                DeliveryCosts = (decimal)row["DeliveryCosts"],
+                MinimumValue = (decimal)row["MinimumValue"],
+                MaxDistanceInKm = (decimal)row["MaxDistanceInKm"]
+            };
+        }
+
+        private static OpeningTime MapOpeningTimeToRow(IDataRecord row)
+        {
+            return new OpeningTime
+            {
+                Id = (int)row["Id"],
+
+                DayOfWeek = row["DayOfWeek"] == DBNull.Value
+                    ? null
+                    : (DayOfWeek)(int)row["DayOfWeek"],
+
+                Open = row["OpenFrom"] == DBNull.Value
+                    ? null
+                    : TimeOnly.FromTimeSpan((TimeSpan)row["OpenFrom"]),
+
+                Close = row["OpenTo"] == DBNull.Value
+                    ? null
+                    : TimeOnly.FromTimeSpan((TimeSpan)row["OpenTo"]),
+
+                IsClosed = (bool)row["IsClosed"]
+            };
+        }
+
+        private static Address MapAddressToRow(IDataRecord row)
+        {
+            return new Address
+            {
+                Id = (int)row["Id"],
+                Country = (string)row["Country"],
+                Street = (string)row["Street"],
+                Streetnumber = (int)row["StreetNumber"],
+                City = (string)row["City"],
+                PostalCode = (int)row["PostalCode"],
+
+                Coordinates = new Coordinates(
+                    (decimal)row["Latitude"],
+                    (decimal)row["Longitude"]
+                )
+            };
+        }
+
+        #endregion
+
+        #region "HelperFunctions
+
+        private static void AddParameter(DbCommand command, string name, object? value)
+        {
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = name;
+            parameter.Value = value ?? DBNull.Value;
+            command.Parameters.Add(parameter);
+        }
+
+        private async Task<int> InsertRestaurantAsync(DbConnection connection, DbTransaction transaction, Restaurant restaurant)
+        {
+            const string sql = """
+                insert into Restaurant (OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl)
+                output inserted.Id
+                values
+                    (@OwnerId, @Name, @Phone, @Email, @WebhookUrl, @ImageUrl)
+                """;
+
+            object? result = await template.ExecuteScalarAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OwnerId", restaurant.OwnerId),
+                new QueryParameter("@Name", restaurant.Name),
+                new QueryParameter("@Phone", restaurant.Phone),
+                new QueryParameter("@Email", restaurant.Email),
+                new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
+                new QueryParameter("@ImageUrl", restaurant.ImageUrl)
+                );
+
+            return (int)result!; // DB garantuees an id
+        }
+
+        private async Task InsertMenuAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Menu menu)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+
+            command.CommandText = """
+                insert into Menu (RestaurandId, Title)
+                values (@RestaurantId, @Title)
+                """;
+
+            AddParameter(command, "@RestaurantId", restaurantId);
+            AddParameter(command, "@Title", menu.Title);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        private async Task InsertDeliveryTermsAsync(DbConnection connection, DbTransaction transaction, int restaurantId, DeliveryTerms deliveryTerms)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+
+            command.CommandText = """
+                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinumumValue, MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, MaxDistanceInKM)
+                """;
+
+            AddParameter(command, "@RestaurantId", restaurantId);
+            AddParameter(command, "@DeliveryCosts", deliveryTerms.DeliveryCosts);
+            AddParameter(command, "@MinimumValue", deliveryTerms.MinimumValue);
+            AddParameter(command, "@MaxDistanceInKM", deliveryTerms.MaxDistanceInKm);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTime openingTime)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+
+            command.CommandText = """
+                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
+                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
+                """;
+
+            AddParameter(command, "@RestaurantId", restaurantId);
+            AddParameter(command, "@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek);
+            AddParameter(command, "@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue));
+            AddParameter(command, "@OpenFrom", openingTime.Open?.ToTimeSpan());
+            AddParameter(command, "@OpenTo", openingTime.Close?.ToTimeSpan());
+            AddParameter(command, "@IsClosed", openingTime.IsClosed);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        private async Task InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+
+            command.CommandText = """
+                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
+                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
+                """;
+
+            AddParameter(command, "@RestaurantId", restaurantId);
+            AddParameter(command, "@Country", address.Country);
+            AddParameter(command, "@Street", address.Street);
+            AddParameter(command, "@Streetnumber", address.Streetnumber);
+            AddParameter(command, "@City", address.City);
+            AddParameter(command, "@PostalCode", address.PostalCode);
+            AddParameter(command, "@Latitude", address.Coordinates.Latitude);
+            AddParameter(command, "@Longitude", address.Coordinates.Longitude);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        private async Task<IEnumerable<Address>> FindAddressesByRestaurantIdAsync(int restaurantId)
+        {
+            const string sql = """
+                select Id, RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude
+                from Address
+                where RestaurantId = @RestaurantId;
+                """;
+
+            return await template.QueryAsync(
+                sql,
+                MapAddressToRow,
+                new QueryParameter("@RestaurantId", restaurantId)
+            );
+        }
+
+        private async Task<IEnumerable<OpeningTime>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
+        {
+            const string sql = """
+                select Id, DayOfWeek, OpenFrom, OpenTo, Date, IsClosed
+                from OpeningTimes
+                where RestaurantId = @RestaurantId
+                """;
+
+            return await template.QueryAsync(sql, MapOpeningTimeToRow, new QueryParameter("@RestaurantId", restaurantId));
+        }
+
+        private async Task<IEnumerable<Menu>> FindMenusByRestaurantIdAsync(int restaurantid)
+        {
+            const string sql = """
+            select Id, RestaurantId, Title
+            from Menu
+            where RestaurantId = @RestaurantId
+            """;
+
+            return await template.QueryAsync(sql, MapMenuToRow, new QueryParameter("RestaurantId", restaurantid));
+
+        }
+
+        private async Task<IEnumerable<DeliveryTerms>> FindDeliveryTermsByRestaurantIdAsync (int restaurantId)
+        {
+            const string sql = """
+                select Id, DeliveryCosts, MinimumValue, MaxDistanceInKm
+                from DeliveryTerms
+                where RestaurantId = @RestaurantId
+                """;
+
+            return await template.QueryAsync(sql, MapDeliveryTermsToRow, new QueryParameter("@RestaurantId", restaurantId));
+        }
+
+        #endregion
+
+        public async Task<Restaurant> CreateAsync(Restaurant restaurant)
+        {
+            await using var connection = await connectionFactory.CreateConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                restaurant.Id = await InsertRestaurantAsync(connection, transaction, restaurant);
+
+                foreach (var address in restaurant.Addresses)
+                {
+                    await InsertAddressAsync(connection, transaction, restaurant.Id, address);
+                }
+
+                foreach (var openingTime in restaurant.OpeningTimes)
+                {
+                    await InsertOpeningTimeAsync(connection, transaction, restaurant.Id, openingTime);
+                }
+
+                if (restaurant.DeliveryTerms is not null)
+                {
+                    foreach (var deliveryTerms in restaurant.DeliveryTerms)
+                    {
+                        await InsertDeliveryTermsAsync(connection, transaction, restaurant.Id, deliveryTerms);
+                    }
+                }
+
+                foreach (var menu in restaurant.Menus)
+                {
+                    await InsertMenuAsync(connection, transaction, restaurant.Id, menu);
+                }
+
+                await transaction.CommitAsync();
+
+                return restaurant;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            const string sql = "delete from Restaurant where Id = @Id";
+
+            int rowsAffected = await template.ExecuteAsync(sql, new QueryParameter("@Id", id));
+
+            return rowsAffected > 0;
         }
 
         public async Task<IEnumerable<Restaurant>> FindAllAsync()
         {
-            var result = new List<Restaurant>();
+            const string sql = """
+                select Id, OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl from Restaurant
+                """;
 
-            await using var connection = await connectionFactory.CreateConnectionAsync();
+            var restaurants = (await template.QueryAsync(sql, MapRestaurantToRow)).ToList();
 
-            await using var command = connection.CreateCommand();
-            command.CommandText = "select Id, OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl from Restaurant";
-
-            await using (var reader = await command.ExecuteReaderAsync())
+            foreach (var restaurant in restaurants)
             {
-                while (await reader.ReadAsync())
-                {
-                    int id = (int)reader["Id"];
-
-                    var restaurant = new Restaurant
-                    {
-                        Id = id,
-                        OwnerId = (int)reader["OwnerId"],
-                        Name = (string)reader["Name"],
-                        Phone = reader["Phone"] as string,
-                        Email = reader["Email"] as string,
-                        WebhookUrl = (string)reader["WebhookUrl"],
-                        ImageUrl = reader["ImageUrl"] as string,
-
-                        Addresses = new List<Address>(),
-                        OpeningTimes = new List<OpeningTime>(),
-                        DeliveryTerms = new List<DeliveryTerms>(),
-                        Menus = new List<Menu>()
-                    };
-
-                    result.Add(restaurant);
-                }
+                restaurant.Addresses = (await FindAddressesByRestaurantIdAsync(restaurant.Id)).ToList();
+                restaurant.OpeningTimes = (await FindOpeningTimesByRestaurantIdAsync(restaurant.Id)).ToList();
+                restaurant.Menus = (await FindMenusByRestaurantIdAsync(restaurant.Id)).ToList();
+                restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(restaurant.Id)).ToList();
             }
 
-            foreach (var restaurant in result)
+            return restaurants;
+        }
+
+        public async Task<Restaurant?> FindByIdAsync(int id)
+        {
+            const string sql = """
+                select Id, OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl from Restaurant where Id = @Id
+                """;
+
+            Restaurant? restaurant = await template.QuerySingleAsync(
+                sql, MapRestaurantToRow, new QueryParameter("Id", id)
+                );
+
+            if (restaurant is null)
             {
-                restaurant.Addresses = (await FindAddressesByRestaurantId(connection, restaurant.Id)).ToList();
-                restaurant.OpeningTimes = (await FindOpeningTimesByRestaurantId(connection, restaurant.Id)).ToList();
-                restaurant.Menus = (await FindMenusByRestaurantId(connection, restaurant.Id)).ToList();
-                restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantId(connection, restaurant.Id)).ToList();
+                return null;
             }
 
-            return result;
+            restaurant.Addresses = (await FindAddressesByRestaurantIdAsync(id)).ToList();
+            restaurant.OpeningTimes = (await FindOpeningTimesByRestaurantIdAsync(id)).ToList();
+            restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(id)).ToList();
+            restaurant.Menus = (await FindMenusByRestaurantIdAsync(id)).ToList();
+
+            return restaurant;
         }
 
-        private async Task<IEnumerable<Address>> FindAddressesByRestaurantId(DbConnection connection, int restaurantId)
+        public async Task<bool> UpdateAsync(Restaurant restaurant)
         {
-            var result = new List<Address>();
+            const string sql = """
+                update Restaurant
+                set OwnerId = @OwnerId, Name = @Name, Phone = @Phone, Email = @Email, WebhookUrl = @WebhookUrl, ImageUrl = @ImageUrl
+                where id = @Id
+                """;
 
-            using var command = connection.CreateCommand();
-            command.CommandText = @"
-                SELECT Id, RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude
-                FROM Address
-                WHERE RestaurantId = @RestaurantId;
-                    ";
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", restaurant.Id),
+                new QueryParameter("@OwnerId", restaurant.OwnerId),
+                new QueryParameter("@Name", restaurant.Name),
+                new QueryParameter("@Phone", restaurant.Phone),
+                new QueryParameter("@Email", restaurant.Email),
+                new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
+                new QueryParameter("@ImageUrl", restaurant.ImageUrl)
+            );
 
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@RestaurantId";
-            parameter.Value = restaurantId;
-            command.Parameters.Add(parameter);
-
-            await using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
-                {
-                    result.Add(new Address
-                    {
-                        Id = (int)reader["Id"],
-                        RestaurantId = (int)reader["RestaurantId"],
-                        Country = (string)reader["Country"],
-                        Street = (string)reader["Street"],
-                        Streetnumber = (int)reader["StreetNumber"],
-                        City = (string)reader["City"],
-                        PostalCode = (int)reader["PostalCode"],
-
-                        Coordinates = new Coordinates(
-                            latitude: (decimal)reader["Latitude"],
-                            longitude: (decimal)reader["Longitude"]
-                        )
-                    });
-                }
-            }
-
-            return result;
-        }
-
-        private async Task<IEnumerable<OpeningTime>> FindOpeningTimesByRestaurantId(DbConnection connection, int restaurantId )
-        {
-            var result = new List<OpeningTime>();
-
-            using var command = connection.CreateCommand();
-            command.CommandText = @"
-                select Id, DayOfWeek, OpenFrom, OpenTo, Date, IsClosed
-                from OpeningTimes
-                where RestaurantId = @RestaurantId
-                ";
-
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@RestaurantId";
-            parameter.Value = restaurantId;
-            command.Parameters.Add(parameter);
-
-            await using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
-                {
-                    result.Add(new OpeningTime
-                    {
-                        Id = (int)reader["Id"],
-                        DayOfWeek = reader["DayOfWeek"] == DBNull.Value
-                            ? null
-                            : (DayOfWeek)(int)reader["DayOfWeek"],
-
-                        Open = reader["OpenFrom"] == DBNull.Value
-                            ? null
-                            : TimeOnly.FromTimeSpan((TimeSpan)reader["OpenFrom"]),
-
-                        Close = reader["OpenTo"] == DBNull.Value
-                            ? null
-                            : TimeOnly.FromTimeSpan((TimeSpan)reader["OpenTo"]),
-
-                        //Date = reader["Date"] == DBNull.Value                         // not yet implemented, its in the DB though
-                        //    ? null
-                        //    : DateOnly.FromDateTime((DateTime)reader["Date"]),
-
-                        IsClosed = (bool)reader["IsClosed"]
-                    });
-                }
-            }
-
-            return result;
-        }
-
-        private async Task<IEnumerable<Menu>> FindMenusByRestaurantId(DbConnection connection, int restaurantid)
-        {
-            var result = new List<Menu>();
-
-            using var command = connection.CreateCommand();
-            command.CommandText = @"
-                select Id, RestaurantId, Title
-                from Menu
-                where RestaurantId = @RestaurantId
-                ";
-
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@RestaurantId";
-            parameter.Value = restaurantid;
-            command.Parameters.Add(parameter);
-
-            await using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
-                {
-                    result.Add(new Menu
-                    {
-                        Id = (int)reader["Id"],
-                        RestaurantId = (int)reader["RestaurantId"],
-                        Title = (string)reader["Title"]
-                    });
-                }
-            }
-
-            return result;
-        }
-
-        private async Task<IEnumerable<DeliveryTerms>> FindDeliveryTermsByRestaurantId (DbConnection connection, int restaurantId)
-        {
-            var result = new List<DeliveryTerms>();
-
-            using var command = connection.CreateCommand();
-            command.CommandText = @"
-                select Id, DeliveryCosts, MinimumValue, MaxDistanceInKm
-                from DeliveryTerms
-                where RestaurantId = @RestaurantId
-                ";
-
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@RestaurantId";
-            parameter.Value = restaurantId;
-            command.Parameters.Add (parameter);
-
-            await using (var reader = await command.ExecuteReaderAsync())
-            {
-                while (await reader.ReadAsync())
-                {
-                    result.Add(new DeliveryTerms
-                    {
-                        Id = (int)reader["Id"],
-                        DeliveryCosts = (decimal)reader["DeliveryCosts"],
-                        MinimumValue = (decimal)reader["MinimumValue"],
-                        MaxDistanceInKm = (decimal)reader["MaxDistanceInKm"]
-                    });
-
-                }
-            }
-
-            return result;
-        }
-
-        public Task<Restaurant?> FindByIdAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> UpdateAsync(Restaurant restaurant)
-        {
-            throw new NotImplementedException();
+            return rowsAffected > 0;
         }
     }
 }
