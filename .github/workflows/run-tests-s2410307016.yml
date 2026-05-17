@@ -7,6 +7,8 @@ jobs:
     if: ${{ github.actor == 's2410307016' }}
     runs-on: [self-hosted, s2410307016]
     name: Unit Tests
+    env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
     
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +28,7 @@ jobs:
     name: Integration Tests
     env:
       SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
 
     steps:
       - uses: actions/checkout@v4
