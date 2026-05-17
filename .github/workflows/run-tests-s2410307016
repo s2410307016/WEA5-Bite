@@ -1,0 +1,46 @@
+name: Run Tests
+on:
+  push:
+    branches: [main]
+jobs:
+  unit-tests:
+    if: ${{ github.actor == 's2410307016' }}
+    runs-on: [self-hosted, s2410307016]
+    name: Unit Tests
+    
+    steps:
+      - uses: action/checkout@v4
+
+      - name: Setup .NET
+        uses: action/setup-dotnet@v4
+        with: 
+          dotnet-version: '10.0.x'
+
+      - name: Run Tests
+        run: dotnet test BITE.Tests/BITE.Tests.csproj
+  
+  integration-tests:
+    if: ${{ github.actor == 's2410307016' }}
+    needs: unit-tests
+    runs-on: [self-hosted, s2410307016]
+    name: Integration Tests
+    env:
+      SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+
+    steps:
+      - uses: action/checkout@v4
+
+      - name: Setup .NET
+        uses: action/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          
+      - name: Start Containers
+        run: docker compose up -d
+
+      - name: Run Tests
+        run: dotnet test BITE.Tests/BITE.Tests.csproj
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
