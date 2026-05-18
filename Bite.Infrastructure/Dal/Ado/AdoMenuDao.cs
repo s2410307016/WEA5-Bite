@@ -13,7 +13,7 @@ namespace BITE.Infrastructure.Dal.Ado
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
 
-        #region "MapperFunctions
+        #region MapperFunctions
 
         private static Menu MapMenuToRow(IDataRecord row)
         {
@@ -43,14 +43,6 @@ namespace BITE.Infrastructure.Dal.Ado
         #endregion
 
         #region HelperFunctions
-        private static void AddParameter(DbCommand command, string name, object? value)
-        {
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = name;
-            parameter.Value = value ?? DBNull.Value;
-            command.Parameters.Add(parameter);
-        }
-
         private async Task<IEnumerable<MenuItem>> FindMenuItemsByMenuIdAsync(int menuId)
         {
             const string sql = """
@@ -60,44 +52,32 @@ namespace BITE.Infrastructure.Dal.Ado
             return await template.QueryAsync(sql, MapMenuItemToRow, new QueryParameter("@MenuId", menuId));
         }
 
-        private async Task<int> InsertMenuAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Menu menu)
+        private Task<int> InsertMenuAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Menu menu)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
+            return template.ExecuteScalarAsync<int>(connection, transaction,
+                """
                 insert into Menu (RestaurantId, Title)
                 output inserted.Id
                 values (@RestaurantId, @Title)
-                """;
-
-            AddParameter(command, "@RestaurantId", restaurantId);
-            AddParameter(command, "@Title", menu.Title);
-
-            object? result = await command.ExecuteScalarAsync();
-
-            return (int)result!;
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Title", menu.Title)
+            );
         }
 
-        private async Task<int> InsertMenuItemAsync(DbConnection connection, DbTransaction transaction, int menuId, MenuItem menuItem)
+        private Task<int> InsertMenuItemAsync(DbConnection connection, DbTransaction transaction, int menuId, MenuItem menuItem)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
+            return template.ExecuteScalarAsync<int>(connection, transaction,
+                """
                 insert into MenuItem (MenuId, Name, Description, Price)
                 output inserted.Id
                 values (@MenuId, @Name, @Description, @Price)
-                """;
-
-            AddParameter(command, "@MenuId", menuId);
-            AddParameter(command, "@Name", menuItem.Name);
-            AddParameter(command, "@Description", menuItem.Description);
-            AddParameter(command, "@Price", menuItem.Price);
-
-            object? result = await command.ExecuteScalarAsync();
-
-            return (int)result!;
+                """,
+                new QueryParameter("@MenuId", menuId),
+                new QueryParameter("@Name", menuItem.Name),
+                new QueryParameter("@Description", menuItem.Description),
+                new QueryParameter("@Price", menuItem.Price)
+                );
         }
         #endregion
 
@@ -109,13 +89,13 @@ namespace BITE.Infrastructure.Dal.Ado
                 values (@Title, @RestaurantId)
                 """;
 
-            object? result = await template.ExecuteScalarAsync(
+            int id = await template.ExecuteScalarAsync<int>(
                 sql,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Title", menu.Title)
                 );
 
-            menu.Id = (int)result!;
+            menu.Id = id;
 
             return menu;
         }
@@ -202,30 +182,19 @@ namespace BITE.Infrastructure.Dal.Ado
 
             try
             {
-                await using (var deleteCommand = connection.CreateCommand())
-                {
-                    deleteCommand.Transaction = transaction;
-
-                    deleteCommand.CommandText = """
-                        delete from MenuItem
-                        where MenuId = @MenuId
-                        """;
-
-                    AddParameter(deleteCommand, "@MenuId", menuId);
-
-                    await deleteCommand.ExecuteNonQueryAsync();
-                }
+                await template.ExecuteAsync(connection, transaction,
+                    """
+                    delete from MenuItem
+                    where MenuId = @MenuId
+                    """,
+                    new QueryParameter("@MenuId", menuId)
+                );
 
                 foreach (var item in items)
                 {
                     item.MenuId = menuId;
 
-                    await InsertMenuItemAsync(
-                        connection,
-                        transaction,
-                        menuId,
-                        item
-                    );
+                    await InsertMenuItemAsync(connection, transaction, menuId, item);
                 }
 
                 await transaction.CommitAsync();

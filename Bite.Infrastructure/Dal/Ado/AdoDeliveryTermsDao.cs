@@ -28,10 +28,10 @@ namespace BITE.Infrastructure.Dal.Ado
             const string sql = """
                 insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
                 output inserted.Id
-                values (@RestaurantId, @DilveryCosts, @MinimumValue, @MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
                 """;
 
-            object? result = await template.ExecuteScalarAsync(
+            int id = await template.ExecuteScalarAsync<int>(
                 sql,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
@@ -39,7 +39,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
                 );
 
-            deliveryTerms.Id = (int)result!;
+            deliveryTerms.Id = id;
 
             return deliveryTerms;
         }
