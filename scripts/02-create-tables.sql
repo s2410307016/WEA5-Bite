@@ -23,7 +23,8 @@ CREATE TABLE Address (
 
     CONSTRAINT FK_Address_Restaurant
             FOREIGN KEY (RestaurantId)
-            REFERENCES Restaurant(Id),
+            REFERENCES Restaurant(Id)
+            ON DELETE CASCADE,
 
     CONSTRAINT CK_Address_Coordinates
         CHECK (
@@ -41,6 +42,7 @@ CREATE TABLE Menu (
     CONSTRAINT FK_Menu_Restaurant
             FOREIGN KEY (RestaurantId)
             REFERENCES Restaurant(Id)
+            ON DELETE CASCADE
 );
 GO
 
@@ -60,6 +62,7 @@ CREATE TABLE MenuItem (
     CONSTRAINT FK_MenuItem_Menu
             FOREIGN KEY (MenuId)
             REFERENCES Menu(Id)
+            ON DELETE CASCADE
 );
 GO
 
@@ -72,7 +75,8 @@ CREATE TABLE MenuItemCategory (
 
     CONSTRAINT FK_MenuItemCategory_MenuItem
             FOREIGN KEY (MenuItemId)
-            REFERENCES MenuItem(Id),
+            REFERENCES MenuItem(Id)
+            ON DELETE CASCADE,
 
     CONSTRAINT FK_MenuItemCategory_Category
             FOREIGN KEY (CategoryId)
@@ -88,6 +92,7 @@ CREATE TABLE Ingredient (
     CONSTRAINT FK_Ingredient_MenuItem
             FOREIGN KEY (MenuItemId)
             REFERENCES MenuItem(Id)
+            ON DELETE CASCADE
 );
 
 CREATE TABLE Customer (
@@ -180,7 +185,8 @@ CREATE TABLE OpeningTimes (
 
     CONSTRAINT FK_OpeningTimes_Restaurant
             FOREIGN KEY (RestaurantId)
-            REFERENCES Restaurant(Id),
+            REFERENCES Restaurant(Id)
+            ON DELETE CASCADE,
 
     CONSTRAINT CK_OpeningTimes_DayOfWeek
             CHECK (DayOfWeek IS NULL OR DayOfWeek BETWEEN 0 AND 6),
@@ -216,7 +222,8 @@ CREATE TABLE DeliveryTerms (
 
     CONSTRAINT FK_DeliveryTerms_Restaurant
             FOREIGN KEY (RestaurantId)
-            REFERENCES Restaurant(Id),
+            REFERENCES Restaurant(Id)
+            ON DELETE CASCADE,
 
     CONSTRAINT CK_DeliveryTerms_DeliveryCosts_Positive
             CHECK (DeliveryCosts >= 0),

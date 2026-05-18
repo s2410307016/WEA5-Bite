@@ -11,10 +11,7 @@ namespace BITE.Infrastructure.Dal.Common
     {
         public delegate T RowMapper<out T>(IDataRecord row);
 
-        public async Task<IEnumerable<T>> QueryAsync<T>(
-            string sql,
-            RowMapper<T> mapper,
-            params QueryParameter[] parameters)
+        public async Task<IEnumerable<T>> QueryAsync<T>(string sql, RowMapper<T> mapper, params QueryParameter[] parameters)
         {
             using DbConnection connection = await factory.CreateConnectionAsync();
 
@@ -54,14 +51,7 @@ namespace BITE.Infrastructure.Dal.Common
             command.CommandText = sql;
             command.Transaction = transaction;
 
-            foreach (var parameter in parameters)
-            {
-                var dbParameter = command.CreateParameter();
-                dbParameter.ParameterName = parameter.Name;
-                dbParameter.Value = parameter.Value;
-
-                command.Parameters.Add(dbParameter);
-            }
+            AddParameters(command, parameters);
 
             return await command.ExecuteNonQueryAsync();
         }
@@ -83,11 +73,7 @@ namespace BITE.Infrastructure.Dal.Common
             return result.SingleOrDefault();
         }
 
-        public async Task<object?> ExecuteScalarAsync( // gives back exactly 1 value/object
-            DbConnection connection,
-            DbTransaction transaction,
-            string sql,
-            params QueryParameter[] parameters)
+        public async Task<T?> ExecuteScalarAsync<T>(DbConnection connection, DbTransaction transaction, string sql, params QueryParameter[] parameters) // gives back exactly 1 value/object
         {
             await using var command = connection.CreateCommand();
             command.Transaction = transaction;
@@ -95,12 +81,17 @@ namespace BITE.Infrastructure.Dal.Common
 
             AddParameters(command, parameters);
 
-            return await command.ExecuteScalarAsync();
+            object? result = await command.ExecuteScalarAsync();
+
+            if (result is null || result == DBNull.Value)
+            {
+                return default;
+            }
+
+            return (T)result;
         }
 
-        public async Task<object?> ExecuteScalarAsync( // overloaded, connection/transaction not alwaye needed
-            string sql,
-            params QueryParameter[] parameters)
+        public async Task<T?> ExecuteScalarAsync<T>(string sql, params QueryParameter[] parameters) // overloaded, connection/transaction not alwaye needed
         {
             using DbConnection connection = await factory.CreateConnectionAsync();
 
@@ -109,7 +100,14 @@ namespace BITE.Infrastructure.Dal.Common
 
             AddParameters(command, parameters);
 
-            return await command.ExecuteScalarAsync();
+            object? result = await command.ExecuteScalarAsync();
+
+            if (result is null || result == DBNull.Value)
+            {
+                return default;
+            }
+
+            return (T)result;
         }
     }
 }

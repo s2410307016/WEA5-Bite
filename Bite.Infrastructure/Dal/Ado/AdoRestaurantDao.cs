@@ -15,7 +15,7 @@ namespace BITE.Infrastructure.Dal.Ado
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
 
-        #region "MapperFunctions"
+        #region MapperFunctions
 
         private Restaurant MapRestaurantToRow(IDataRecord row)
         {
@@ -43,6 +43,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 Id = (int)row["Id"],
                 RestaurantId = (int)row["RestaurantId"],
                 Title = (string)row["Title"]
+
             };
         }
 
@@ -99,15 +100,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
-        #region "HelperFunctions
-
-        private static void AddParameter(DbCommand command, string name, object? value)
-        {
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = name;
-            parameter.Value = value ?? DBNull.Value;
-            command.Parameters.Add(parameter);
-        }
+        #region HelperFunctions
 
         private async Task<int> InsertRestaurantAsync(DbConnection connection, DbTransaction transaction, Restaurant restaurant)
         {
@@ -118,7 +111,7 @@ namespace BITE.Infrastructure.Dal.Ado
                     (@OwnerId, @Name, @Phone, @Email, @WebhookUrl, @ImageUrl)
                 """;
 
-            object? result = await template.ExecuteScalarAsync(
+            return await template.ExecuteScalarAsync<int>(
                 connection,
                 transaction,
                 sql,
@@ -128,85 +121,67 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Email", restaurant.Email),
                 new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
                 new QueryParameter("@ImageUrl", restaurant.ImageUrl)
-                );
-
-            return (int)result!; // DB garantuees an id
+            );
         }
 
         private async Task InsertMenuAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Menu menu)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
+            await template.ExecuteAsync(connection, transaction,
+                """
                 insert into Menu (RestaurantId, Title)
                 values (@RestaurantId, @Title)
-                """;
-
-            AddParameter(command, "@RestaurantId", restaurantId);
-            AddParameter(command, "@Title", menu.Title);
-
-            await command.ExecuteNonQueryAsync();
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Title", menu.Title)
+            );
         }
 
         private async Task InsertDeliveryTermsAsync(DbConnection connection, DbTransaction transaction, int restaurantId, DeliveryTerms deliveryTerms)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
+            await template.ExecuteAsync(connection, transaction,
+                """
                 insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
                 values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
-                """;
-
-            AddParameter(command, "@RestaurantId", restaurantId);
-            AddParameter(command, "@DeliveryCosts", deliveryTerms.DeliveryCosts);
-            AddParameter(command, "@MinimumValue", deliveryTerms.MinimumValue);
-            AddParameter(command, "@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm);
-
-            await command.ExecuteNonQueryAsync();
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
+                new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
+                new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
+            );
         }
 
         private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTime openingTime)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
-                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
-                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
-                """;
-
-            AddParameter(command, "@RestaurantId", restaurantId);
-            AddParameter(command, "@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek);
-            AddParameter(command, "@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue));
-            AddParameter(command, "@OpenFrom", openingTime.Open?.ToTimeSpan());
-            AddParameter(command, "@OpenTo", openingTime.Close?.ToTimeSpan());
-            AddParameter(command, "@IsClosed", openingTime.IsClosed);
-
-            await command.ExecuteNonQueryAsync();
+            await template.ExecuteAsync(connection, transaction,
+                """
+                insert into OpeningTimes (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek),
+                new QueryParameter("@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue)),
+                new QueryParameter("@OpenFrom", openingTime.Open?.ToTimeSpan()),
+                new QueryParameter("@OpenTo", openingTime.Close?.ToTimeSpan()),
+                new QueryParameter("@IsClosed", openingTime.IsClosed)
+            );
         }
 
         private async Task InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
         {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-
-            command.CommandText = """
-                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
-                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
-                """;
-
-            AddParameter(command, "@RestaurantId", restaurantId);
-            AddParameter(command, "@Country", address.Country);
-            AddParameter(command, "@Street", address.Street);
-            AddParameter(command, "@Streetnumber", address.Streetnumber);
-            AddParameter(command, "@City", address.City);
-            AddParameter(command, "@PostalCode", address.PostalCode);
-            AddParameter(command, "@Latitude", address.Coordinates.Latitude);
-            AddParameter(command, "@Longitude", address.Coordinates.Longitude);
-
-            await command.ExecuteNonQueryAsync();
+            await template.ExecuteAsync(connection, transaction,
+                """
+                insert into Address (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Country", address.Country),
+                new QueryParameter("@Street", address.Street),
+                new QueryParameter("@Streetnumber", address.Streetnumber),
+                new QueryParameter("@City", address.City),
+                new QueryParameter("@PostalCode", address.PostalCode),
+                new QueryParameter("@Latitude", address.Coordinates.Latitude),
+                new QueryParameter("@Longitude", address.Coordinates.Longitude)
+            );
         }
 
         private async Task<IEnumerable<Address>> FindAddressesByRestaurantIdAsync(int restaurantId)
@@ -260,7 +235,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
-        public async Task<Restaurant> CreateAsync(Restaurant restaurant)
+        public async Task<Restaurant> CreateAsync(Restaurant restaurant) // if we want to create everything at once, while creating the restaurant
         {
             await using var connection = await connectionFactory.CreateConnectionAsync();
             await using var transaction = await connection.BeginTransactionAsync();
@@ -279,12 +254,9 @@ namespace BITE.Infrastructure.Dal.Ado
                     await InsertOpeningTimeAsync(connection, transaction, restaurant.Id, openingTime);
                 }
 
-                if (restaurant.DeliveryTerms is not null)
+                foreach (var deliveryTerms in restaurant.DeliveryTerms)
                 {
-                    foreach (var deliveryTerms in restaurant.DeliveryTerms)
-                    {
-                        await InsertDeliveryTermsAsync(connection, transaction, restaurant.Id, deliveryTerms);
-                    }
+                    await InsertDeliveryTermsAsync(connection, transaction, restaurant.Id, deliveryTerms);
                 }
 
                 foreach (var menu in restaurant.Menus)
@@ -303,42 +275,19 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id) // delete on Cascade in DB thats why we just need Restaurant here - transaction if something goes wrong on cascade
         {
             await using var connection = await connectionFactory.CreateConnectionAsync();
             await using var transaction = await connection.BeginTransactionAsync();
 
             try
             {
-                await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    "delete from Address where RestaurantId = @Id",
-                    new QueryParameter("@Id", id));
-
-                await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    "delete from OpeningTimes where RestaurantId = @Id",
-                    new QueryParameter("@Id", id));
-
-                await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    "delete from DeliveryTerms where RestaurantId = @Id",
-                    new QueryParameter("@Id", id));
-
-                await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    "delete from Menu where RestaurantId = @Id",
-                    new QueryParameter("@Id", id));
-
-                var affectedRows = await template.ExecuteAsync(
+                int affectedRows = await template.ExecuteAsync(
                     connection,
                     transaction,
                     "delete from Restaurant where Id = @Id",
-                    new QueryParameter("@Id", id));
+                    new QueryParameter("@Id", id)
+                );
 
                 await transaction.CommitAsync();
 
