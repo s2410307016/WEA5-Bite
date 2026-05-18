@@ -47,6 +47,25 @@ namespace BITE.Infrastructure.Dal.Common
             return await command.ExecuteNonQueryAsync();
         }
 
+        public async Task<int> ExecuteAsync(DbConnection connection, DbTransaction transaction, string sql, params QueryParameter[] parameters)
+        {
+            await using var command = connection.CreateCommand();
+
+            command.CommandText = sql;
+            command.Transaction = transaction;
+
+            foreach (var parameter in parameters)
+            {
+                var dbParameter = command.CreateParameter();
+                dbParameter.ParameterName = parameter.Name;
+                dbParameter.Value = parameter.Value;
+
+                command.Parameters.Add(dbParameter);
+            }
+
+            return await command.ExecuteNonQueryAsync();
+        }
+
         private static void AddParameters(DbCommand command, QueryParameter[] parameters)
         {
             foreach (QueryParameter p in parameters)
