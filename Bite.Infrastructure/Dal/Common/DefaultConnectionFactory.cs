@@ -19,8 +19,15 @@ public class DefaultConnectionFactory : IConnectionFactory
 
     public DefaultConnectionFactory(string connectionString, string providerName)
     {
-        var envPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env");
-        var password = EnvUtil.Get("SA_PASSWORD", envPath);
+        //var envPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env");
+        //var password = EnvUtil.Get("SA_PASSWORD", envPath);
+
+        var password = Environment.GetEnvironmentVariable("SA_PASSWORD");
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            throw new InvalidOperationException(
+                "Environment variable 'SA_PASSWORD' is not set.");
+        }
 
         this.ConnectionString = connectionString.Replace("{PASSWORD}", password);
         this.ProviderName = providerName;
