@@ -5,7 +5,7 @@ services:
       - bite-network
     container_name: bite-sqlserver
     env_file:
-      - .secrets
+      - .env
     environment:
       ACCEPT_EULA: "Y"
     ports:
@@ -30,7 +30,7 @@ services:
       sqlserver:
         condition: service_healthy
     env_file:
-      - .secrets
+      - .env
     volumes:
       - ./scripts:/scripts
     entrypoint: ["/bin/bash", "/scripts/init-db.sh"]

@@ -3,7 +3,7 @@ using BITE.Infrastructure.Dal.Ado;
 using BITE.Infrastructure.Dal.Common;
 using Microsoft.Extensions.Configuration;
 
-namespace BITE.Tests.Infrastructure;
+namespace BITE.IntegrationTests.Infrastructure;
 
 public class AdoRestaurantDaoTests // DI is not working with Tests in XUnit, so we create Factory
 {

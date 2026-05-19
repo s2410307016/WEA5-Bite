@@ -19,7 +19,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Run Tests
-        run: dotnet test BITE.Tests/BITE.Tests.csproj
+        run: dotnet test BITE.UnitTests/BITE.UnitTests.csproj
   
   integration-tests:
     if: ${{ github.actor == 's2410307016' }}
@@ -42,7 +42,7 @@ jobs:
         run: docker compose up -d
 
       - name: Run Tests
-        run: dotnet test BITE.Tests/BITE.Tests.csproj
+        run: dotnet test BITE.IntegrationTests/BITE.IntegrationTests.csproj
 
       - name: Cleanup
         if: always()

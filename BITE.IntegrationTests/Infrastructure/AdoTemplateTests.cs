@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Tests.Infrastructure
+namespace BITE.IntegrationTests.Infrastructure
 {
     internal class AdoTemplateTests
     {
