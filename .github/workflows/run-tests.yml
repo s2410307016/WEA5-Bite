@@ -3,6 +3,8 @@ name: Run Tests
 on:
   push:
     branches: [main]
+
+  workflow_dispatch:
     
 jobs:
   unit-tests-basuk:
@@ -12,9 +14,9 @@ jobs:
     env:
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with: 
           dotnet-version: '10.0.x'
       - name: Run Tests
@@ -29,9 +31,9 @@ jobs:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Start Containers
@@ -49,9 +51,9 @@ jobs:
     env:
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with: 
           dotnet-version: '10.0.x'
       - name: Run Tests
@@ -66,9 +68,9 @@ jobs:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Start Containers
