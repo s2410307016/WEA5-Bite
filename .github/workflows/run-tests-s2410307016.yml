@@ -27,7 +27,7 @@ jobs:
     runs-on: [self-hosted, s2410307016]
     name: Integration Tests
     env:
-      SA_PASSWORD: ${{ secrets.SA_PASSWORD }}
+      MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
       DOTNET_INSTALL_DIR: /tmp/dotnet
 
     steps:

@@ -4,17 +4,16 @@ services:
     networks:
       - bite-network
     container_name: bite-sqlserver
-    env_file:
-      - .env
     environment:
       ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     ports:
       - "1433:1433"
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$SA_PASSWORD -C -Q 'SELECT 1' || exit 1"
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1' || exit 1"
         ]
       interval: 10s
       timeout: 5s
@@ -29,8 +28,8 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
-    env_file:
-      - .env
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     volumes:
       - ./scripts:/scripts
     entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
