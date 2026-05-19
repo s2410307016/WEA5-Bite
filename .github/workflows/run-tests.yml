@@ -8,7 +8,7 @@ jobs:
   unit-tests-basuk:
     if: ${{ github.actor == 'basuk-git' }}
     runs-on: [self-hosted, linux, basuk]
-    name: Unit Tests
+    name: Unit Tests Basuk
     env:
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
@@ -20,11 +20,11 @@ jobs:
       - name: Run Tests
         run: dotnet test BITE.UnitTests/BITE.UnitTests.csproj
   
-  integration-tests:
+  integration-tests-basuk:
     if: ${{ github.actor == 'basuk-git' }}
-    needs: unit-tests
+    needs: unit-tests-basuk
     runs-on: [self-hosted, linux, basuk]
-    name: Integration Tests
+    name: Integration Tests Basuk
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
       DOTNET_INSTALL_DIR: /tmp/dotnet
@@ -45,7 +45,7 @@ jobs:
   unit-tests-s2410307016:
     if: ${{ github.actor == 's2410307016' }}
     runs-on: [self-hosted, s2410307016]
-    name: Unit Tests
+    name: Unit Tests s2410307016
     env:
       DOTNET_INSTALL_DIR: /tmp/dotnet
     steps:
@@ -57,11 +57,11 @@ jobs:
       - name: Run Tests
         run: dotnet test BITE.UnitTests/BITE.UnitTests.csproj
 
- integration-tests:
+  integration-tests-s2410307016:
     if: ${{ github.actor == 's2410307016' }}
-    needs: unit-tests
+    needs: unit-tests-s2410307016
     runs-on: [self-hosted, s2410307016]
-    name: Integration Tests
+    name: Integration Tests s2410307016
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_SA_PASSWORD }}
       DOTNET_INSTALL_DIR: /tmp/dotnet
