@@ -154,8 +154,8 @@ namespace BITE.Infrastructure.Dal.Ado
         {
             await template.ExecuteAsync(connection, transaction,
                 """
-                insert into OpeningTimes (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
-                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
+                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
+                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
                 """,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek),
@@ -170,8 +170,8 @@ namespace BITE.Infrastructure.Dal.Ado
         {
             await template.ExecuteAsync(connection, transaction,
                 """
-                insert into Address (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
-                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
+                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
+                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
                 """,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
