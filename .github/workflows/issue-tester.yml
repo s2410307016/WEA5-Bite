@@ -17,3 +17,5 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Start Containers
         run: docker compose up -d
+      - name: Run Tests
+        run: dotnet test BITE.IntegrationTests/BITE.IntegrationTests.csproj
