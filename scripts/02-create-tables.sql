@@ -160,7 +160,8 @@ CREATE TABLE OrderItems (
 
     CONSTRAINT FK_OrderItems_Order
             FOREIGN KEY (OrderId)
-            REFERENCES Orders(Id),
+            REFERENCES Orders(Id)
+            ON DELETE CASCADE,
 
     CONSTRAINT FK_OrderItems_MenuItem
             FOREIGN KEY (MenuItemId)
