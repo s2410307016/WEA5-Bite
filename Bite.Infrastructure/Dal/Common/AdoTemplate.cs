@@ -11,6 +11,17 @@ namespace BITE.Infrastructure.Dal.Common
     {
         public delegate T RowMapper<out T>(IDataRecord row);
 
+        private static void AddParameters(DbCommand command, QueryParameter[] parameters)
+        {
+            foreach (QueryParameter p in parameters)
+            {
+                DbParameter parameter = command.CreateParameter();
+                parameter.ParameterName = p.Name;
+                parameter.Value = p.Value ?? DBNull.Value;
+                command.Parameters.Add(parameter);
+            }
+        }
+
         public async Task<IEnumerable<T>> QueryAsync<T>(string sql, RowMapper<T> mapper, params QueryParameter[] parameters)
         {
             using DbConnection connection = await factory.CreateConnectionAsync();
@@ -54,17 +65,6 @@ namespace BITE.Infrastructure.Dal.Common
             AddParameters(command, parameters);
 
             return await command.ExecuteNonQueryAsync();
-        }
-
-        private static void AddParameters(DbCommand command, QueryParameter[] parameters)
-        {
-            foreach (QueryParameter p in parameters)
-            {
-                DbParameter parameter = command.CreateParameter();
-                parameter.ParameterName = p.Name;
-                parameter.Value = p.Value ?? DBNull.Value;
-                command.Parameters.Add(parameter);
-            }
         }
 
         public async Task<T?> QuerySingleAsync<T>(string sql, RowMapper<T> rowMapper, params QueryParameter[] parameters)

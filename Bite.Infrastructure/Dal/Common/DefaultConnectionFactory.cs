@@ -1,5 +1,4 @@
 ﻿using BITE.Infrastructure.Dal.Common;
-using BITE.Infrastructure.Utils;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -9,13 +8,8 @@ using System.Text;
 public class DefaultConnectionFactory : IConnectionFactory
 {
     private readonly DbProviderFactory dbProviderFactory;
-
-    public static IConnectionFactory FromConfiguration(IConfiguration configuration, string connectionConfigName, string providerConfigName)
-    {
-        (string connectionString, string providerName) =
-          ConfigurationUtil.GetConnectionParameters(configuration, connectionConfigName, providerConfigName);
-        return new DefaultConnectionFactory(connectionString, providerName);
-    }
+    public string ConnectionString { get; }
+    public string ProviderName { get; }
 
     public DefaultConnectionFactory(string connectionString, string providerName)
     {
@@ -33,9 +27,12 @@ public class DefaultConnectionFactory : IConnectionFactory
         this.dbProviderFactory = DbProviderFactories.GetFactory(providerName);
     }
 
-    public string ConnectionString { get; }
-
-    public string ProviderName { get; }
+    public static IConnectionFactory FromConfiguration(IConfiguration configuration, string connectionConfigName, string providerConfigName)
+    {
+        (string connectionString, string providerName) =
+          ConfigurationUtil.GetConnectionParameters(configuration, connectionConfigName, providerConfigName);
+        return new DefaultConnectionFactory(connectionString, providerName);
+    }
 
     public async Task<DbConnection> CreateConnectionAsync()
     {

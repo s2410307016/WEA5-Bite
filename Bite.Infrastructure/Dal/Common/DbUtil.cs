@@ -10,7 +10,6 @@ namespace BITE.Infrastructure.Dal.Common
         public static void RegisterAdoProviders()
         {
             DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient", Microsoft.Data.SqlClient.SqlClientFactory.Instance);
-            // DbProviderFactories.RegisterFactory("MySqlConnector", MySqlConnector.MySqlConnectorFactory.Instance);
         }
     }
 }
