@@ -38,7 +38,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return rowsAffected > 0;
         }
 
-        public async Task<Category> CreateAsync(int menuItemId, Category category) // creates category
+        public async Task<Category> CreateAsync(Category category) // creates category
         {
             const string sql = """
             insert into Category (Name)
