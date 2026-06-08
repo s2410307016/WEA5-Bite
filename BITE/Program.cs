@@ -1,8 +1,9 @@
+using BITE.Application.Interfaces;
+using BITE.Application.Services;
 using BITE.Core.Interfaces;
 using BITE.Infrastructure;
 using BITE.Infrastructure.Dal.Ado;
 using BITE.Infrastructure.Dal.Common;
-using BITE.Infrastructure.Utils;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System.Data.Common;
@@ -18,6 +19,7 @@ builder.Services.AddScoped<IConnectionFactory>(_ =>
 );
 
 builder.Services.AddScoped<IRestaurantDaoAsync, AdoRestaurantDao>();
+builder.Services.AddScoped<IRestaurantLogic, RestaurantLogic>();
 
 // Add services to the container.
 

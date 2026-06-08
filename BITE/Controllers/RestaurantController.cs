@@ -1,18 +1,25 @@
-﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
+﻿using BITE.Api.Dtos;
+using BITE.Api.Mapping;
+using BITE.Application.Interfaces;
+using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BITE.Api.Controllers;
 
 [ApiController]
 [Route("api/restaurants")]
-public class RestaurantController(IRestaurantDaoAsync retaurantDao) : ControllerBase
+public class RestaurantController(IRestaurantLogic logic) : ControllerBase
 {
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Restaurant>>> FindAllAsync()
-    {
-        var restaurants = await retaurantDao.FindAllAsync();
+    private readonly IRestaurantLogic logic = logic
+        ?? throw new ArgumentNullException(nameof(logic));
 
-        return Ok(restaurants);
+    // GET /api/restaurants
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurantsAsync()
+    {
+        var restaurants = await logic.GetRestaurantsAsync();
+
+        return Ok(restaurants.ToRestaurantDtoEnumeration());
     }
 }
