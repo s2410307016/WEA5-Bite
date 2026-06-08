@@ -1,3 +1,27 @@
+CREATE TABLE Users (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Username NVARCHAR(100) NOT NULL,
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NOT NULL,
+    Role INT NOT NULL,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    OAuthProvider NVARCHAR(100) NULL,
+    OAuthSubjectId NVARCHAR(255) NULL,
+
+    CONSTRAINT UQ_Users_Username UNIQUE (Username),
+
+    CONSTRAINT CK_Users_Role
+        CHECK (Role BETWEEN 0 AND 1),
+
+    CONSTRAINT CK_Users_Auth
+        CHECK (
+            (OAuthProvider IS NULL AND OAuthSubjectId IS NULL)
+            OR
+            (OAuthProvider IS NOT NULL AND OAuthSubjectId IS NOT NULL)
+            )
+);
+GO
+
 CREATE TABLE Restaurant (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
     OwnerId INT NOT NULL,
@@ -6,7 +30,11 @@ CREATE TABLE Restaurant (
     Email NVARCHAR(255) NULL,
     WebhookUrl NVARCHAR(255) NOT NULL,
     ImageUrl NVARCHAR(255) NULL,
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Restaurant_Users
+        FOREIGN KEY (OwnerId)
+        REFERENCES Users(Id)
 );
 GO
 
@@ -234,29 +262,5 @@ CREATE TABLE DeliveryTerms (
 
     CONSTRAINT CK_DeliveryTerms_MaxDistance_Positive
             CHECK (MaxDistanceInKm > 0)
-);
-GO
-
-CREATE TABLE Users (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Username NVARCHAR(100) NOT NULL,
-    FirstName NVARCHAR(100) NOT NULL,
-    LastName NVARCHAR(100) NOT NULL,
-    Role INT NOT NULL,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    OAuthProvider NVARCHAR(100) NULL,
-    OAuthSubjectId NVARCHAR(255) NULL,
-
-    CONSTRAINT UQ_Users_Username UNIQUE (Username),
-
-    CONSTRAINT CK_Users_Role
-            CHECK (Role BETWEEN 0 AND 1),
-
-    CONSTRAINT CK_Users_Auth
-            CHECK (
-                (OAuthProvider IS NULL AND OAuthSubjectId IS NULL)
-            OR
-                (OAuthProvider IS NOT NULL AND OAuthSubjectId IS NOT NULL)
-           )
 );
 GO
