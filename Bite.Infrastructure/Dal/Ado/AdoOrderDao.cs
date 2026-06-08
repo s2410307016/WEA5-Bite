@@ -20,7 +20,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 Id = (int)row["Id"],
                 OrderDate = (DateTime)row["OrderDate"],
                 Status = (OrderStatus)(int)row["Status"],
-                totalPrice = (decimal)row["TotalPrice"],
+                TotalPrice = (decimal)row["TotalPrice"],
                 Note = row["Note"] as string,
 
                 RestaurantId = (int)row["RestaurantId"],
@@ -78,7 +78,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 sql,
                 new QueryParameter("@OrderDate", order.OrderDate),
                 new QueryParameter("@Status", (int)order.Status),
-                new QueryParameter("@TotalPrice", order.totalPrice),
+                new QueryParameter("@TotalPrice", order.TotalPrice),
                 new QueryParameter("@Note", order.Note),
                 new QueryParameter("@RestaurantId", order.RestaurantId),
                 new QueryParameter("@CustomerId", order.CustomerId),
