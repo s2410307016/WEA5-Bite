@@ -13,7 +13,7 @@ public class RestaurantControllerTests
         var dao = new FakeRestaurantDao();
         var controller = new RestaurantController(dao);
 
-        var result = await controller.FindAllAsync();
+        var result = await controller.GetAllRestaurants();
 
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var restaurants = Assert.IsAssignableFrom<IEnumerable<Restaurant>>(okResult.Value);

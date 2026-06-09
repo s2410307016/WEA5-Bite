@@ -1,9 +1,4 @@
-﻿using Microsoft.VisualBasic;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace BITE.Core.Entities
+﻿namespace BITE.Core.Entities
 {
     public class OpeningTime                            // for rest days -> we display "Ruhetag" if there is no OpeningTime element for a given day
     {
