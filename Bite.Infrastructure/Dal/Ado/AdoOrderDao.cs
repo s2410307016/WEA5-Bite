@@ -2,11 +2,8 @@
 using BITE.Core.Enums;
 using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
-using System.Text;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -14,14 +11,16 @@ namespace BITE.Infrastructure.Dal.Ado
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
 
-        private Order MapOrderToRow(IDataRecord row) // map Order Address to Snapshot
+        #region MapperFunctions
+
+        private static Order MapOrderToRow(IDataRecord row)
         {
             return new Order
             {
                 Id = (int)row["Id"],
                 OrderDate = (DateTime)row["OrderDate"],
                 Status = (OrderStatus)(int)row["Status"],
-                totalPrice = (decimal)row["TotalPrice"],
+                TotalPrice = (decimal)row["TotalPrice"],
                 Note = row["Note"] as string,
 
                 RestaurantId = (int)row["RestaurantId"],
@@ -30,6 +29,9 @@ namespace BITE.Infrastructure.Dal.Ado
                 PaymentMethod = (PaymentMethod)(int)row["PaymentMethod"],
                 PaymentStatus = (PaymentStatus)(int)row["PaymentStatus"],
 
+                // The delivery address is stored as snapshot data in its own table.
+                // This guarantees that an order keeps its original delivery address,
+                // even if the customer or restaurant address changes later.
                 DeliveryAddress = new DeliveryAddressSnapshot
                 {
                     Street = (string)row["DeliveryStreet"],
@@ -43,7 +45,7 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
-        private OrderItem MapOrderItemToRow(IDataRecord row)
+        private static OrderItem MapOrderItemToRow(IDataRecord row)
         {
             return new OrderItem
             {
@@ -55,6 +57,82 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
+        #endregion
+
+        #region HelperFunctions
+
+        private async Task<int> InsertOrderAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            Order order)
+        {
+            const string sql = """
+                insert into Orders (OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus)
+                output inserted.Id
+                values (@OrderDate, @Status, @TotalPrice, @Note, @RestaurantId, @CustomerId, @PaymentMethod, @PaymentStatus)
+                """;
+
+            return await template.ExecuteScalarAsync<int>(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OrderDate", order.OrderDate),
+                new QueryParameter("@Status", (int)order.Status),
+                new QueryParameter("@TotalPrice", order.TotalPrice),
+                new QueryParameter("@Note", order.Note),
+                new QueryParameter("@RestaurantId", order.RestaurantId),
+                new QueryParameter("@CustomerId", order.CustomerId),
+                new QueryParameter("@PaymentMethod", (int)order.PaymentMethod),
+                new QueryParameter("@PaymentStatus", (int)order.PaymentStatus)
+            );
+        }
+
+        private async Task InsertDeliveryAddressSnapshotAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            int orderId,
+            DeliveryAddressSnapshot deliveryAddress)
+        {
+            const string sql = """
+                insert into DeliveryAddressSnapshot (OrderId, Street, StreetNumber, City, PostalCode, Country)
+                values (@OrderId, @Street, @StreetNumber, @City, @PostalCode, @Country)
+                """;
+
+            await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OrderId", orderId),
+                new QueryParameter("@Street", deliveryAddress.Street),
+                new QueryParameter("@StreetNumber", deliveryAddress.StreetNumber),
+                new QueryParameter("@City", deliveryAddress.City),
+                new QueryParameter("@PostalCode", deliveryAddress.PostalCode),
+                new QueryParameter("@Country", deliveryAddress.Country)
+            );
+        }
+
+        private async Task InsertOrderItemAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            int orderId,
+            OrderItem item)
+        {
+            const string sql = """
+                insert into OrderItems (OrderId, MenuItemId, Quantity, Price)
+                values (@OrderId, @MenuItemId, @Quantity, @Price)
+                """;
+
+            await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OrderId", orderId),
+                new QueryParameter("@MenuItemId", item.MenuItemId),
+                new QueryParameter("@Quantity", item.Quantity),
+                new QueryParameter("@Price", item.Price)
+            );
+        }
+
         private async Task<List<OrderItem>> FindOrderItemsByOrderIdAsync(int orderId)
         {
             const string sql = """
@@ -63,55 +141,68 @@ namespace BITE.Infrastructure.Dal.Ado
                 where OrderId = @OrderId
                 """;
 
-            return (await template.QueryAsync(sql, MapOrderItemToRow, new QueryParameter("@OrderId", orderId))).ToList();
+            return (await template.QueryAsync(
+                sql,
+                MapOrderItemToRow,
+                new QueryParameter("@OrderId", orderId)
+            )).ToList();
         }
+
+        private static string SelectOrderWithSnapshotSql => """
+            select 
+                o.Id,
+                o.OrderDate,
+                o.Status,
+                o.TotalPrice,
+                o.Note,
+                o.RestaurantId,
+                o.CustomerId,
+                o.PaymentMethod,
+                o.PaymentStatus,
+                das.Street as DeliveryStreet,
+                das.StreetNumber as DeliveryStreetNumber,
+                das.City as DeliveryCity,
+                das.PostalCode as DeliveryPostalCode,
+                das.Country as DeliveryCountry
+            from Orders o
+            inner join DeliveryAddressSnapshot das on das.OrderId = o.Id
+            """;
+
+        private async Task LoadItemsAsync(IEnumerable<Order> orders)
+        {
+            foreach (Order order in orders)
+            {
+                order.Items = await FindOrderItemsByOrderIdAsync(order.Id);
+            }
+        }
+
+        #endregion
 
         public async Task<Order> CreateAsync(Order order)
         {
-            const string sql = """
-                insert into Orders (OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry)
-                output inserted.Id
-                values (@OrderDate, @Status, @TotalPrice, @Note, @RestaurantId, @CustomerId, @PaymentMethod, @PaymentStatus, @DeliveryStreet, @DeliveryStreetNumber, @DeliveryCity, @DeliveryPostalCode, @DeliveryCountry)
-                """;
-
-            const string orderItemSql = """
-                insert into OrderItem (OrderId, MenuItemId, Quantity, Price)
-                values (@OrderId, @MenuItemId, @Quantity, @Price)
-                """;
-
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
             try
             {
-                int orderId = await template.ExecuteScalarAsync<int>(connection, transaction, sql,
-                        new QueryParameter("@OrderDate", order.OrderDate),
-                        new QueryParameter("@Status", (int)order.Status),
-                        new QueryParameter("@Note", order.Note),
-                        new QueryParameter("@TotalPrice", order.totalPrice),
+                int orderId = await InsertOrderAsync(connection, transaction, order);
 
-                        new QueryParameter("@RestaurantId", order.RestaurantId),
-                        new QueryParameter("@CustomerId", order.CustomerId),
-
-                        new QueryParameter("@PaymentMethod", (int)order.PaymentMethod),
-                        new QueryParameter("@PaymentStatus", (int)order.PaymentStatus),
-
-                        new QueryParameter("@DeliveryStreet", order.DeliveryAddress.Street),
-                        new QueryParameter("@DeliveryStreetNumber", order.DeliveryAddress.StreetNumber),
-                        new QueryParameter("@DeliveryCity", order.DeliveryAddress.City),
-                        new QueryParameter("@DeliveryPostalCode", order.DeliveryAddress.PostalCode),
-                        new QueryParameter("@DeliveryCountry", order.DeliveryAddress.Country)
-                    );
+                await InsertDeliveryAddressSnapshotAsync(
+                    connection,
+                    transaction,
+                    orderId,
+                    order.DeliveryAddress
+                );
 
                 foreach (OrderItem item in order.Items)
                 {
                     item.OrderId = orderId;
 
-                    await template.ExecuteAsync(connection, transaction, orderItemSql,
-                        new QueryParameter("@OrderId", orderId),
-                        new QueryParameter("@MenuItemId", item.MenuItemId),
-                        new QueryParameter("@Quantity", item.Quantity),
-                        new QueryParameter("@Price", item.Price)
+                    await InsertOrderItemAsync(
+                        connection,
+                        transaction,
+                        orderId,
+                        item
                     );
                 }
 
@@ -127,52 +218,43 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<bool> DeleteAsync(int id) // we delete only Order - Orderitems will be deleted on Cascade in DB
+        public async Task<bool> DeleteAsync(int id)
         {
-            const string sql = "delete from Orders where Id = @Id";
+            // DeliveryAddressSnapshot and OrderItems are deleted automatically by ON DELETE CASCADE.
+            const string sql = """
+                delete from Orders
+                where Id = @Id
+                """;
 
-            int affectedRows = await template.ExecuteAsync(sql, new QueryParameter("@Id", id));
+            int affectedRows = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", id)
+            );
 
             return affectedRows > 0;
         }
 
-        public async Task<IEnumerable<Order>> FindAllAsync() // we don't load all Items here, just the Orders
+        public async Task<IEnumerable<Order>> FindAllAsync()
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                """;
+            // We only load the order and its address snapshot here, not the items.
+            // Use the WithItems methods when item details are needed.
+            string sql = SelectOrderWithSnapshotSql;
 
             return await template.QueryAsync(sql, MapOrderToRow);
         }
 
-        public async Task<IEnumerable<Order>> FindByCustomerIdAsync(int customerId) // we load all Orders + Items when we search with customerId
+        public async Task<Order?> FindByIdAsync(int id)
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where CustomerId = @CustomerId
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.Id = @Id
                 """;
 
-            List<Order> orders = (await template.QueryAsync(sql, MapOrderToRow, new QueryParameter("@CustomerId", customerId))).ToList();
-
-            foreach (Order order in orders)
-            {
-                order.Items = await FindOrderItemsByOrderIdAsync(order.Id);
-            }
-
-            return orders;
-        }
-
-        public async Task<Order?> FindByIdAsync(int id) // load everything when we just search for 1 Order
-        {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where Id = @Id
-                """;
-
-            Order? order = await template.QuerySingleAsync(sql, MapOrderToRow, new QueryParameter("@Id", id));
+            Order? order = await template.QuerySingleAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@Id", id)
+            );
 
             if (order is null)
             {
@@ -184,83 +266,124 @@ namespace BITE.Infrastructure.Dal.Ado
             return order;
         }
 
-        public async Task<IEnumerable<Order>> FindByRestaurantIdAndStatusWithItemsAsync(int restaurantId, OrderStatus status)
+        public async Task<IEnumerable<Order>> FindByCustomerIdAsync(int customerId)
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where RestaurantId = @RestaurantId
-                  and Status = @Status
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.CustomerId = @CustomerId
                 """;
 
-            List<Order> orders = (await template.QueryAsync(sql, MapOrderToRow, new QueryParameter("@RestaurantId", restaurantId), new QueryParameter("@Status", (int)status))).ToList();
+            List<Order> orders = (await template.QueryAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@CustomerId", customerId)
+            )).ToList();
 
-            foreach (Order order in orders)
-            {
-                order.Items = await FindOrderItemsByOrderIdAsync(order.Id);
-            }
+            await LoadItemsAsync(orders);
 
             return orders;
         }
 
-        public async Task<IEnumerable<Order>> FindByRestaurantIdAsync(int restaurantId) // just load Orders without items
+        public async Task<IEnumerable<Order>> FindByRestaurantIdAsync(int restaurantId)
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where RestaurantId = @RestaurantId
+            // Only orders with address snapshot, without items.
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.RestaurantId = @RestaurantId
                 """;
 
-            return await template.QueryAsync(sql, MapOrderToRow, new QueryParameter("@RestaurantId", restaurantId));
+            return await template.QueryAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@RestaurantId", restaurantId)
+            );
         }
 
-        public async Task<IEnumerable<Order>> FindByStatusAsync(OrderStatus status) // no Items here
+        public async Task<IEnumerable<Order>> FindByStatusAsync(OrderStatus status)
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where Status = @Status
+            // Only orders with address snapshot, without items.
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.Status = @Status
                 """;
 
-            return await template.QueryAsync(sql, MapOrderToRow, new QueryParameter("@Status", (int)status));
+            return await template.QueryAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@Status", (int)status)
+            );
         }
 
-        public async Task<IEnumerable<Order>> FindByStatusAsyncWithItemsAsync(OrderStatus status) // if a restaurant wants to see what needs to be prepared and wants the list aswell
+        public async Task<IEnumerable<Order>> FindByStatusAsyncWithItemsAsync(OrderStatus status)
         {
-            const string sql = """
-                select Id, OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus, DeliveryStreet, DeliveryStreetNumber, DeliveryCity, DeliveryPostalCode, DeliveryCountry
-                from Orders
-                where Status = @Status
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.Status = @Status
                 """;
 
-            List<Order> orders = (await template.QueryAsync(sql, MapOrderToRow, new QueryParameter("@Status", (int)status))).ToList();
+            List<Order> orders = (await template.QueryAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@Status", (int)status)
+            )).ToList();
 
-            foreach (Order order in orders)
-            {
-                order.Items = await FindOrderItemsByOrderIdAsync(order.Id);
-            }
+            await LoadItemsAsync(orders);
 
             return orders;
         }
 
-        public async Task<bool> UpdatePaymentStatusAsync(int orderId, PaymentStatus paymentStatus)
+        public async Task<IEnumerable<Order>> FindByRestaurantIdAndStatusWithItemsAsync(
+            int restaurantId,
+            OrderStatus status)
         {
-            const string sql = """
-                update Orders set PaymentStatus = @PaymentStatus where Id = @Id
+            string sql = SelectOrderWithSnapshotSql + """
+                
+                where o.RestaurantId = @RestaurantId
+                  and o.Status = @Status
                 """;
 
-            int affectedRows = await template.ExecuteAsync(sql, new QueryParameter("@Id", orderId), new QueryParameter("@PaymentStatus", (int)paymentStatus));
+            List<Order> orders = (await template.QueryAsync(
+                sql,
+                MapOrderToRow,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Status", (int)status)
+            )).ToList();
 
-            return affectedRows > 0;
+            await LoadItemsAsync(orders);
+
+            return orders;
         }
 
         public async Task<bool> UpdateStatusAsync(int orderId, OrderStatus status)
         {
             const string sql = """
-                update Orders set Status = @Status where Id = @Id
+                update Orders
+                set Status = @Status
+                where Id = @Id
                 """;
 
-            int affectedRows = await template.ExecuteAsync(sql, new QueryParameter("@Id", orderId), new QueryParameter("@Status", (int)status));
+            int affectedRows = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", orderId),
+                new QueryParameter("@Status", (int)status)
+            );
+
+            return affectedRows > 0;
+        }
+
+        public async Task<bool> UpdatePaymentStatusAsync(int orderId, PaymentStatus paymentStatus)
+        {
+            const string sql = """
+                update Orders
+                set PaymentStatus = @PaymentStatus
+                where Id = @Id
+                """;
+
+            int affectedRows = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", orderId),
+                new QueryParameter("@PaymentStatus", (int)paymentStatus)
+            );
 
             return affectedRows > 0;
         }
