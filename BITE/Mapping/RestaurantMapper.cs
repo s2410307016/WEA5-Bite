@@ -25,7 +25,7 @@ public static class RestaurantMapper
                 .Select(o => o.ToOpeningTimeDto())
                 .ToList(),
 
-            DeliveryTerms = restaurant.DeliveryTerms?
+            DeliveryTerms = restaurant.DeliveryTerms
                 .Select(d => d.ToDeliveryTermsDto())
                 .ToList()
         };
@@ -37,45 +37,49 @@ public static class RestaurantMapper
         return restaurants.Select(r => r.ToRestaurantDto());
     }
 
-    public static AddressDto ToAddressDto(this Address address)
+    public static Restaurant ToRestaurant(this RestaurantForCreateDto dto)
     {
-        return new AddressDto
+        return new Restaurant
         {
-            Id = address.Id,
-            Country = address.Country,
-            Street = address.Street,
-            Streetnumber = address.Streetnumber,
-            City = address.City,
-            PostalCode = address.PostalCode,
-            Coordinates = new CoordinatesDto
-            {
-                Latitude = address.Coordinates.Latitude,
-                Longitude = address.Coordinates.Longitude
-            }
+            OwnerId = dto.OwnerId,
+            Name = dto.Name,
+            Phone = dto.Phone,
+            Email = dto.Email,
+            WebhookUrl = dto.WebhookUrl,
+            ImageUrl = dto.ImageUrl,
+
+            Addresses = dto.Addresses
+                .Select(a => a.ToAddress())
+                .ToList(),
+
+            OpeningTimes = dto.OpeningTimes
+                .Select(o => o.ToOpeningTime())
+                .ToList(),
+
+            DeliveryTerms = dto.DeliveryTerms
+                .Select(d => d.ToDeliveryTerms())
+                .ToList()
         };
     }
 
-    public static OpeningTimeDto ToOpeningTimeDto(this OpeningTime openingTime)
+    public static void UpdateRestaurant(this RestaurantForUpdateDto dto, Restaurant restaurant)
     {
-        return new OpeningTimeDto
-        {
-            Id = openingTime.Id,
-            DayOfWeek = openingTime.DayOfWeek,
-            Open = openingTime.Open,
-            Close = openingTime.Close,
-            Date = openingTime.Date,
-            IsClosed = openingTime.IsClosed
-        };
-    }
+        restaurant.Name = dto.Name;
+        restaurant.Phone = dto.Phone;
+        restaurant.Email = dto.Email;
+        restaurant.WebhookUrl = dto.WebhookUrl;
+        restaurant.ImageUrl = dto.ImageUrl;
 
-    public static DeliveryTermsDto ToDeliveryTermsDto(this DeliveryTerms deliveryTerms)
-    {
-        return new DeliveryTermsDto
-        {
-            Id = deliveryTerms.Id,
-            DeliveryCosts = deliveryTerms.DeliveryCosts,
-            MinimumValue = deliveryTerms.MinimumValue,
-            MaxDistanceInKm = deliveryTerms.MaxDistanceInKm
-        };
+        restaurant.Addresses = dto.Addresses
+            .Select(a => a.ToAddress())
+            .ToList();
+
+        restaurant.OpeningTimes = dto.OpeningTimes
+            .Select(o => o.ToOpeningTime())
+            .ToList();
+
+        restaurant.DeliveryTerms = dto.DeliveryTerms
+            .Select(d => d.ToDeliveryTerms())
+            .ToList();
     }
 }

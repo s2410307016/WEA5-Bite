@@ -1,4 +1,6 @@
-﻿namespace BITE.Api.Dtos
+﻿using BITE.Core.Entities;
+
+namespace BITE.Api.Dtos
 {
     public class AddressDto
     {
