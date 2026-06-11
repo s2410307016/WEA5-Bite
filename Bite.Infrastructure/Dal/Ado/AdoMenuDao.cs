@@ -81,7 +81,7 @@ namespace BITE.Infrastructure.Dal.Ado
         }
         #endregion
 
-        public async Task<Menu> CreateAsync(int restaurantId, Menu menu)
+        public async Task CreateAsync(int restaurantId, Menu menu)
         {
             const string sql = """
                 insert into Menu (Title, RestaurantId)
@@ -96,8 +96,6 @@ namespace BITE.Infrastructure.Dal.Ado
                 );
 
             menu.Id = id;
-
-            return menu;
         }
 
         public async Task<Menu> CreateWithItemsAsync(int restaurantId, Menu menu) // if we want to do it all in 1 request with transaction
@@ -148,6 +146,23 @@ namespace BITE.Infrastructure.Dal.Ado
                 """;
 
             Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow, new QueryParameter("@Id", id));
+
+            if (menu is null)
+            {
+                return null;
+            }
+
+            menu.MenuItemList = (await FindMenuItemsByMenuIdAsync(menu.Id)).ToList();
+
+            return menu;
+        }
+
+        public async Task<Menu?> FindByTitleAsync(string title)
+        {
+            const string sql = """
+                select Id, Title, RestaurantId from Menu where Title = @Title
+                """;
+            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow, new QueryParameter("@Title", title));
 
             if (menu is null)
             {

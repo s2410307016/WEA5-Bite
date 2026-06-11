@@ -8,7 +8,7 @@ namespace BITE.Api.Controllers;
 
 [ApiController]
 [Route("api/restaurants")]
-public class RestaurantController(IRestaurantLogic logic) : ControllerBase
+public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
 {
     private readonly IRestaurantLogic logic = logic
         ?? throw new ArgumentNullException(nameof(logic));

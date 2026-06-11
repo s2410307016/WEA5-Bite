@@ -82,4 +82,30 @@ public static class RestaurantMapper
             .Select(d => d.ToDeliveryTerms())
             .ToList();
     }
+
+    public static Restaurant ToRestaurant(this RestaurantDto dto)
+    {
+        return new Restaurant
+        {
+            OwnerId = dto.OwnerId,
+            Name = dto.Name,
+            Phone = dto.Phone,
+            Email = dto.Email,
+            WebhookUrl = dto.WebhookUrl,
+            ImageUrl = dto.ImageUrl,
+
+            Addresses = dto.Addresses
+                .Select(a => a.ToAddress())
+                .ToList(),
+
+            OpeningTimes = dto.OpeningTimes
+                .Select(o => o.ToOpeningTime())
+                .ToList(),
+
+
+            DeliveryTerms = dto.DeliveryTerms
+                .Select(d => d.ToDeliveryTerms())
+                .ToList()
+        };
+    }
 }
