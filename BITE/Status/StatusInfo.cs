@@ -14,6 +14,16 @@ namespace BITE.Api.Status
             };
         }
 
+        public static ProblemDetails RestaurantAlreadyExists(string restaurantName)
+        {
+            return new ProblemDetails
+            {
+                Title = "Restaurant already exists",
+                Detail = $"Restaurant with name '{restaurantName}' already exists.",
+                Status = StatusCodes.Status409Conflict
+            };
+        }
+
         public static ProblemDetails MenuAlreadyExists(int restaurantId, string title)
         {
             return new ProblemDetails
@@ -30,6 +40,16 @@ namespace BITE.Api.Status
             {
                 Title = "Invalid menu",
                 Detail = detail ?? $"The menu is invalid",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidRestaurant(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid restaurant",
+                Detail = detail ?? $"The restaurant is invalid",
                 Status = StatusCodes.Status400BadRequest
             };
         }
