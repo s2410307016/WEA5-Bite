@@ -1,13 +1,8 @@
 ﻿using BITE.Core.Entities;
 using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
-using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
-using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -61,7 +56,10 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #region HelperFunctions
 
-        private async Task<int> InsertRestaurantAsync(DbConnection connection, DbTransaction transaction, Restaurant restaurant)
+        private async Task<int> InsertRestaurantAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            Restaurant restaurant)
         {
             const string sql = """
                 insert into Restaurant (Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl)
@@ -82,7 +80,11 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task<int> InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
+        private async Task<int> InsertAddressAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            int restaurantId,
+            Address address)
         {
             const string sql = """
                 insert into Address (RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude)
@@ -94,56 +96,16 @@ namespace BITE.Infrastructure.Dal.Ado
                 connection,
                 transaction,
                 sql,
-=======
-        private async Task InsertDeliveryTermsAsync(DbConnection connection, DbTransaction transaction, int restaurantId, DeliveryTerms deliveryTerms)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
-                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
-                """,
-                new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
-                new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
-                new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
-            );
-        }
-
-        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTimes openingTime)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
-                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
-                """,
-                new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek),
-                new QueryParameter("@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue)),
-                new QueryParameter("@OpenFrom", openingTime.Open?.ToTimeSpan()),
-                new QueryParameter("@OpenTo", openingTime.Close?.ToTimeSpan()),
-                new QueryParameter("@IsClosed", openingTime.IsClosed)
-            );
-        }
-
-        private async Task InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
-                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
-                """,
->>>>>>> main
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
-                new QueryParameter("@StreetNumber", address.Streetnumber),
+                new QueryParameter("@StreetNumber", address.StreetNumber),
                 new QueryParameter("@City", address.City),
                 new QueryParameter("@PostalCode", address.PostalCode),
                 new QueryParameter("@Latitude", address.Coordinates.Latitude),
                 new QueryParameter("@Longitude", address.Coordinates.Longitude)
             );
         }
-
         private async Task<Address?> FindAddressByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
@@ -159,10 +121,11 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task<bool> UpdateAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
-=======
-        private async Task<IEnumerable<OpeningTimes>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
->>>>>>> main
+        private async Task<bool> UpdateAddressAsync(
+            DbConnection connection,
+            DbTransaction transaction,
+            int restaurantId,
+            Address address)
         {
             const string sql = """
                 update Address
@@ -183,7 +146,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
-                new QueryParameter("@StreetNumber", address.Streetnumber),
+                new QueryParameter("@StreetNumber", address.StreetNumber),
                 new QueryParameter("@City", address.City),
                 new QueryParameter("@PostalCode", address.PostalCode),
                 new QueryParameter("@Latitude", address.Coordinates.Latitude),
@@ -195,7 +158,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
-        public async Task<Restaurant> CreateAsync(Restaurant restaurant) // Menu, OpeningTimes and DeliveryTerms will be added later
+        public async Task<Restaurant> CreateAsync(Restaurant restaurant)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
@@ -228,7 +191,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<bool> DeleteAsync(int id) // delete on Cascade in DB thats why we just need Restaurant here
+        public async Task<bool> DeleteAsync(int id)
         {
             const string sql = """
                 delete from Restaurant
@@ -299,7 +262,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return restaurant;
         }
 
-        public async Task<Restaurant?> FindByEmailAsync(string email) // if we want to look for an restaurant with email
+        public async Task<Restaurant?> FindByEmailAsync(string email)
         {
             const string sql = """
                 select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
