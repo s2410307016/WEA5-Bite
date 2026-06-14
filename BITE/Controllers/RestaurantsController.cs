@@ -1,5 +1,7 @@
 ﻿using BITE.Api.Dtos;
 using BITE.Api.Mapping;
+using BITE.Api.Status;
+using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -27,13 +29,13 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
 
     [HttpGet("{restaurantId:int}")]
     public async Task<ActionResult<RestaurantDto>> GetRestaurantByIdAsync(
-                                                    [FromRoute]int restaurantId)
+        [FromRoute] int restaurantId)
     {
         var restaurant = await logic.GetRestaurantByIdAsync(restaurantId);
 
         if (restaurant is null)
         {
-            return NotFound();
+            return NotFound(StatusInfo.InvalidRestaurantId(restaurantId));
         }
 
         return Ok(restaurant.ToRestaurantDto());
@@ -42,59 +44,82 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
     // POST /api/restaurants
 
     [HttpPost]
-    public async Task<ActionResult<RestaurantForCreateDto>> CreateRestaurantAsync(
+    public async Task<ActionResult<RestaurantDto>> CreateRestaurantAsync(
         [FromBody] RestaurantForCreateDto restaurantDto)
     {
         var restaurant = restaurantDto.ToRestaurant();
 
-        var createdRestaurant = await logic.CreateRestaurantAsync(restaurant);
+        var result = await logic.CreateRestaurantAsync(restaurant);
 
-        return CreatedAtAction(
-            nameof(GetRestaurantByIdAsync),
-            new { restaurantId = createdRestaurant.Id },
-            createdRestaurant.ToRestaurantDto());
+        return result.Status switch
+        {
+            LogicStatus.AlreadyExists => Conflict(StatusInfo.RestaurantAlreadyExists(restaurantDto.Name)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
+            LogicStatus.Forbidden => Forbid(),
+            LogicStatus.Success => CreatedAtAction(
+                    actionName: nameof(GetRestaurantByIdAsync),
+                    routeValues: new { restaurantId = result.Value!.Id },
+                    value: result.Value.ToRestaurantDto()),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
 
     // DELTE /api/restaurants/{id}
 
     [HttpDelete("{restaurantId:int}")]
     public async Task<ActionResult> DeleteRestaurantAsync(
-                                        [FromRoute]int restaurantId)
+        [FromRoute] int restaurantId)
     {
-        bool deleted = await logic.DeleteRestaurantAsync(restaurantId);
+        var result = await logic.DeleteRestaurantAsync(restaurantId);
 
-        if (!deleted)
+        return result.Status switch
         {
-            return NotFound();
-        }
+            LogicStatus.NotFound => NotFound(
+                StatusInfo.InvalidRestaurantId(restaurantId)),
 
-        return NoContent();
+            LogicStatus.InvalidInput => BadRequest(
+                StatusInfo.InvalidRestaurant(result.ErrorMessage)),
+
+            LogicStatus.Forbidden => Forbid(),
+
+            LogicStatus.Success => NoContent(),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
 
     // PUT /api/restaurants/{id}
+
     [HttpPut("{restaurantId:int}")]
-    public async Task<ActionResult> UpdateRestaurant(
-                                        [FromRoute] int restaurantId,
-                                        [FromBody] RestaurantForUpdateDto restaurantDto)
+    public async Task<ActionResult> UpdateRestaurantAsync(
+        [FromRoute] int restaurantId,
+        [FromBody] RestaurantForUpdateDto restaurantDto)
     {
         var restaurant = await logic.GetRestaurantByIdAsync(restaurantId);
 
         if (restaurant is null)
         {
-            return NotFound();
+            return NotFound(StatusInfo.InvalidRestaurantId(restaurantId));
         }
 
         restaurantDto.UpdateRestaurant(restaurant);
 
-        bool updated = await logic.UpdateRestaurantAsync(restaurant);
+        var result = await logic.UpdateRestaurantAsync(restaurant);
 
-        if(!updated)
+        return result.Status switch
         {
-            return BadRequest();
-        }
+            LogicStatus.NotFound => NotFound(
+                StatusInfo.InvalidRestaurantId(restaurantId)),
 
-        return NoContent();
+            LogicStatus.InvalidInput => BadRequest(
+                StatusInfo.InvalidRestaurant(result.ErrorMessage)),
+
+            LogicStatus.Forbidden => Forbid(),
+
+            LogicStatus.Success => NoContent(),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
-
-
 }

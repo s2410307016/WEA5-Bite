@@ -14,6 +14,16 @@ namespace BITE.Api.Status
             };
         }
 
+        public static ProblemDetails RestaurantAlreadyExists(string restaurantName)
+        {
+            return new ProblemDetails
+            {
+                Title = "Restaurant already exists",
+                Detail = $"Restaurant with name '{restaurantName}' already exists.",
+                Status = StatusCodes.Status409Conflict
+            };
+        }
+
         public static ProblemDetails MenuAlreadyExists(int restaurantId, string title)
         {
             return new ProblemDetails

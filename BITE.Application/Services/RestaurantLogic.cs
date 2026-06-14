@@ -1,4 +1,5 @@
 ﻿using BITE.Application.Interfaces;
+using BITE.Application.Results;
 using BITE.Core.Entities;
 using BITE.Core.Interfaces;
 
@@ -16,24 +17,84 @@ public class RestaurantLogic(IRestaurantDaoAsync restaurantDao) : IRestaurantLog
         return await restaurantDao.FindByIdAsync(restaurantId);
     }
 
-    public async Task<Restaurant> CreateRestaurantAsync(Restaurant restaurant)
+    public async Task<LogicResultGeneric<Restaurant>> CreateRestaurantAsync(Restaurant restaurant)
     {
-        return await restaurantDao.CreateAsync(restaurant);
-    }
-
-    public async Task<bool> UpdateRestaurantAsync(Restaurant restaurant)
-    {
-        if (!await RestaurantExistsAsync(restaurant.Id))
+        if (restaurant is null)
         {
-            return false;
+            return LogicResultGeneric<Restaurant>.InvalidInput("Restaurant must not be null.");
         }
 
-        return await restaurantDao.UpdateAsync(restaurant);
+        if (string.IsNullOrWhiteSpace(restaurant.Name))
+        {
+            return LogicResultGeneric<Restaurant>.InvalidInput("Restaurant name must not be empty.");
+        }
+
+        var restaurants = await restaurantDao.FindAllAsync();
+
+        if (restaurants.Any(r =>
+                string.Equals(r.Name, restaurant.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return LogicResultGeneric<Restaurant>.AlreadyExists(
+                "Restaurant with this name already exists.");
+        }
+
+        var createdRestaurant = await restaurantDao.CreateAsync(restaurant);
+
+        return LogicResultGeneric<Restaurant>.Success(createdRestaurant);
     }
 
-    public async Task<bool> DeleteRestaurantAsync(int restaurantId)
+    public async Task<LogicResult> UpdateRestaurantAsync(Restaurant restaurant)
     {
-        return await restaurantDao.DeleteAsync(restaurantId);
+        if (restaurant is null)
+        {
+            return LogicResult.InvalidInput("Restaurant must not be null.");
+        }
+
+        if (restaurant.Id <= 0)
+        {
+            return LogicResult.InvalidInput("Invalid restaurant ID.");
+        }
+
+        if (string.IsNullOrWhiteSpace(restaurant.Name))
+        {
+            return LogicResult.InvalidInput("Restaurant name must not be empty.");
+        }
+
+        if (!await RestaurantExistsAsync(restaurant.Id))
+        {
+            return LogicResult.NotFound("Restaurant does not exist.");
+        }
+
+        bool updated = await restaurantDao.UpdateAsync(restaurant);
+
+        if (!updated)
+        {
+            return LogicResult.InvalidInput("Restaurant could not be updated.");
+        }
+
+        return LogicResult.Success();
+    }
+
+    public async Task<LogicResult> DeleteRestaurantAsync(int restaurantId)
+    {
+        if (restaurantId <= 0)
+        {
+            return LogicResult.InvalidInput("Invalid restaurant ID.");
+        }
+
+        if (!await RestaurantExistsAsync(restaurantId))
+        {
+            return LogicResult.NotFound("Restaurant does not exist.");
+        }
+
+        bool deleted = await restaurantDao.DeleteAsync(restaurantId);
+
+        if (!deleted)
+        {
+            return LogicResult.InvalidInput("Restaurant could not be deleted.");
+        }
+
+        return LogicResult.Success();
     }
 
     public async Task<bool> RestaurantExistsAsync(int restaurantId)
