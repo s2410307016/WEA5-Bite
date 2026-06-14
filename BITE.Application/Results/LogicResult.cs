@@ -5,7 +5,7 @@ using System.Text;
 
 namespace BITE.Application.Results
 {
-    internal class LogicResult
+    public class LogicResult
     {
         public LogicStatus Status { get; init; }
         public string? ErrorMessage { get; init; }

@@ -1,8 +1,7 @@
 ﻿namespace BITE.Api.Dtos
 {
-    public class OpeningTimeDto
+    public class OpeningTimesForUpdateDto
     {
-        public int Id { get; set; }
         public DayOfWeek? DayOfWeek { get; set; }
         public TimeOnly? Open { get; set; }
         public TimeOnly? Close { get; set; }

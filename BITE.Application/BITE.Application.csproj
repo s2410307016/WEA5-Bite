@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BITE.Core\BITE.Core.csproj" />
+    <ProjectReference Include="..\Bite.Infrastructure\BITE.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

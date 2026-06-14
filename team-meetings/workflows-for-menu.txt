@@ -1,0 +1,131 @@
+Views:
+------
+
+ListView Menus
+--------------
+[HttpGet]
+[Route("api/restaurants/{restaurantId:int}/menus")]
+--This screen shows a list of Menu Titles
+-calls GetAllMenus()
+
+DetailView Menu
+---------------
+[HttpGet]
+[Route("api/restaurants/{restaurantId:int}/menus/{menuId:int}")]
+--This screen shows the Menu Title and a list of MenuItems
+-calls GetMenuByIdAsync() to load menu data
+-calls GetMenuItemsByMenuIdAsync() to load a list of all MenuItems
+
+Actions:
+--------
+
+Add Menu
+--------
+[HttpPost]
+[Route("api/restaurants/{restaurantId:int}/menus")]
+-workflow start: ListView Menus
+-User clicks "create Menu"
+-Form for creating Menu opens
+-when user confirms -> call CreateAsync()
+
+-->da CreateAsync() das MenuItem zurückliefert, können wir direkt auf DetailView Menu weiterleiten (ohne noch einmal findByIdAsync() zu callen), oder in ListView Menus bleiben
+
+Edit Menu Title
+---------------
+[HttpPut]
+[Route("api/restaurants/{restaurantId:int}/menus/{menuId:int}")]
+-two workflows entry points:
+  1) ListView Menus: User clicks "edit Title" next to Menu
+  2) DetailView Menu: User clicks "edit Title" next to Menu title
+-TextBox for editing Title pops up
+-user changes title
+-when user confirms -> call UpdateAsync()
+
+-->UpdateAsync() liefert bool zurück
+-->kein redirect notwendig
+
+Edit MenuItems
+--------------
+[HttpPost] (oder [HttpPut])
+[Route("api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems")]
+-this action adds existing MenuItems to the currently open menu
+-two workflow entry points:
+  1) ListView Menus: User clicks "Edit Items" next to Menu Title
+	- user will be redirected to DetailView
+	 ->calls findByIdAsync() to get Menu data
+	 ->calls findMenuItemsByMenuIdAsync() to load MenuItems for that Menu
+  2) DetailView Menu: User clicks "Edit Items"
+	 ->calls findMenuItemsByRestaurantId() to list all available MenuItems
+-user edits list of MenuItems
+-when user confirms -> call ReplaceItemsAsync()
+
+Delete Menu
+-----------
+[HttpDelete]
+[Route("api/restaurants/{restaurantId:int}/menus/{menuId:int}")]
+-two workflow entry points:
+  1) ListView Menus:
+  2) DetailView Menu:
+-when user confirms -> call DeleteAsync()
+
+
+
+
+
+
+
+
+
+
+EXECUTIVE DECISIONS:
+--------------------
+
+Ad MenuItems:
+-------------
+MenuItems sind fix einem Menü zugeordnet, d.h. es gibt kein MenuItem, dass nicht einem Menu zugeordnet ist.
+Um ein MenuItem von einem Menu zu entfernen, wird es direkt gelöscht.
+-Das bedeutet, dass wir die Funktion "replaceMenuItemsForMenu" nicht anbieten.
+-Später, wenn wir das frontend entwickeln, können wir bestehende MenuItems klonen, damit der User nicht extra noch einmal alle daten für ein MenuItem eingeben muss
+
+Ad Restaurant:
+--------------
+-Ein Restaurant hat nur eine Adresse
+-Addresse bekommt drei eigene Dtos, aber keinen Pfad/Controller
+
+OFFENE FRAGE: WIE UMGEHEN MIT COORDINATES?
+
+Ad OpeningTimes:
+----------------
+-POST nimmt ein IEnumerable<OpeningTimes> entgegen, weil man als User wahrscheinlich am ehesten gleich alle Öffnungszeiten in einem Formular angeben möchte. Wenn man nur einen Eintrag machen möchte (z.B. für eine einzige Special OpeningTime), wird einfach eine Liste mit nur einem Objekt übergeben.
+
+Ad Order:
+---------
+public class OrderForCreateDto
+{
+    public int RestaurantId { get; set; }
+    public int CustomerId { get; set; }
+    public string? Note { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+    public required DeliveryAddressSnapshotForCreateDto DeliveryAddress { get; set; }
+    public List<OrderItemForCreateDto> Items { get; set; } = [];
+}
+public class OrderItemForCreateDto
+{
+    public int MenuItemId { get; set; }
+    public int Quantity { get; set; }
+}
+
+für Berechnung des finalen Preises:
+POST /api/restaurants/{restaurantId:int}/orders/quote
+Response:
+{
+  "itemsTotal": 33.59,
+  "deliveryFee": 5.00,
+  "total": 38.59,
+  "distanceKm": 2.4,
+  "minimumOrderValue": 20.00
+}
+
+Ad DeliveryAddressSnapshot:
+---------------------------
+wir verwenden diese Klasse auch, um zu berechnen, welche Restaurants sich in der Nähe des Users befinden. Der User gibt zu Beginn seine Adresse ein un bestätigt. Dann wird POST GetNearbyRestaurantsAsync(DeliveryAddressSnapshotForCreateDto address) gecalled und der User erhält alle Restaurants in seiner Nähe.

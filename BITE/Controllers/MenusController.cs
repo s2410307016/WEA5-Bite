@@ -3,6 +3,7 @@ using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
+using BITE.Application.Results;
 using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,17 +17,40 @@ namespace BITE.Api.Controllers
             ?? throw new ArgumentNullException(nameof(logic));
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MenuDto>>> GetAllMenusAsync(
+        public async Task<ActionResult<List<MenuDto>>> GetAllMenusAsync(
                                                                 [FromRoute] int restaurantId)
         {
             var menus = await logic.FindMenusByRestaurantIdAsync(restaurantId);
 
-            return Ok(menus.ToMenuDtoEnumeration());
+            return Ok(menus.ToMenuDtoList());
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId,
+                                                                 [FromBody] MenuDto dto)
+        {
+            var menu = dto.ToMenu();
+
+            var result = await logic.CreateMenuAsync(restaurantId, menu);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.AlreadyExists => Conflict(StatusInfo.MenuAlreadyExists(restaurantId, dto.Title)),
+                LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidMenu(result.ErrorMessage)),
+                LogicStatus.Forbidden     => Forbid(),
+                LogicStatus.Success       => CreatedAtAction(
+                                              actionName:  nameof(GetMenuByIdAsync),
+                                              routeValues: new { menuId = menu.Id },
+                                              value:       menu.ToMenuDto()),
+                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
         }
 
         [HttpGet]
         [Route("{menuId:int}")]
-        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId, [FromRoute] int menuId)
+        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
+                                                                  [FromRoute] int menuId)
         {
             var menu = await logic.FindMenuByIdAsync(restaurantId, menuId);
 
@@ -38,25 +62,56 @@ namespace BITE.Api.Controllers
             return Ok(menu.ToMenuDto());
         }
 
-        [HttpPost]
-        public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId, [FromBody] MenuDto menuDto)
+        [HttpPatch]
+        [Route("{menuId:int}")]
+        public async Task<ActionResult> UpdateMenuTitle([FromRoute] int restaurantId,
+                                                        [FromRoute] int menuId,
+                                                        [FromBody] MenuForTitleUpdateDto dto )
         {
-            var menu = menuDto.ToMenu();
-
-            var result = await logic.CreateMenuAsync(restaurantId, menu);
+            var result = await logic.UpdateMenuTitleAsync(restaurantId, menuId, dto.Title);
 
             return result.Status switch
             {
-                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
-                LogicStatus.AlreadyExists => Conflict(StatusInfo.MenuAlreadyExists(restaurantId, menuDto.Title)),
+                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidMenuId(menuId)),
+                LogicStatus.AlreadyExists => Conflict(StatusInfo.MenuAlreadyExists(restaurantId, dto.Title)),
                 LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidMenu(result.ErrorMessage)),
-                LogicStatus.Forbidden     => Forbid(),  
-                LogicStatus.Success       => CreatedAtAction(
-                                              actionName:  nameof(GetMenuByIdAsync),
-                                              routeValues: new { menuId = menu.Id },
-                                              value:       menu.ToMenuDto()),
+                LogicStatus.Forbidden     => Forbid(),
+                LogicStatus.Success       => NoContent(),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        [HttpPut]
+        [Route("{menuId:int}")]
+        public async Task<ActionResult> UpdateMenuAsync([FromRoute] int restaurantId,
+                                                        [FromRoute] int menuId,
+                                                        [FromBody] MenuDto dto)
+        {
+            var result = await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidMenuId(menuId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidMenu(result.ErrorMessage)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
+        [HttpDelete]
+        [Route("{menuId:int}")]
+        public async Task<ActionResult> DeleteMenuAsync([FromRoute] int restaurantId,
+                                                        [FromRoute] int menuId)
+        {
+            var deleted = await logic.DeleteMenuAsync(restaurantId, menuId);
+
+            return deleted
+                    ? NoContent()
+                    : NotFound($"Menu with ID {menuId} does not exist.");
+        }
+
+        // TODO check everything again, because Dtos now don't carry Ids anymore. -> this affects logic, dao and controller
+
     }
 }
