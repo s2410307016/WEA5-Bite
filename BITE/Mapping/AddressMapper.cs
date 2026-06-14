@@ -19,11 +19,23 @@ public static class AddressMapper
         };
     }
 
-    public static Address ToAddress(this AddressDto dto)
+    public static Address ToAddress(this AddressForCreateDto dto)
     {
         return new Address
         {
-            Id = dto.Id,
+            Country = dto.Country,
+            Street = dto.Street,
+            StreetNumber = dto.StreetNumber,
+            City = dto.City,
+            PostalCode = dto.PostalCode,
+            Coordinates = dto.Coordinates.ToCoordinates()
+        };
+    }
+
+    public static Address ToAddress(this AddressForUpdateDto dto)
+    {
+        return new Address
+        {
             Country = dto.Country,
             Street = dto.Street,
             StreetNumber = dto.StreetNumber,

@@ -11,4 +11,5 @@ public interface IRestaurantLogic
     Task<LogicResult> UpdateRestaurantAsync(Restaurant restaurant);
     Task<LogicResult> DeleteRestaurantAsync(int restaurantId);
     Task<bool> RestaurantExistsAsync(int restaurantId);
+    Task<LogicResultGeneric<IEnumerable<Restaurant>>> GetNearbyRestaurantsAsync(Coordinates coordinates);
 }

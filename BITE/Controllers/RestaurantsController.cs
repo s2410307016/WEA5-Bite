@@ -10,10 +10,13 @@ namespace BITE.Api.Controllers;
 
 [ApiController]
 [Route("api/restaurants")]
-public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
+public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKeyService) : ControllerBase
 {
     private readonly IRestaurantLogic logic = logic
         ?? throw new ArgumentNullException(nameof(logic));
+
+    private readonly IApiKeyService apiKeyService = apiKeyService
+        ?? throw new ArgumentNullException(nameof(apiKeyService));
 
     // GET /api/restaurants
 
@@ -44,10 +47,13 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
     // POST /api/restaurants
 
     [HttpPost]
-    public async Task<ActionResult<RestaurantDto>> CreateRestaurantAsync(
+    public async Task<ActionResult<RestaurantCreatedDto>> CreateRestaurantAsync(
         [FromBody] RestaurantForCreateDto restaurantDto)
     {
         var restaurant = restaurantDto.ToRestaurant();
+
+        string apiKey = apiKeyService.GenerateApiKey();
+        restaurant.ApiKeyHash = apiKeyService.HashApiKey(apiKey);
 
         var result = await logic.CreateRestaurantAsync(restaurant);
 
@@ -59,7 +65,11 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
             LogicStatus.Success => CreatedAtAction(
                     actionName: nameof(GetRestaurantByIdAsync),
                     routeValues: new { restaurantId = result.Value!.Id },
-                    value: result.Value.ToRestaurantDto()),
+                    value: new RestaurantCreatedDto
+                    {
+                        Restaurant = result.Value.ToRestaurantDto(),
+                        ApiKey = apiKey
+                    }),
 
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
@@ -75,23 +85,17 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
 
         return result.Status switch
         {
-            LogicStatus.NotFound => NotFound(
-                StatusInfo.InvalidRestaurantId(restaurantId)),
-
-            LogicStatus.InvalidInput => BadRequest(
-                StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
             LogicStatus.Forbidden => Forbid(),
-
             LogicStatus.Success => NoContent(),
-
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
 
-    // PUT /api/restaurants/{id}
+    // PATCH /api/restaurants/{id}
 
-    [HttpPut("{restaurantId:int}")]
+    [HttpPatch("{restaurantId:int}")]
     public async Task<ActionResult> UpdateRestaurantAsync(
         [FromRoute] int restaurantId,
         [FromBody] RestaurantForUpdateDto restaurantDto)
@@ -109,16 +113,27 @@ public class RestaurantsController(IRestaurantLogic logic) : ControllerBase
 
         return result.Status switch
         {
-            LogicStatus.NotFound => NotFound(
-                StatusInfo.InvalidRestaurantId(restaurantId)),
-
-            LogicStatus.InvalidInput => BadRequest(
-                StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
             LogicStatus.Forbidden => Forbid(),
-
             LogicStatus.Success => NoContent(),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
 
+    // POST /api/restaurants/search
+    [HttpPost("search")]
+    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetNearbyRestaurantsAsync(
+        [FromBody] DeliveryAddressSnapshotForCreateDto dto)
+    {
+        var coordinates = dto.Coordinates.ToCoordinates();
+
+        var result = await logic.GetNearbyRestaurantsAsync(coordinates);
+
+        return result.Status switch
+        {
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
+            LogicStatus.Success => Ok(result.Value!.ToRestaurantDtoEnumeration()),
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }

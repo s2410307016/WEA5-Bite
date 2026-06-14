@@ -61,10 +61,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #region HelperFunctions
 
-        private async Task<int> InsertOrderAsync(
-            DbConnection connection,
-            DbTransaction transaction,
-            Order order)
+        private async Task<int> InsertOrderAsync(DbConnection connection, DbTransaction transaction, Order order)
         {
             const string sql = """
                 insert into Orders (OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus)

@@ -10,24 +10,13 @@ public static class RestaurantMapper
         return new RestaurantDto
         {
             Id = restaurant.Id,
-            OwnerId = restaurant.OwnerId,
             Name = restaurant.Name,
             Phone = restaurant.Phone,
             Email = restaurant.Email,
             WebhookUrl = restaurant.WebhookUrl,
             ImageUrl = restaurant.ImageUrl,
 
-            Addresses = restaurant.Addresses
-                .Select(a => a.ToAddressDto())
-                .ToList(),
-
-            OpeningTimes = restaurant.OpeningTimes
-                .Select(o => o.ToOpeningTimeDto())
-                .ToList(),
-
-            DeliveryTerms = restaurant.DeliveryTerms
-                .Select(d => d.ToDeliveryTermsDto())
-                .ToList()
+            Address = restaurant.Address.ToAddressDto()
         };
     }
 
@@ -41,24 +30,33 @@ public static class RestaurantMapper
     {
         return new Restaurant
         {
-            OwnerId = dto.OwnerId,
             Name = dto.Name,
             Phone = dto.Phone,
             Email = dto.Email,
             WebhookUrl = dto.WebhookUrl,
             ImageUrl = dto.ImageUrl,
 
-            Addresses = dto.Addresses
-                .Select(a => a.ToAddress())
-                .ToList(),
+            Address = dto.Address.ToAddress(),
 
-            OpeningTimes = dto.OpeningTimes
-                .Select(o => o.ToOpeningTime())
-                .ToList(),
+            // wird in der Logik gesetzt
+            ApiKeyHash = string.Empty
+        };
+    }
 
-            DeliveryTerms = dto.DeliveryTerms
-                .Select(d => d.ToDeliveryTerms())
-                .ToList()
+    public static Restaurant ToRestaurant(this RestaurantForUpdateDto dto)
+    {
+        return new Restaurant
+        {
+            Name = dto.Name,
+            Phone = dto.Phone,
+            Email = dto.Email,
+            WebhookUrl = dto.WebhookUrl,
+            ImageUrl = dto.ImageUrl,
+
+            Address = dto.Address.ToAddress(),
+
+            // wird in der Logik gesetzt
+            ApiKeyHash = string.Empty
         };
     }
 
@@ -70,42 +68,6 @@ public static class RestaurantMapper
         restaurant.WebhookUrl = dto.WebhookUrl;
         restaurant.ImageUrl = dto.ImageUrl;
 
-        restaurant.Addresses = dto.Addresses
-            .Select(a => a.ToAddress())
-            .ToList();
-
-        restaurant.OpeningTimes = dto.OpeningTimes
-            .Select(o => o.ToOpeningTime())
-            .ToList();
-
-        restaurant.DeliveryTerms = dto.DeliveryTerms
-            .Select(d => d.ToDeliveryTerms())
-            .ToList();
-    }
-
-    public static Restaurant ToRestaurant(this RestaurantDto dto)
-    {
-        return new Restaurant
-        {
-            OwnerId = dto.OwnerId,
-            Name = dto.Name,
-            Phone = dto.Phone,
-            Email = dto.Email,
-            WebhookUrl = dto.WebhookUrl,
-            ImageUrl = dto.ImageUrl,
-
-            Addresses = dto.Addresses
-                .Select(a => a.ToAddress())
-                .ToList(),
-
-            OpeningTimes = dto.OpeningTimes
-                .Select(o => o.ToOpeningTime())
-                .ToList(),
-
-
-            DeliveryTerms = dto.DeliveryTerms
-                .Select(d => d.ToDeliveryTerms())
-                .ToList()
-        };
+        restaurant.Address = dto.Address.ToAddress();
     }
 }
