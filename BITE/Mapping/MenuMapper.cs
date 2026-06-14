@@ -1,6 +1,5 @@
 ﻿using BITE.Api.Dtos;
 using BITE.Core.Entities;
-using System.Runtime.CompilerServices;
 
 namespace BITE.Api.Mapping
 {
@@ -13,51 +12,29 @@ namespace BITE.Api.Mapping
                 Id = menu.Id,
                 RestaurantId = menu.RestaurantId,
                 Title = menu.Title,
-
-                MenuItemList = menu.MenuItemList
-                    .Select(m => m.ToMenuItemDto())
-                    .ToList()
+                MenuItemList = menu.MenuItemList.ToMenuItemDtoList()
             };
         }
 
-        public static Menu ToMenu(this MenuDto menuDto)
+        public static Menu ToMenu(this MenuDto dto)
         {
             return new Menu
             {
-                Id = menuDto.Id,
-                RestaurantId = menuDto.RestaurantId,
-                Title = menuDto.Title,
-
-                MenuItemList = menuDto.MenuItemList
-                    .Select(m => m.ToMenuItem())
-                    .ToList()
+                Id = dto.Id,
+                RestaurantId = dto.RestaurantId,
+                Title = dto.Title,
+                MenuItemList = dto.MenuItemList.ToMenuItemList()
             };
         }
 
-        public static IEnumerable<MenuDto> ToMenuDtoEnumeration(this IEnumerable<Menu> menus)
+        public static List<MenuDto> ToMenuDtoList(this IEnumerable<Menu> menus)
         {
-            IEnumerable<MenuDto> menuDtos = [];
-            
-            foreach(Menu menu in menus)
-            {
-                MenuDto menuDto = menu.ToMenuDto();
-                menuDtos.Append(menuDto);
-            }
-
-            return menuDtos;
+            return menus.Select(m => m.ToMenuDto()).ToList();
         }
 
-        public static IEnumerable<Menu> ToMenuEnumeration(this IEnumerable<MenuDto> menuDtos)
+        public static List<Menu> ToMenuList(this IEnumerable<MenuDto> dtos)
         {
-            IEnumerable<Menu> menus = [];
-
-            foreach (MenuDto menuDto in menuDtos)
-            {
-                Menu menu = menuDto.ToMenu();
-                menus.Append(menu);
-            }
-
-            return menus;
+            return dtos.Select(d => d.ToMenu()).ToList();
         }
     }
 }

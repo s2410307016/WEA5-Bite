@@ -9,6 +9,12 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using System.Text;
 
+
+//  TODOs
+//  change to only 1 address
+//  transactions only user Data and Address
+
+
 namespace BITE.Infrastructure.Dal.Ado
 {
     public class AdoRestaurantDao(IConnectionFactory connectionFactory) : IRestaurantDaoAsync

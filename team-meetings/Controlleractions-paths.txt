@@ -1,0 +1,121 @@
+4. Ein registriertes Restaurant kann seine Speisekarte hochladen oder aktualisieren.
+-Ein Aufruf darf nur mit gültigem API-Key erfolgen.
+-Create
+-Put
+
+
+
+6. Studierende können die Speisekarte eines Restaurants abfragen.
+Get
+->wir laden die gesamte Speisekarte inklusive MenuItems, Ingredients und Categories
+->wir zeigen in der MenuAnsicht schon die Ingredients und Preise an
+->Category kann für die Gruppierung der Menüitems verwendet werden
+
+
+Restaurant Actions
+
+api/restaurants
+-GET GetAllRestaurantsAsync()
+-POST CreateRestaurantAsync()
+
+api/restaurants/search
+-POST GetNearbyRestaurantsAsync(DeliveryAddressSnapshotForCreateDto address)
+
+api/restaurants/{restaurantId:int}
+-GET GetRestaurantByIdAsync(int restaurantId)
+-DELETE DeleteRestaurantByIdAsync(int restaurantId)
+-PATCH UpdateRestaurantByIdAsync(int restaurantId) (updated nur die Felder, die keine eigene Collection sind)
+
+DeliveryTerms Actions
+
+api/restaurants/{restaurantId:int}/deliveryTerms
+-GET GetAllDeliveryTermsAsync(int restaurantId)
+-POST CreateDeliveryTermsAsync(int restaurantId)
+
+api/restaurants/{restaurantId:int}/deliveryTerms/{deliveryTermsId:int}
+-PUT UpdateDeliveryTermsAsync(int restaurantId, int deliveryTermsId)
+-DELETE DeleteDeliveryTermsAsync(int restaurantId, int deliveryTermsId)
+
+OpeningTimes Actions
+api/restaurants/{restaurantId:int}/openingTimes
+-GET GetAllOpeningTimesAsync(int restaurantId)
+-POST CreateOpeningTimesAsync(int restaurantId, IEnumerable<ForCreateDto> dtos)
+-PUT UpdateOpeningTimesAsync(int restaurantId,  IEnumerable<ForCreateDto> dtos)
+
+api/restaurants/{restaurantId:int}/openingTimes/{openingTimesId:int}
+-DELETE DeleteOpeningTimesAsync(int restaurantId, int openingTimesId) 
+
+
+Menu Actions
+
+api/restaurants/{restaurantId:int}/menus
+-GET GetAllMenusAsync()
+-POST CreateMenuAsync(int restaurantId)
+
+api/restaurants/{restaurantId:int}/menus/{menuId:int}
+-GET GetMenuById(int restaurantId, int menuId)
+-PUT UpdateMenuById(int restaurantId, int menuId)
+-DELETE DeleteMenuById(int restaurantId, int menuId)
+-PATCH UpdateMenuTitle(int restaurantId, int menuId)
+
+
+MenuItems Actions
+
+api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems
+-GET GetAllMenuItemsAsync(int restaurantId, int menuId)
+-POST CreateMenuItemAsync(int restaurantId, int menuId)
+
+api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems/{menuItemId: int}
+-GET GetMenuItemById(int restaurantId, int menuId, int menuItemId)
+-PUT UpdateMenuItemById(int restaurantId, int menuId, int menuItemId)
+-DELETE DeleteMenuItem(int restaurantId, int menuId, int menuItemId)
+-PATCH UpdateMenuItemTitle(int restaurantId, int menuId, int menuItemId)
+
+
+Ingredients Actions
+
+api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems/{menuItemId: int}/ingredients
+-GET GetAllIngredientsAsync(int restaurantId, int menuId, int menuItemId)
+-POST CreateIngredientAsync(int restaurantId, int menuId, int menuItemId)
+
+api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems/{menuItemId: int}/ingredients/{ingredientId:int}
+-PUT UpdateIngredientAsync(int restaurantId, int menuId, int menuItemId, int ingredientId)
+-DELETE DeleteIngredientAsync(int restaurantId, int menuId, int menuItemId, int ingredientId
+
+
+Category Actions
+
+api/restaurants/{restaurantId:int}/categories
+-GET GetAllCategoriesAsync(int restaurantId)
+-POST CreateCategoryAsync(int restaurantId)
+
+api/restaurants/{restaurantId:int}/categories/{categoryId:int}
+-PUT UpdateCategoryAsync(int restaurantId, int categoryId)
+-DELETE DeleteCategoryAsync(int restaurantId, int categoryId)
+
+Für Zuteilung einer Kategorie zu einem MenuItem:
+GET /api/restaurants/{restaurantId:int}/menus/{menuId:int}/items/{menuItemId:int}/categories
+PUT /api/restaurants/{restaurantId:int}/menus/{menuId:int}/items/{menuItemId:int}/categories
+
+Order Actions
+
+api/restaurants/{restaurantId:int}/orders
+-GET GetAllOrdersAsync(int restaurantId)
+-POST CreateOrderAsync(int restaurantId, OrderForCreateDto dto)
+
+api/restaurants/{restaurantId:int}/orders/{orderId:int}
+-GET GetOrderByIdAsync(int restaurantId, int orderId)
+
+-PATCH /api/restaurants/{restaurantId:int}/orders/{orderId:int}
+-->hier wird nur der Bestellstatus upgedated
+
+für Berechnung des finalen Preises:
+POST /api/restaurants/{restaurantId:int}/orders/quote
+
+
+OrderItem Actions
+
+api/restaurants/{restaurantId:int}/orders/{orderId:int}/orderItems
+-GET GetAllOrderItemsAsync(int restaurantId, int orderId)
+-POST CreateOrderItemAsync(int restaurantId, int orderId, OrderItemForCreateDto dto)
+

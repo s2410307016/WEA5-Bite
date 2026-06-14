@@ -33,5 +33,15 @@ namespace BITE.Api.Status
                 Status = StatusCodes.Status400BadRequest
             };
         }
+
+        public static ProblemDetails InvalidMenuId(int menuId)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid menu ID",
+                Detail = $"Menu with ID {menuId} does not exist.",
+                Status = StatusCodes.Status404NotFound
+            };
+        }
     }
 }
