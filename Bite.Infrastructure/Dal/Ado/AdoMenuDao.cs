@@ -162,12 +162,17 @@ namespace BITE.Infrastructure.Dal.Ado
             return menu;
         }
 
-        public async Task<Menu?> FindByTitleAsync(string title)
+        public async Task<Menu?> FindByTitleAsync(int restaurantId, string title)
         {
             const string sql = """
-                select Id, Title, RestaurantId from Menu where Title = @Title
+                select Id, Title, RestaurantId
+                from Menu
+                where Title = @Title
+                and RestaurantId = @RestaurantId
                 """;
-            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow, new QueryParameter("@Title", title));
+            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow,
+                                                         new QueryParameter("@Title", title),
+                                                         new QueryParameter("@RestaurantId", restaurantId));
 
             if (menu is null)
             {

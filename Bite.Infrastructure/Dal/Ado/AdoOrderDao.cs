@@ -4,6 +4,7 @@ using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
 using System.Data;
 using System.Data.Common;
+using System.Xml.Linq;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -21,10 +22,12 @@ namespace BITE.Infrastructure.Dal.Ado
                 OrderDate = (DateTime)row["OrderDate"],
                 Status = (OrderStatus)(int)row["Status"],
                 TotalPrice = (decimal)row["TotalPrice"],
-                Note = row["Note"] as string,
+
+                Phone = (string)row["Phone"],
+                Email = (string)row["Email"],
+                Note = (string)row["Note"],
 
                 RestaurantId = (int)row["RestaurantId"],
-                CustomerId = (int)row["CustomerId"],
 
                 PaymentMethod = (PaymentMethod)(int)row["PaymentMethod"],
                 PaymentStatus = (PaymentStatus)(int)row["PaymentStatus"],
@@ -34,11 +37,16 @@ namespace BITE.Infrastructure.Dal.Ado
                 // even if the customer or restaurant address changes later.
                 DeliveryAddress = new DeliveryAddressSnapshot
                 {
+                    Id = (int)row["DeliveryAddressSnapshotId"],
+                    OrderId = (int)row["DeliveryAddressOrderId"],
                     Street = (string)row["DeliveryStreet"],
                     StreetNumber = (string)row["DeliveryStreetNumber"],
                     City = (string)row["DeliveryCity"],
-                    PostalCode = (string)row["DeliveryPostalCode"],
-                    Country = (string)row["DeliveryCountry"]
+                    PostalCode = (int)row["DeliveryPostalCode"],
+                    Country = (string)row["DeliveryCountry"],
+                    Coordinates = new Coordinates(
+                        (decimal)row["DeliveryLatitude"],
+                        (decimal)row["DeliveryLongitude"])
                 },
 
                 Items = []
@@ -57,6 +65,20 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
+        private static MenuItem MapMenuItemToRow(IDataRecord row)
+        {
+            return new MenuItem
+            {
+                Id = (int)row["Id"],
+                MenuId = (int)row["MenuId"],
+                Name = (string)row["Name"],
+                Description = row["Description"] as string,
+                Price = (decimal)row["Price"],
+                Ingredients = [],
+                Categories = []
+            };
+        }
+
         #endregion
 
         #region HelperFunctions
@@ -64,9 +86,11 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<int> InsertOrderAsync(DbConnection connection, DbTransaction transaction, Order order)
         {
             const string sql = """
-                insert into Orders (OrderDate, Status, TotalPrice, Note, RestaurantId, CustomerId, PaymentMethod, PaymentStatus)
+                insert into Orders
+                    (OrderDate, Status, TotalPrice, Phone, Email, Note, RestaurantId, PaymentMethod, PaymentStatus)
                 output inserted.Id
-                values (@OrderDate, @Status, @TotalPrice, @Note, @RestaurantId, @CustomerId, @PaymentMethod, @PaymentStatus)
+                values
+                    (@OrderDate, @Status, @TotalPrice, @Phone, @Email, @Note, @RestaurantId, @PaymentMethod, @PaymentStatus)
                 """;
 
             return await template.ExecuteScalarAsync<int>(
@@ -76,9 +100,10 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@OrderDate", order.OrderDate),
                 new QueryParameter("@Status", (int)order.Status),
                 new QueryParameter("@TotalPrice", order.TotalPrice),
+                new QueryParameter("@Phone", order.Phone),
+                new QueryParameter("@Email", order.Email),
                 new QueryParameter("@Note", order.Note),
                 new QueryParameter("@RestaurantId", order.RestaurantId),
-                new QueryParameter("@CustomerId", order.CustomerId),
                 new QueryParameter("@PaymentMethod", (int)order.PaymentMethod),
                 new QueryParameter("@PaymentStatus", (int)order.PaymentStatus)
             );
@@ -87,43 +112,47 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task InsertDeliveryAddressSnapshotAsync(
             DbConnection connection,
             DbTransaction transaction,
-            int orderId,
             DeliveryAddressSnapshot deliveryAddress)
         {
             const string sql = """
-                insert into DeliveryAddressSnapshot (OrderId, Street, StreetNumber, City, PostalCode, Country)
-                values (@OrderId, @Street, @StreetNumber, @City, @PostalCode, @Country)
+                insert into DeliveryAddressSnapshot
+                    (OrderId, Street, StreetNumber, City, PostalCode, Country, Latitude, Longitude)
+                values
+                    (@OrderId, @Street, @StreetNumber, @City, @PostalCode, @Country, @Latitude, @Longitude)
                 """;
 
             await template.ExecuteAsync(
                 connection,
                 transaction,
                 sql,
-                new QueryParameter("@OrderId", orderId),
+                new QueryParameter("@OrderId", deliveryAddress.OrderId),
                 new QueryParameter("@Street", deliveryAddress.Street),
                 new QueryParameter("@StreetNumber", deliveryAddress.StreetNumber),
                 new QueryParameter("@City", deliveryAddress.City),
                 new QueryParameter("@PostalCode", deliveryAddress.PostalCode),
-                new QueryParameter("@Country", deliveryAddress.Country)
+                new QueryParameter("@Country", deliveryAddress.Country),
+                new QueryParameter("@Latitude", deliveryAddress.Coordinates.Latitude),
+                new QueryParameter("@Longitude", deliveryAddress.Coordinates.Longitude)
             );
         }
 
         private async Task InsertOrderItemAsync(
             DbConnection connection,
             DbTransaction transaction,
-            int orderId,
             OrderItem item)
         {
             const string sql = """
-                insert into OrderItems (OrderId, MenuItemId, Quantity, Price)
-                values (@OrderId, @MenuItemId, @Quantity, @Price)
+                insert into OrderItems
+                    (OrderId, MenuItemId, Quantity, Price)
+                values
+                    (@OrderId, @MenuItemId, @Quantity, @Price)
                 """;
 
             await template.ExecuteAsync(
                 connection,
                 transaction,
                 sql,
-                new QueryParameter("@OrderId", orderId),
+                new QueryParameter("@OrderId", item.OrderId),
                 new QueryParameter("@MenuItemId", item.MenuItemId),
                 new QueryParameter("@Quantity", item.Quantity),
                 new QueryParameter("@Price", item.Price)
@@ -151,16 +180,22 @@ namespace BITE.Infrastructure.Dal.Ado
                 o.OrderDate,
                 o.Status,
                 o.TotalPrice,
+                o.Phone,
+                o.Email,
                 o.Note,
                 o.RestaurantId,
-                o.CustomerId,
                 o.PaymentMethod,
                 o.PaymentStatus,
+
+                das.Id as DeliveryAddressSnapshotId,
+                das.OrderId as DeliveryAddressOrderId,
                 das.Street as DeliveryStreet,
                 das.StreetNumber as DeliveryStreetNumber,
                 das.City as DeliveryCity,
                 das.PostalCode as DeliveryPostalCode,
-                das.Country as DeliveryCountry
+                das.Country as DeliveryCountry,
+                das.Latitude as DeliveryLatitude,
+                das.Longitude as DeliveryLongitude
             from Orders o
             inner join DeliveryAddressSnapshot das on das.OrderId = o.Id
             """;
@@ -183,11 +218,12 @@ namespace BITE.Infrastructure.Dal.Ado
             try
             {
                 int orderId = await InsertOrderAsync(connection, transaction, order);
+                
+                order.DeliveryAddress.OrderId = orderId;
 
                 await InsertDeliveryAddressSnapshotAsync(
                     connection,
                     transaction,
-                    orderId,
                     order.DeliveryAddress
                 );
 
@@ -198,7 +234,6 @@ namespace BITE.Infrastructure.Dal.Ado
                     await InsertOrderItemAsync(
                         connection,
                         transaction,
-                        orderId,
                         item
                     );
                 }
@@ -240,17 +275,19 @@ namespace BITE.Infrastructure.Dal.Ado
             return await template.QueryAsync(sql, MapOrderToRow);
         }
 
-        public async Task<Order?> FindByIdAsync(int id)
+        public async Task<Order?> FindByIdAsync(int restaurantId, int orderId)
         {
             string sql = SelectOrderWithSnapshotSql + """
                 
                 where o.Id = @Id
+                and   o.RestaurantId = @RestaurantId
                 """;
 
             Order? order = await template.QuerySingleAsync(
                 sql,
                 MapOrderToRow,
-                new QueryParameter("@Id", id)
+                new QueryParameter("@Id", orderId),
+                new QueryParameter("@RestaurantId", restaurantId)
             );
 
             if (order is null)
@@ -261,24 +298,6 @@ namespace BITE.Infrastructure.Dal.Ado
             order.Items = await FindOrderItemsByOrderIdAsync(order.Id);
 
             return order;
-        }
-
-        public async Task<IEnumerable<Order>> FindByCustomerIdAsync(int customerId)
-        {
-            string sql = SelectOrderWithSnapshotSql + """
-                
-                where o.CustomerId = @CustomerId
-                """;
-
-            List<Order> orders = (await template.QueryAsync(
-                sql,
-                MapOrderToRow,
-                new QueryParameter("@CustomerId", customerId)
-            )).ToList();
-
-            await LoadItemsAsync(orders);
-
-            return orders;
         }
 
         public async Task<IEnumerable<Order>> FindByRestaurantIdAsync(int restaurantId)
@@ -384,5 +403,6 @@ namespace BITE.Infrastructure.Dal.Ado
 
             return affectedRows > 0;
         }
+
     }
 }

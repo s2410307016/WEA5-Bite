@@ -100,7 +100,7 @@ namespace BITE.Api.Status
             return new ProblemDetails
             {
                 Title = "Invalid menu",
-                Detail = detail ?? $"The menu is invalid",
+                Detail = detail ?? $"The menu is invalid.",
                 Status = StatusCodes.Status400BadRequest
             };
         }
@@ -114,6 +114,7 @@ namespace BITE.Api.Status
                 Status = StatusCodes.Status404NotFound
             };
         }
+
 
         public static ProblemDetails InvalidIngredient(string? detail = null)
         {
@@ -132,6 +133,26 @@ namespace BITE.Api.Status
                 Title = "Invalid ingredient ID",
                 Detail = $"Ingredient with ID {ingredientId} does not exist.",
                 Status = StatusCodes.Status404NotFound
+            };
+        }
+
+        public static ProblemDetails InvalidOrder(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid order",
+                Detail = detail ?? $"The order is invalid.",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidOrderStatus(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid order status",
+                Detail = detail ?? $"The order status is invalid.",
+                Status = StatusCodes.Status400BadRequest
             };
         }
     }

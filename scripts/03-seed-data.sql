@@ -295,12 +295,14 @@ INSERT INTO dbo.DeliveryAddressSnapshot (
     StreetNumber,
     City,
     PostalCode,
-    Country
+    Country,
+	Latitude,
+	Longitude
 )
 VALUES
-    (1, N'Teststraße', '10', 'Linz', '4020', 'Austria'),
-    (2, N'Hauptplatz', '1', 'Wien', '1010', 'Austria'),
-    (3, N'Bahnhofstraße', '22A', 'Salzburg', '5020', 'Austria');
+    (1, N'Teststraße', '10', 'Linz', '4020', 'Austria', 69.420000, 67.670000),
+    (2, N'Hauptplatz', '1', 'Wien', '1010', 'Austria', 10.100000, 35.350000),
+    (3, N'Bahnhofstraße', '22A', 'Salzburg', '5020', 'Austria', 30.010000, 51.600000);
 
 -- OrderItems
 INSERT INTO dbo.OrderItems (OrderId, MenuItemId, Quantity, Price)

@@ -146,11 +146,19 @@ CREATE TABLE DeliveryAddressSnapshot (
     City NVARCHAR(255) NOT NULL,
     PostalCode NVARCHAR(50) NOT NULL,
     Country NVARCHAR(255) NOT NULL,
+    Latitude DECIMAL(9,6) NOT NULL,
+    Longitude DECIMAL(9,6) NOT NULL,
 
     CONSTRAINT FK_DeliveryAddressSnapshot_Order
             FOREIGN KEY (OrderId)
             REFERENCES Orders(Id)
-            ON DELETE CASCADE
+            ON DELETE CASCADE,
+
+    CONSTRAINT CK_DeliveryAddressSnapshot_Coordinates
+        CHECK (
+            Latitude BETWEEN -90 AND 90 AND
+            Longitude BETWEEN -180 AND 180
+            ),
 );
 GO
 

@@ -41,7 +41,7 @@ namespace BITE.Api.Controllers
                 LogicStatus.Forbidden     => Forbid(),
                 LogicStatus.Success       => CreatedAtAction(
                                               actionName:  nameof(GetMenuByIdAsync),
-                                              routeValues: new { menuId = menu.Id },
+                                              routeValues: new { restaurantId, menuId = menu.Id },
                                               value:       menu.ToMenuDto()),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
@@ -52,14 +52,14 @@ namespace BITE.Api.Controllers
         public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
                                                                   [FromRoute] int menuId)
         {
-            var menu = await logic.FindMenuByIdAsync(restaurantId, menuId);
+            var result = await logic.FindMenuByIdAsync(restaurantId, menuId);
 
-            if (menu == null)
+            return result.Status switch
             {
-                return NotFound();
-            }
-
-            return Ok(menu.ToMenuDto());
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidMenuId(menuId)),
+                LogicStatus.Success  => Ok(result.Value!.ToMenuDto()),
+                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
         }
 
         [HttpPatch]
