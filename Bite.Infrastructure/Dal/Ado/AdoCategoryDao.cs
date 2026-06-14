@@ -17,6 +17,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return new Category
             {
                 Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
                 Name = (string)row["Name"]
             };
         }
@@ -25,30 +26,24 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #region HelperFunctions
 
-        private async Task<int> InsertCategoryAsync(
-            DbConnection connection,
-            DbTransaction transaction,
-            Category category)
+        private async Task<int> InsertCategoryAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Category category)
         {
             const string sql = """
-                insert into Category (Name)
+                insert into Category (RestaurantId, Name)
                 output inserted.Id
-                values (@Name)
+                values (@RestaurantId, @Name)
                 """;
 
             return await template.ExecuteScalarAsync<int>(
                 connection,
                 transaction,
                 sql,
+                new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Name", category.Name)
             );
         }
 
-        private async Task InsertMenuItemCategoryAsync(
-            DbConnection connection,
-            DbTransaction transaction,
-            int menuItemId,
-            int categoryId)
+        private async Task InsertMenuItemCategoryAsync(DbConnection connection, DbTransaction transaction, int menuItemId, int categoryId)
         {
             const string sql = """
                 insert into MenuItemCategory (MenuItemId, CategoryId)
@@ -69,7 +64,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<Category>> FindAllAsync()
         {
             const string sql = """
-                select Id, Name
+                select Id, RestaurantId, Name
                 from Category
                 """;
 
@@ -79,7 +74,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<Category?> FindByIdAsync(int id)
         {
             const string sql = """
-                select Id, Name
+                select Id, RestaurantId, Name
                 from Category
                 where Id = @Id
                 """;
@@ -94,7 +89,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<Category>> FindByMenuItemIdAsync(int menuItemId)
         {
             const string sql = """
-                select c.Id, c.Name
+                select c.Id, c.RestaurantId, c.Name
                 from Category c
                 inner join MenuItemCategory mic on c.Id = mic.CategoryId
                 where mic.MenuItemId = @MenuItemId
@@ -107,36 +102,92 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        public async Task<Category> CreateAsync(int menuItemId, Category category)
+        public async Task<IEnumerable<Category>> FindByRestaurantIdAsync(int restaurantId)
         {
-            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
-            await using DbTransaction transaction = await connection.BeginTransactionAsync();
+            const string sql = """
+                select Id, RestaurantId, Name
+                from Category
+                where RestaurantId = @RestaurantId
+                """;
 
-            try
-            {
-                // Creates a new category and directly connects it with the given MenuItem.
-                category.Id = await InsertCategoryAsync(
-                    connection,
-                    transaction,
-                    category
-                );
+            return await template.QueryAsync(
+                sql,
+                MapCategoryToRow,
+                new QueryParameter("@RestaurantId", restaurantId)
+            );
+        }
 
-                await InsertMenuItemCategoryAsync(
-                    connection,
-                    transaction,
-                    menuItemId,
-                    category.Id
-                );
+        public async Task<IEnumerable<Category>> FindByRestaurantIdAndMenuItemIdAsync(int restaurantId, int menuItemId)
+        {
+            const string sql = """
+                select c.Id, c.RestaurantId, c.Name
+                from Category c
+                inner join MenuItemCategory mic on c.Id = mic.CategoryId
+                where mic.MenuItemId = @MenuItemId
+                  and c.RestaurantId = @RestaurantId
+                """;
 
-                await transaction.CommitAsync();
+            return await template.QueryAsync(
+                sql,
+                MapCategoryToRow,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@MenuItemId", menuItemId)
+            );
+        }
 
-                return category;
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+        public async Task<Category?> FindByRestaurantIdAndCategoryIdAsync(int restaurantId, int categoryId)
+        {
+            const string sql = """
+                select Id, RestaurantId, Name
+                from Category
+                where Id = @CategoryId
+                  and RestaurantId = @RestaurantId
+                """;
+
+            return await template.QuerySingleAsync(
+                sql,
+                MapCategoryToRow,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@CategoryId", categoryId)
+            );
+        }
+
+        //public async Task<Category> CreateAsync(int restaurantId, Category category)
+        //{
+        //    const string sql = """
+        //insert into Category (RestaurantId, Name)
+        //output inserted.Id
+        //values (@RestaurantId, @Name)
+        //""";
+
+        //    category.RestaurantId = restaurantId;
+
+        //    category.Id = await template.ExecuteScalarAsync<int>(
+        //        sql,
+        //        new QueryParameter("@RestaurantId", restaurantId),
+        //        new QueryParameter("@Name", category.Name)
+        //    );
+
+        //    return category;
+        //}
+
+        public async Task<Category> CreateAsync(int restaurantId, Category category)
+        {
+            const string sql = """
+                insert into Category (RestaurantId, Name)
+                output inserted.Id
+                values (@RestaurantId, @Name)
+                """;
+
+            category.RestaurantId = restaurantId;
+
+            category.Id = await template.ExecuteScalarAsync<int>(
+                sql,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Name", category.Name)
+            );
+
+            return category;
         }
 
         public async Task<bool> AddToMenuItemAsync(int menuItemId, int categoryId)
@@ -216,44 +267,42 @@ namespace BITE.Infrastructure.Dal.Ado
                 update Category
                 set Name = @Name
                 where Id = @Id
+                  and RestaurantId = @RestaurantId
                 """;
 
             int rowsAffected = await template.ExecuteAsync(
                 sql,
                 new QueryParameter("@Id", category.Id),
+                new QueryParameter("@RestaurantId", category.RestaurantId),
                 new QueryParameter("@Name", category.Name)
             );
 
             return rowsAffected > 0;
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int restaurantId, int categoryId)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
             try
             {
-                // CategoryId in MenuItemCategory has no ON DELETE CASCADE.
-                // Therefore we first remove all relations and then delete the category itself.
-                await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    """
+                const string sql = """
                     delete from MenuItemCategory
                     where CategoryId = @CategoryId
-                    """,
-                    new QueryParameter("@CategoryId", id)
-                );
+                    """;
 
-                int rowsAffected = await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    """
+                await template.ExecuteAsync(connection,transaction, sql, new QueryParameter("@CategoryId", categoryId));
+
+                const string sql2 = """
                     delete from Category
-                    where Id = @Id
-                    """,
-                    new QueryParameter("@Id", id)
+                    where Id = @CategoryId
+                        and RestaurantId = @RestaurantId
+                    """;
+
+                int rowsAffected = await template.ExecuteAsync(connection, transaction, sql2,
+                    new QueryParameter("@RestaurantId", restaurantId),
+                    new QueryParameter("@CategoryId", categoryId)
                 );
 
                 await transaction.CommitAsync();

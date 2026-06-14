@@ -18,6 +18,7 @@ builder.Services.AddScoped<IConnectionFactory>(_ =>
     )
 );
 
+builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
 builder.Services.AddScoped<IRestaurantDaoAsync, AdoRestaurantDao>();
 builder.Services.AddScoped<IRestaurantLogic, RestaurantLogic>();
 

@@ -9,12 +9,6 @@ using System.Data.Common;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-
-//  TODOs
-//  change to only 1 address
-//  transactions only user Data and Address
-
-
 namespace BITE.Infrastructure.Dal.Ado
 {
     public class AdoRestaurantDao(IConnectionFactory connectionFactory) : IRestaurantDaoAsync
@@ -23,66 +17,24 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #region MapperFunctions
 
-        private Restaurant MapRestaurantToRow(IDataRecord row)
+        private static Restaurant MapRestaurantToRow(IDataRecord row)
         {
             return new Restaurant
             {
                 Id = (int)row["Id"],
-                OwnerId = (int)row["OwnerId"],
                 Name = (string)row["Name"],
                 Phone = row["Phone"] as string,
-                Email = row["Email"] as string,
+                Email = (string)row["Email"],
+                ApiKeyHash = (string)row["ApiKeyHash"],
                 WebhookUrl = (string)row["WebhookUrl"],
                 ImageUrl = row["ImageUrl"] as string,
 
-                Addresses = [],
+                // wird danach in FindByIdAsync / FindAllAsync geladen
+                Address = null!,
+
                 OpeningTimes = [],
                 DeliveryTerms = [],
                 Menus = []
-            };
-        }
-
-        private Menu MapMenuToRow(IDataRecord row)
-        {
-            return new Menu
-            {
-                Id = (int)row["Id"],
-                RestaurantId = (int)row["RestaurantId"],
-                Title = (string)row["Title"]
-
-            };
-        }
-
-        private static DeliveryTerms MapDeliveryTermsToRow(IDataRecord row)
-        {
-            return new DeliveryTerms
-            {
-                Id = (int)row["Id"],
-                DeliveryCosts = (decimal)row["DeliveryCosts"],
-                MinimumValue = (decimal)row["MinimumValue"],
-                MaxDistanceInKm = (decimal)row["MaxDistanceInKm"]
-            };
-        }
-
-        private static OpeningTime MapOpeningTimeToRow(IDataRecord row)
-        {
-            return new OpeningTime
-            {
-                Id = (int)row["Id"],
-
-                DayOfWeek = row["DayOfWeek"] == DBNull.Value
-                    ? null
-                    : (DayOfWeek)(int)row["DayOfWeek"],
-
-                Open = row["OpenFrom"] == DBNull.Value
-                    ? null
-                    : TimeOnly.FromTimeSpan((TimeSpan)row["OpenFrom"]),
-
-                Close = row["OpenTo"] == DBNull.Value
-                    ? null
-                    : TimeOnly.FromTimeSpan((TimeSpan)row["OpenTo"]),
-
-                IsClosed = (bool)row["IsClosed"]
             };
         }
 
@@ -91,6 +43,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return new Address
             {
                 Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
                 Country = (string)row["Country"],
                 Street = (string)row["Street"],
                 Streetnumber = (int)row["StreetNumber"],
@@ -111,78 +64,40 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<int> InsertRestaurantAsync(DbConnection connection, DbTransaction transaction, Restaurant restaurant)
         {
             const string sql = """
-                insert into Restaurant (OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl)
+                insert into Restaurant (Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl)
                 output inserted.Id
-                values
-                    (@OwnerId, @Name, @Phone, @Email, @WebhookUrl, @ImageUrl)
+                values (@Name, @Phone, @Email, @ApiKeyHash, @WebhookUrl, @ImageUrl)
                 """;
 
             return await template.ExecuteScalarAsync<int>(
                 connection,
                 transaction,
                 sql,
-                new QueryParameter("@OwnerId", restaurant.OwnerId),
                 new QueryParameter("@Name", restaurant.Name),
                 new QueryParameter("@Phone", restaurant.Phone),
                 new QueryParameter("@Email", restaurant.Email),
+                new QueryParameter("@ApiKeyHash", restaurant.ApiKeyHash),
                 new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
                 new QueryParameter("@ImageUrl", restaurant.ImageUrl)
             );
         }
 
-        private async Task InsertMenuAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Menu menu)
+        private async Task<int> InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
         {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into Menu (RestaurantId, Title)
-                values (@RestaurantId, @Title)
-                """,
-                new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@Title", menu.Title)
-            );
-        }
+            const string sql = """
+                insert into Address (RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude)
+                output inserted.Id
+                values (@RestaurantId, @Country, @Street, @StreetNumber, @City, @PostalCode, @Latitude, @Longitude)
+                """;
 
-        private async Task InsertDeliveryTermsAsync(DbConnection connection, DbTransaction transaction, int restaurantId, DeliveryTerms deliveryTerms)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
-                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
-                """,
-                new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
-                new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
-                new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
-            );
-        }
-
-        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTime openingTime)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
-                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
-                """,
-                new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek),
-                new QueryParameter("@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue)),
-                new QueryParameter("@OpenFrom", openingTime.Open?.ToTimeSpan()),
-                new QueryParameter("@OpenTo", openingTime.Close?.ToTimeSpan()),
-                new QueryParameter("@IsClosed", openingTime.IsClosed)
-            );
-        }
-
-        private async Task InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
-        {
-            await template.ExecuteAsync(connection, transaction,
-                """
-                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
-                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
-                """,
+            return await template.ExecuteScalarAsync<int>(
+                connection,
+                transaction,
+                sql,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
-                new QueryParameter("@Streetnumber", address.Streetnumber),
+                new QueryParameter("@StreetNumber", address.Streetnumber),
                 new QueryParameter("@City", address.City),
                 new QueryParameter("@PostalCode", address.PostalCode),
                 new QueryParameter("@Latitude", address.Coordinates.Latitude),
@@ -190,85 +105,75 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task<IEnumerable<Address>> FindAddressesByRestaurantIdAsync(int restaurantId)
+        private async Task<Address?> FindAddressByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
                 select Id, RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude
                 from Address
-                where RestaurantId = @RestaurantId;
+                where RestaurantId = @RestaurantId
                 """;
 
-            return await template.QueryAsync(
+            return await template.QuerySingleAsync(
                 sql,
                 MapAddressToRow,
                 new QueryParameter("@RestaurantId", restaurantId)
             );
         }
 
-        private async Task<IEnumerable<OpeningTime>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
+        private async Task<bool> UpdateAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
         {
             const string sql = """
-                select Id, DayOfWeek, OpenFrom, OpenTo, Date, IsClosed
-                from OpeningTimes
+                update Address
+                set Country = @Country,
+                    Street = @Street,
+                    StreetNumber = @StreetNumber,
+                    City = @City,
+                    PostalCode = @PostalCode,
+                    Latitude = @Latitude,
+                    Longitude = @Longitude
                 where RestaurantId = @RestaurantId
                 """;
 
-            return await template.QueryAsync(sql, MapOpeningTimeToRow, new QueryParameter("@RestaurantId", restaurantId));
-        }
+            int rowsAffected = await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Country", address.Country),
+                new QueryParameter("@Street", address.Street),
+                new QueryParameter("@StreetNumber", address.Streetnumber),
+                new QueryParameter("@City", address.City),
+                new QueryParameter("@PostalCode", address.PostalCode),
+                new QueryParameter("@Latitude", address.Coordinates.Latitude),
+                new QueryParameter("@Longitude", address.Coordinates.Longitude)
+            );
 
-        private async Task<IEnumerable<Menu>> FindMenusByRestaurantIdAsync(int restaurantid)
-        {
-            const string sql = """
-            select Id, RestaurantId, Title
-            from Menu
-            where RestaurantId = @RestaurantId
-            """;
-
-            return await template.QueryAsync(sql, MapMenuToRow, new QueryParameter("RestaurantId", restaurantid));
-
-        }
-
-        private async Task<IEnumerable<DeliveryTerms>> FindDeliveryTermsByRestaurantIdAsync (int restaurantId)
-        {
-            const string sql = """
-                select Id, DeliveryCosts, MinimumValue, MaxDistanceInKm
-                from DeliveryTerms
-                where RestaurantId = @RestaurantId
-                """;
-
-            return await template.QueryAsync(sql, MapDeliveryTermsToRow, new QueryParameter("@RestaurantId", restaurantId));
+            return rowsAffected > 0;
         }
 
         #endregion
 
-        public async Task<Restaurant> CreateAsync(Restaurant restaurant) // if we want to create everything at once, while creating the restaurant
+        public async Task<Restaurant> CreateAsync(Restaurant restaurant) // Menu, OpeningTimes and DeliveryTerms will be added later
         {
-            await using var connection = await connectionFactory.CreateConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync();
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
             try
             {
-                restaurant.Id = await InsertRestaurantAsync(connection, transaction, restaurant);
+                restaurant.Id = await InsertRestaurantAsync(
+                    connection,
+                    transaction,
+                    restaurant
+                );
 
-                foreach (var address in restaurant.Addresses)
-                {
-                    await InsertAddressAsync(connection, transaction, restaurant.Id, address);
-                }
+                restaurant.Address.RestaurantId = restaurant.Id;
 
-                foreach (var openingTime in restaurant.OpeningTimes)
-                {
-                    await InsertOpeningTimeAsync(connection, transaction, restaurant.Id, openingTime);
-                }
-
-                foreach (var deliveryTerms in restaurant.DeliveryTerms)
-                {
-                    await InsertDeliveryTermsAsync(connection, transaction, restaurant.Id, deliveryTerms);
-                }
-
-                foreach (var menu in restaurant.Menus)
-                {
-                    await InsertMenuAsync(connection, transaction, restaurant.Id, menu);
-                }
+                restaurant.Address.Id = await InsertAddressAsync(
+                    connection,
+                    transaction,
+                    restaurant.Id,
+                    restaurant.Address
+                );
 
                 await transaction.CommitAsync();
 
@@ -281,45 +186,41 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<bool> DeleteAsync(int id) // delete on Cascade in DB thats why we just need Restaurant here - transaction if something goes wrong on cascade
+        public async Task<bool> DeleteAsync(int id) // delete on Cascade in DB thats why we just need Restaurant here
         {
-            await using var connection = await connectionFactory.CreateConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync();
+            const string sql = """
+                delete from Restaurant
+                where Id = @Id
+                """;
 
-            try
-            {
-                int affectedRows = await template.ExecuteAsync(
-                    connection,
-                    transaction,
-                    "delete from Restaurant where Id = @Id",
-                    new QueryParameter("@Id", id)
-                );
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", id)
+            );
 
-                await transaction.CommitAsync();
-
-                return affectedRows > 0;
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+            return rowsAffected > 0;
         }
 
         public async Task<IEnumerable<Restaurant>> FindAllAsync()
         {
             const string sql = """
-                select Id, OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl from Restaurant
+                select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
+                from Restaurant
                 """;
 
-            var restaurants = (await template.QueryAsync(sql, MapRestaurantToRow)).ToList();
+            List<Restaurant> restaurants = (await template.QueryAsync(
+                sql,
+                MapRestaurantToRow
+            )).ToList();
 
-            foreach (var restaurant in restaurants)
+            foreach (Restaurant restaurant in restaurants)
             {
-                restaurant.Addresses = (await FindAddressesByRestaurantIdAsync(restaurant.Id)).ToList();
-                restaurant.OpeningTimes = (await FindOpeningTimesByRestaurantIdAsync(restaurant.Id)).ToList();
-                restaurant.Menus = (await FindMenusByRestaurantIdAsync(restaurant.Id)).ToList();
-                restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(restaurant.Id)).ToList();
+                Address? address = await FindAddressByRestaurantIdAsync(restaurant.Id);
+
+                if (address is not null)
+                {
+                    restaurant.Address = address;
+                }
             }
 
             return restaurants;
@@ -328,46 +229,155 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<Restaurant?> FindByIdAsync(int id)
         {
             const string sql = """
-                select Id, OwnerId, Name, Phone, Email, WebhookUrl, ImageUrl from Restaurant where Id = @Id
+                select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
+                from Restaurant
+                where Id = @Id
                 """;
 
             Restaurant? restaurant = await template.QuerySingleAsync(
-                sql, MapRestaurantToRow, new QueryParameter("Id", id)
-                );
+                sql,
+                MapRestaurantToRow,
+                new QueryParameter("@Id", id)
+            );
 
             if (restaurant is null)
             {
                 return null;
             }
 
-            restaurant.Addresses = (await FindAddressesByRestaurantIdAsync(id)).ToList();
-            restaurant.OpeningTimes = (await FindOpeningTimesByRestaurantIdAsync(id)).ToList();
-            restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(id)).ToList();
-            restaurant.Menus = (await FindMenusByRestaurantIdAsync(id)).ToList();
+            Address? address = await FindAddressByRestaurantIdAsync(id);
+
+            if (address is null)
+            {
+                return null;
+            }
+
+            restaurant.Address = address;
+
+            return restaurant;
+        }
+
+        public async Task<Restaurant?> FindByEmailAsync(string email) // if we want to look for an restaurant with email
+        {
+            const string sql = """
+                select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
+                from Restaurant
+                where Email = @Email
+                """;
+
+            Restaurant? restaurant = await template.QuerySingleAsync(
+                sql,
+                MapRestaurantToRow,
+                new QueryParameter("@Email", email)
+            );
+
+            if (restaurant is null)
+            {
+                return null;
+            }
+
+            Address? address = await FindAddressByRestaurantIdAsync(restaurant.Id);
+
+            if (address is null)
+            {
+                return null;
+            }
+
+            restaurant.Address = address;
+
+            return restaurant;
+        }
+
+        public async Task<Restaurant?> FindByApiKeyHashAsync(string apiKeyHash)
+        {
+            const string sql = """
+                select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
+                from Restaurant
+                where ApiKeyHash = @ApiKeyHash
+                """;
+
+            Restaurant? restaurant = await template.QuerySingleAsync(
+                sql,
+                MapRestaurantToRow,
+                new QueryParameter("@ApiKeyHash", apiKeyHash)
+            );
+
+            if (restaurant is null)
+            {
+                return null;
+            }
+
+            Address? address = await FindAddressByRestaurantIdAsync(restaurant.Id);
+
+            if (address is null)
+            {
+                return null;
+            }
+
+            restaurant.Address = address;
 
             return restaurant;
         }
 
         public async Task<bool> UpdateAsync(Restaurant restaurant)
         {
-            const string sql = """
-                update Restaurant
-                set OwnerId = @OwnerId, Name = @Name, Phone = @Phone, Email = @Email, WebhookUrl = @WebhookUrl, ImageUrl = @ImageUrl
-                where id = @Id
-                """;
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            int rowsAffected = await template.ExecuteAsync(
-                sql,
-                new QueryParameter("@Id", restaurant.Id),
-                new QueryParameter("@OwnerId", restaurant.OwnerId),
-                new QueryParameter("@Name", restaurant.Name),
-                new QueryParameter("@Phone", restaurant.Phone),
-                new QueryParameter("@Email", restaurant.Email),
-                new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
-                new QueryParameter("@ImageUrl", restaurant.ImageUrl)
-            );
+            try
+            {
+                const string sql = """
+                    update Restaurant
+                    set Name = @Name,
+                        Phone = @Phone,
+                        Email = @Email,
+                        ApiKeyHash = @ApiKeyHash,
+                        WebhookUrl = @WebhookUrl,
+                        ImageUrl = @ImageUrl
+                    where Id = @Id
+                    """;
 
-            return rowsAffected > 0;
+                int restaurantRowsAffected = await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    sql,
+                    new QueryParameter("@Id", restaurant.Id),
+                    new QueryParameter("@Name", restaurant.Name),
+                    new QueryParameter("@Phone", restaurant.Phone),
+                    new QueryParameter("@Email", restaurant.Email),
+                    new QueryParameter("@ApiKeyHash", restaurant.ApiKeyHash),
+                    new QueryParameter("@WebhookUrl", restaurant.WebhookUrl),
+                    new QueryParameter("@ImageUrl", restaurant.ImageUrl)
+                );
+
+                if (restaurantRowsAffected == 0)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+                bool addressUpdated = await UpdateAddressAsync(
+                    connection,
+                    transaction,
+                    restaurant.Id,
+                    restaurant.Address
+                );
+
+                if (!addressUpdated)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ namespace BITE.Core.Entities                        // List<DeliveryTerms> will 
     public class DeliveryTerms                      // we need to think about how this will be input in the app
     {
         public int Id { get; set; }
+        public int RestaurantId { get; set; }
         public required decimal DeliveryCosts { get; set; }   // costs for distance <= MaxDistanceInKm -> final cost will be calculated in the app for each order.
         public required decimal MinimumValue { get; set; }
         public required decimal MaxDistanceInKm { get; set; }
