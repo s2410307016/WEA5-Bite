@@ -1,40 +1,15 @@
-CREATE TABLE Users (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Username NVARCHAR(100) NOT NULL,
-    FirstName NVARCHAR(100) NOT NULL,
-    LastName NVARCHAR(100) NOT NULL,
-    Role INT NOT NULL,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    OAuthProvider NVARCHAR(100) NULL,
-    OAuthSubjectId NVARCHAR(255) NULL,
-
-    CONSTRAINT UQ_Users_Username UNIQUE (Username),
-
-    CONSTRAINT CK_Users_Role
-        CHECK (Role BETWEEN 0 AND 1),
-
-    CONSTRAINT CK_Users_Auth
-        CHECK (
-            (OAuthProvider IS NULL AND OAuthSubjectId IS NULL)
-            OR
-            (OAuthProvider IS NOT NULL AND OAuthSubjectId IS NOT NULL)
-            )
-);
-GO
-
 CREATE TABLE Restaurant (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
-    OwnerId INT NOT NULL,
     Name NVARCHAR(255) NOT NULL,
     Phone NVARCHAR(255) NULL,
-    Email NVARCHAR(255) NULL,
+    Email NVARCHAR(255) NOT NULL,
+    ApiKeyHash NVARCHAR(255) NOT NULL,
     WebhookUrl NVARCHAR(255) NOT NULL,
     ImageUrl NVARCHAR(255) NULL,
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT FK_Restaurant_Users
-        FOREIGN KEY (OwnerId)
-        REFERENCES Users(Id)
+    CONSTRAINT UQ_Restaurant_Email UNIQUE (Email),
+    CONSTRAINT UQ_Restaurant_ApiKeyHash UNIQUE (ApiKeyHash)
 );
 GO
 
@@ -123,13 +98,6 @@ CREATE TABLE Ingredient (
             ON DELETE CASCADE
 );
 
-CREATE TABLE Customer (
-    Id INT IDENTITY(1, 1) PRIMARY KEY,
-    Phone NVARCHAR(255) NOT NULL,
-    Email NVARCHAR(255) NOT NULL
-);
-GO
-
 CREATE TABLE Orders (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
     OrderDate DATETIME2 NOT NULL DEFAULT GETDATE(),
@@ -144,10 +112,6 @@ CREATE TABLE Orders (
     CONSTRAINT FK_Orders_Restaurant
             FOREIGN KEY (RestaurantId)
             REFERENCES Restaurant(Id),
-
-    CONSTRAINT FK_Orders_Customer
-            FOREIGN KEY (CustomerId)
-            REFERENCES Customer(Id),
 
     CONSTRAINT CK_Orders_Status
             CHECK (Status BETWEEN 0 AND 7),
