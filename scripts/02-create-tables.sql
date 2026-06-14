@@ -33,7 +33,9 @@ CREATE TABLE Address (
         CHECK (
             Latitude BETWEEN -90 AND 90 AND
             Longitude BETWEEN -180 AND 180
-            )
+            ),
+
+    CONSTRAINT UQ_Address_RestaurantId UNIQUE (RestaurantId)
 );
 GO
 
@@ -51,7 +53,15 @@ GO
 
 CREATE TABLE Category (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
-    Name NVARCHAR(255) NOT NULL
+    RestaurantId INT NOT NULL,
+    Name NVARCHAR(255) NOT NULL,
+
+    CONSTRAINT FK_Category_Restaurant
+            FOREIGN KEY (RestaurantId)
+            REFERENCES Restaurant(Id)
+            ON DELETE CASCADE,
+
+    CONSTRAINT UQ_Category_Restaurant_Name UNIQUE (RestaurantId, Name)
 );
 GO
 
@@ -103,27 +113,28 @@ CREATE TABLE Orders (
     OrderDate DATETIME2 NOT NULL DEFAULT GETDATE(),
     Status INT NOT NULL,
     TotalPrice DECIMAL(10, 2) NOT NULL,
+    Phone NVARCHAR(255) NOT NULL,
+    Email NVARCHAR(255) NOT NULL,
     Note NVARCHAR(255) NULL,
     RestaurantId INT NOT NULL,
-    CustomerId INT NOT NULL,
     PaymentMethod INT NOT NULL,
     PaymentStatus INT NOT NULL,
 
     CONSTRAINT FK_Orders_Restaurant
-            FOREIGN KEY (RestaurantId)
-            REFERENCES Restaurant(Id),
+        FOREIGN KEY (RestaurantId)
+        REFERENCES Restaurant(Id),
 
     CONSTRAINT CK_Orders_Status
-            CHECK (Status BETWEEN 0 AND 7),
+        CHECK (Status BETWEEN 0 AND 7),
 
     CONSTRAINT CK_Orders_TotalPrice
-            CHECK (TotalPrice >= 0),
+        CHECK (TotalPrice >= 0),
 
     CONSTRAINT CK_Orders_PaymentMethod
-            CHECK (PaymentMethod BETWEEN 0 AND 4),
+        CHECK (PaymentMethod BETWEEN 0 AND 4),
 
     CONSTRAINT CK_Orders_PaymentStatus
-            CHECK (PaymentStatus BETWEEN 0 AND 2)
+        CHECK (PaymentStatus BETWEEN 0 AND 2)
 );
 GO
 

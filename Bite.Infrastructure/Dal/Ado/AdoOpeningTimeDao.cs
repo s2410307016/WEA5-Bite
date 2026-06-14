@@ -17,6 +17,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return new OpeningTimes
             {
                 Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
 
                 DayOfWeek = row["DayOfWeek"] == DBNull.Value
                     ? null
@@ -72,7 +73,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<OpeningTimes>> FindAllAsync()
         {
             const string sql = """
-                select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
                 from OpeningTimes
                 """;
 
@@ -82,7 +83,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<OpeningTimes>> FindByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
-                select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
                 from OpeningTimes
                 where RestaurantId = @RestaurantId
                 """;
@@ -97,7 +98,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<OpeningTimes?> FindByIdAsync(int id)
         {
             const string sql = """
-                select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
                 from OpeningTimes
                 where Id = @Id
                 """;
@@ -116,6 +117,8 @@ namespace BITE.Infrastructure.Dal.Ado
 
             try
             {
+                openingTime.RestaurantId = restaurantId;
+
                 openingTime.Id = await InsertOpeningTimeAsync(
                     connection,
                     transaction,
@@ -183,6 +186,7 @@ namespace BITE.Infrastructure.Dal.Ado
             {
                 // Opening times are usually edited as a complete weekly/special-date set.
                 // Therefore we delete the old rows for this restaurant and insert the new rows in one transaction.
+
                 await template.ExecuteAsync(
                     connection,
                     transaction,
@@ -195,6 +199,8 @@ namespace BITE.Infrastructure.Dal.Ado
 
                 foreach (OpeningTimes openingTime in openingTimes)
                 {
+                    openingTime.RestaurantId = restaurantId;
+
                     openingTime.Id = await InsertOpeningTimeAsync(
                         connection,
                         transaction,
@@ -215,7 +221,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<OpeningTimes>> FindEffectiveForDateAsync(int restaurantId, DateOnly date) // if its a normal workday, but the date is set (date overrides)
         {
             const string specialDateSql = """
-                select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
                 from OpeningTimes
                 where RestaurantId = @RestaurantId
                 and Date = @Date
@@ -236,7 +242,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
 
             const string weekdaySql = """
-                select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
                 from OpeningTimes
                 where RestaurantId = @RestaurantId
                 and DayOfWeek = @DayOfWeek

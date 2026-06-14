@@ -1,10 +1,7 @@
 ﻿using BITE.Core.Entities;
 using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Text;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -17,6 +14,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return new DeliveryTerms
             {
                 Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
                 DeliveryCosts = (decimal)row["DeliveryCosts"],
                 MinimumValue = (decimal)row["MinimumValue"],
                 MaxDistanceInKm = (decimal)row["MaxDistanceInKm"]
@@ -31,48 +29,40 @@ namespace BITE.Infrastructure.Dal.Ado
                 values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
                 """;
 
-            int id = await template.ExecuteScalarAsync<int>(
+            deliveryTerms.RestaurantId = restaurantId;
+
+            deliveryTerms.Id = await template.ExecuteScalarAsync<int>(
                 sql,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
                 new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
                 new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
-                );
-
-            deliveryTerms.Id = id;
+            );
 
             return deliveryTerms;
-        }
-
-        public async Task<bool> DeleteAsync(int id)
-        {
-            const string sql = "delete from DeliveryTerms where Id = @Id";
-
-            int rowsAffected = await template.ExecuteAsync(sql, new QueryParameter("@Id", id));
-
-            return rowsAffected > 0;
         }
 
         public async Task<DeliveryTerms?> FindByIdAsync(int id)
         {
             const string sql = """
-                select Id, RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm from DeliveryTerms where Id = @Id
+                select Id, RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm
+                from DeliveryTerms
+                where Id = @Id
                 """;
 
-            DeliveryTerms? deliveryTerms = await template.QuerySingleAsync(sql, MapDeliveryTermsToRow, new QueryParameter("@Id", id));
-
-            if (deliveryTerms is null)
-            {
-                return null;
-            }
-
-            return deliveryTerms;
+            return await template.QuerySingleAsync(
+                sql,
+                MapDeliveryTermsToRow,
+                new QueryParameter("@Id", id)
+            );
         }
 
         public async Task<IEnumerable<DeliveryTerms>> FindByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
-                select Id, RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm from DeliveryTerms where RestaurantId = @RestaurantId
+                select Id, RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm
+                from DeliveryTerms
+                where RestaurantId = @RestaurantId
                 """;
 
             return await template.QueryAsync(
@@ -86,7 +76,9 @@ namespace BITE.Infrastructure.Dal.Ado
         {
             const string sql = """
                 update DeliveryTerms
-                set DeliveryCosts = @DeliveryCosts, MinimumValue = @MinimumValue, MaxDistanceInKm = @MaxDistanceInKm
+                set DeliveryCosts = @DeliveryCosts,
+                    MinimumValue = @MinimumValue,
+                    MaxDistanceInKm = @MaxDistanceInKm
                 where Id = @Id
                 """;
 
@@ -96,7 +88,22 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
                 new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
                 new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
-                );
+            );
+
+            return rowsAffected > 0;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            const string sql = """
+                delete from DeliveryTerms
+                where Id = @Id
+                """;
+
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", id)
+            );
 
             return rowsAffected > 0;
         }

@@ -39,7 +39,10 @@ namespace BITE.Infrastructure.Dal.Ado
                 values (@RestaurantId, @Country, @Street, @StreetNumber, @City, @PostalCode, @Latitude, @Longitude)
                 """;
 
-            int id = await template.ExecuteScalarAsync<int>(sql,
+            address.RestaurantId = restaurantId;
+
+            address.Id = await template.ExecuteScalarAsync<int>(
+                sql,
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
@@ -47,9 +50,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@City", address.City),
                 new QueryParameter("@PostalCode", address.PostalCode),
                 new QueryParameter("@Latitude", address.Coordinates.Latitude),
-                new QueryParameter("@Longitude", address.Coordinates.Longitude));
-
-            address.Id = id;
+                new QueryParameter("@Longitude", address.Coordinates.Longitude)
+            );
 
             return address;
         }
@@ -72,32 +74,33 @@ namespace BITE.Infrastructure.Dal.Ado
             return await template.QuerySingleAsync(sql, MapAddressToRow, new QueryParameter("@Id", id));
         }
 
-        public async Task<IEnumerable<Address>> FindByRestaurantIdAsync(int restaurantId)
+        public async Task<Address?> FindByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
-                select Id, RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude from Address where RestaurantId = @RestaurantId
+                select Id, RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude
+                from Address
+                where RestaurantId = @RestaurantId
                 """;
 
-            return await template.QueryAsync(sql, MapAddressToRow, new QueryParameter("@RestaurantId", restaurantId));
+            return await template.QuerySingleAsync(sql, MapAddressToRow, new QueryParameter("@RestaurantId", restaurantId));
         }
 
         public async Task<bool> UpdateAsync(Address address)
         {
             const string sql = """
                 update Address
-                set RestaurantId = @RestaurantId,
-                Country = @Country,
-                Street = @Street,
-                StreetNumber = @StreetNumber,
-                City = @City,
-                PostalCode = @PostalCode,
-                Latitude = @Latitude,
-                Longitude = @Longitude
+                set Country = @Country,
+                    Street = @Street,
+                    StreetNumber = @StreetNumber,
+                    City = @City,
+                    PostalCode = @PostalCode,
+                    Latitude = @Latitude,
+                    Longitude = @Longitude
                 where Id = @Id
                 """;
 
-            int rowsAffected = await template.ExecuteAsync(sql,
-                new QueryParameter("@RestaurantId", address.RestaurantId),
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
                 new QueryParameter("@StreetNumber", address.Streetnumber),
@@ -105,8 +108,38 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@PostalCode", address.PostalCode),
                 new QueryParameter("@Latitude", address.Coordinates.Latitude),
                 new QueryParameter("@Longitude", address.Coordinates.Longitude),
-                new QueryParameter("@Id", address.Id));
-            
+                new QueryParameter("@Id", address.Id)
+            );
+
+            return rowsAffected > 0;
+        }
+
+        public async Task<bool> UpdateByRestaurantIdAsync(int restaurantId, Address address)
+        {
+            const string sql = """
+                update Address
+                set Country = @Country,
+                    Street = @Street,
+                    StreetNumber = @StreetNumber,
+                    City = @City,
+                    PostalCode = @PostalCode,
+                    Latitude = @Latitude,
+                    Longitude = @Longitude
+                where RestaurantId = @RestaurantId
+                """;
+
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Country", address.Country),
+                new QueryParameter("@Street", address.Street),
+                new QueryParameter("@StreetNumber", address.Streetnumber),
+                new QueryParameter("@City", address.City),
+                new QueryParameter("@PostalCode", address.PostalCode),
+                new QueryParameter("@Latitude", address.Coordinates.Latitude),
+                new QueryParameter("@Longitude", address.Coordinates.Longitude)
+            );
+
             return rowsAffected > 0;
         }
     }
