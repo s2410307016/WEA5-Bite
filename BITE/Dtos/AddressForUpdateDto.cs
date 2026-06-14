@@ -2,11 +2,11 @@
 {
     public class AddressForUpdateDto
     {
-        public string? Country { get; set; }
-        public string? Street { get; set; }
+        public required string Country { get; set; }
+        public required string Street { get; set; }
         public int StreetNumber { get; set; }
-        public string? City { get; set; }
+        public required string City { get; set; }
         public int PostalCode { get; set; }
-        public CoordinatesDto? Coordinates { get; set; }
+        public required CoordinatesDto Coordinates { get; set; }
     }
 }

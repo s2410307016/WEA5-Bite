@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using BITE.Core.Entities;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BITE.Api.Status
 {
@@ -11,6 +12,66 @@ namespace BITE.Api.Status
                 Title = "Invalid restaurant ID",
                 Detail = $"Restaurant with ID '{restaurantId}' does not exist.",
                 Status = StatusCodes.Status404NotFound
+            };
+        }
+
+        public static ProblemDetails InvalidRestaurant(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid restaurant",
+                Detail = detail ?? $"The restaurant is invalid",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidDeliveryTermsId(int deliveryTerms)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid deliveryTerms ID",
+                Detail = $"DeliveryTerms with ID '{deliveryTerms}' does not exist.",
+                Status = StatusCodes.Status404NotFound
+            };
+        }
+
+        public static ProblemDetails InvalidDeliveryTerms(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid delivery terms",
+                Detail = detail ?? "The delivery terms are invalid.",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails DeliveryTermsAlreadyExists(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Delivery terms already exist",
+                Detail = detail ?? "Delivery terms for this distance already exist.",
+                Status = StatusCodes.Status409Conflict
+            };
+        }
+
+        public static ProblemDetails InvalidOpeningTimes(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid opening time",
+                Detail = detail ?? $"The opening time is invalid",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidOpeningTimesId(int openeningTimesId)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid OpeningTimesId",
+                Detail = $"OpeningTime with ID {openeningTimesId} does not exist.",
+                Status = StatusCodes.Status400BadRequest
             };
         }
 
@@ -50,6 +111,26 @@ namespace BITE.Api.Status
             {
                 Title = "Invalid menu ID",
                 Detail = $"Menu with ID {menuId} does not exist.",
+                Status = StatusCodes.Status404NotFound
+            };
+        }
+
+        public static ProblemDetails InvalidIngredient(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid ingredient",
+                Detail = detail ?? "The ingredient is invalid.",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidIngredientId(int ingredientId)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid ingredient ID",
+                Detail = $"Ingredient with ID {ingredientId} does not exist.",
                 Status = StatusCodes.Status404NotFound
             };
         }

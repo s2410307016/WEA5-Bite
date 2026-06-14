@@ -16,9 +16,9 @@ public static class DeliveryTermsMapper
         };
     }
 
-    public static DeliveryTermsForCreateDto ToDeliveryTermsForCreateDto(this DeliveryTermsDto dto)
+    public static DeliveryTerms ToDeliveryTerms(this DeliveryTermsForCreateDto dto)
     {
-        return new DeliveryTermsForCreateDto
+        return new DeliveryTerms
         {
             DeliveryCosts = dto.DeliveryCosts,
             MinimumValue = dto.MinimumValue,
@@ -26,13 +26,19 @@ public static class DeliveryTermsMapper
         };
     }
 
-    public static DeliveryTermsForUpdateDto ToDeliveryTermsForUpdateDto(this DeliveryTermsDto dto)
+    public static DeliveryTerms ToDeliveryTerms(this DeliveryTermsForUpdateDto dto)
     {
-        return new DeliveryTermsForUpdateDto
+        return new DeliveryTerms
         {
             DeliveryCosts = dto.DeliveryCosts,
             MinimumValue = dto.MinimumValue,
             MaxDistanceInKm = dto.MaxDistanceInKm
         };
+    }
+
+    public static IEnumerable<DeliveryTermsDto> ToDeliveryTermsDtoEnumeration(
+    this IEnumerable<DeliveryTerms> deliveryTerms)
+    {
+        return deliveryTerms.Select(r => r.ToDeliveryTermsDto());
     }
 }

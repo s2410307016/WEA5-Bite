@@ -1,0 +1,104 @@
+﻿using BITE.Api.Dtos;
+using BITE.Api.Mapping;
+using BITE.Api.Status;
+using BITE.Application.Enums;
+using BITE.Application.Interfaces;
+using BITE.Core.Entities;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BITE.Api.Controllers;
+
+[ApiController]
+[Route("api/restaurants/{restaurantId:int}/openingTimes")]
+public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
+{
+    private readonly IOpeningTimesLogic logic = logic
+        ?? throw new ArgumentNullException(nameof(logic));
+
+    // GET /api/restaurants/{restaurantId}/openingTimes
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> GetAllOpeningTimesAsync(
+        [FromRoute] int restaurantId)
+    {
+        var openingTimes = await logic.GetAllOpeningTimesAsync(restaurantId);
+
+        return Ok(openingTimes.ToOpeningTimesDtoEnumeration());
+    }
+
+    // POST /api/restaurants/{restaurantId}/openingTimes
+
+    [HttpPost]
+    public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> CreateOpeningTimesAsync(
+        [FromRoute] int restaurantId,
+        [FromBody] IEnumerable<OpeningTimesForCreateDto> dtos)
+    {
+        IEnumerable<OpeningTimes> openingTimes = dtos
+            .Select(dto => dto.ToOpeningTimes());
+
+        var result = await logic.CreateOpeningTimesAsync(
+            restaurantId,
+            openingTimes);
+
+        return result.Status switch
+        {
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
+            LogicStatus.Forbidden => Forbid(),
+            LogicStatus.Success => CreatedAtAction(
+                actionName: nameof(GetAllOpeningTimesAsync),
+                routeValues: new { restaurantId },
+                value: result.Value!.ToOpeningTimesDtoEnumeration()),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    // PUT /api/restaurants/{restaurantId}/openingTimes
+
+    [HttpPut]
+    public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> UpdateOpeningTimesAsync(
+        [FromRoute] int restaurantId,
+        [FromBody] IEnumerable<OpeningTimesForCreateDto> dtos)
+    {
+        IEnumerable<OpeningTimes> openingTimes = dtos
+            .Select(dto => dto.ToOpeningTimes());
+
+        var result = await logic.UpdateOpeningTimesAsync(
+            restaurantId,
+            openingTimes);
+
+        return result.Status switch
+        {
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
+            LogicStatus.Forbidden => Forbid(),
+            LogicStatus.Success => Ok(result.Value!.ToOpeningTimesDtoEnumeration()),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+
+    // DELETE /api/restaurants/{restaurantId}/openingTimes/{openingTimesId}
+
+    [HttpDelete("{openingTimesId:int}")]
+    public async Task<ActionResult> DeleteOpeningTimesAsync(
+        [FromRoute] int restaurantId,
+        [FromRoute] int openingTimesId)
+    {
+        var result = await logic.DeleteOpeningTimesAsync(
+            restaurantId,
+            openingTimesId);
+
+        return result.Status switch
+        {
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidOpeningTimesId(openingTimesId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
+            LogicStatus.Forbidden => Forbid(),
+            LogicStatus.Conflict => Conflict(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
+            LogicStatus.Success => NoContent(),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
+}

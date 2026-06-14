@@ -1,0 +1,102 @@
+﻿using BITE.Api.Dtos;
+using BITE.Api.Mapping;
+using BITE.Api.Status;
+using BITE.Application.Enums;
+using BITE.Application.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BITE.Api.Controllers
+{
+    [ApiController]
+    [Route("api/restaurants/{restaurantId:int}/deliveryTerms")]
+    public class DeliveryTermsController(IDeliveryTermsLogic logic) : ControllerBase
+    {
+        private readonly IDeliveryTermsLogic logic = logic
+            ?? throw new ArgumentNullException(nameof(logic));
+
+        // GET api/restaurants/{restaurantId}/deliveryTerms
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<DeliveryTermsDto>>> GetAllDeliveryTermsAsync(
+            [FromRoute] int restaurantId)
+        {
+            var deliveryTerms = await logic.GetAllDeliveryTermsAsync(restaurantId);
+
+            return Ok(deliveryTerms.ToDeliveryTermsDtoEnumeration());
+        }
+
+        // POST api/restaurants/{restaurantId}/deliveryTerms
+
+        [HttpPost]
+        public async Task<ActionResult<DeliveryTermsDto>> CreateDeliveryTermsAsync(
+            [FromRoute] int restaurantId,
+            [FromBody] DeliveryTermsForCreateDto dto)
+        {
+            var deliveryTerms = dto.ToDeliveryTerms();
+
+            var result = await logic.CreateDeliveryTermsAsync(restaurantId, deliveryTerms);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.AlreadyExists => Conflict(StatusInfo.DeliveryTermsAlreadyExists(result.ErrorMessage)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Success => Created(
+                    $"api/restaurants/{restaurantId}/deliveryTerms/{result.Value!.Id}",
+                    result.Value.ToDeliveryTermsDto()),
+
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
+        // PUT api/restaurants/{restaurantId}/deliveryTerms/{deliveryTermsId}
+
+        [HttpPut("{deliveryTermsId:int}")]
+        public async Task<ActionResult> UpdateDeliveryTermsAsync(
+            [FromRoute] int restaurantId,
+            [FromRoute] int deliveryTermsId,
+            [FromBody] DeliveryTermsForUpdateDto deliveryTermsDto)
+        {
+            var deliveryTerms = deliveryTermsDto.ToDeliveryTerms();
+
+            deliveryTerms.Id = deliveryTermsId;
+            deliveryTerms.RestaurantId = restaurantId;
+
+            var result = await logic.UpdateDeliveryTermsAsync(
+                deliveryTerms,
+                restaurantId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Forbidden => Forbid(),
+                LogicStatus.Conflict => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Success => NoContent(),
+
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
+        // DELETE api/restaurants/{restaurantId}/deliveryTerms/{deliveryTermsId}
+
+        [HttpDelete("{deliveryTermsId:int}")]
+        public async Task<ActionResult> DeleteDeliveryTermsAsync(
+            [FromRoute] int restaurantId,
+            [FromRoute] int deliveryTermsId)
+        {
+            var result = await logic.DeleteDeliveryTermsAsync(restaurantId, deliveryTermsId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Forbidden => Forbid(),
+                LogicStatus.Conflict => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Success => NoContent(),
+
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+    }
+}

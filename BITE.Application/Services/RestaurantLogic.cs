@@ -31,8 +31,7 @@ public class RestaurantLogic(IRestaurantDaoAsync restaurantDao) : IRestaurantLog
 
         var restaurants = await restaurantDao.FindAllAsync();
 
-        if (restaurants.Any(r =>
-                string.Equals(r.Name, restaurant.Name, StringComparison.OrdinalIgnoreCase)))
+        if (restaurants.Any(r => string.Equals(r.Name, restaurant.Name, StringComparison.OrdinalIgnoreCase)))
         {
             return LogicResultGeneric<Restaurant>.AlreadyExists(
                 "Restaurant with this name already exists.");
@@ -100,5 +99,28 @@ public class RestaurantLogic(IRestaurantDaoAsync restaurantDao) : IRestaurantLog
     public async Task<bool> RestaurantExistsAsync(int restaurantId)
     {
         return await restaurantDao.FindByIdAsync(restaurantId) is not null;
+    }
+
+    public async Task<LogicResultGeneric<IEnumerable<Restaurant>>> GetNearbyRestaurantsAsync(
+    Coordinates coordinates)
+    {
+        var restaurants = await restaurantDao.FindAllAsync();
+
+        var nearbyRestaurants = restaurants
+            .Where(r => r.Address is not null)
+            .Where(r => r.DeliveryTerms.Any())
+            .Where(r =>
+            {
+                decimal distance = DistanceCalculator.CalculateDistanceInKm(
+                    coordinates,
+                    r.Address.Coordinates
+                );
+
+                return r.DeliveryTerms.Any(d =>
+                    distance <= d.MaxDistanceInKm);
+            })
+            .ToList();
+
+        return LogicResultGeneric<IEnumerable<Restaurant>>.Success(nearbyRestaurants);
     }
 }
