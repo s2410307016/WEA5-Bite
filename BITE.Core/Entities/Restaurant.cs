@@ -15,7 +15,7 @@ namespace BITE.Core.Entities
         public string? ImageUrl { get; set; }                           // nullable, because not every restaurant needs to provide an image 
 
         public required Address Address { get; set; }                   // Address must be required
-        public List<OpeningTime> OpeningTimes { get; set; } = [];
+        public List<OpeningTimes> OpeningTimes { get; set; } = [];
         public List<DeliveryTerms> DeliveryTerms { get; set; } = [];
         public List<Menu> Menus { get; set; } = [];                      // nullability -> restaurant can be created without menu, but will not be visible to customers before it has one
     }

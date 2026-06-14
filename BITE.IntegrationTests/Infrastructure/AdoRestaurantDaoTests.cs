@@ -164,7 +164,7 @@ public class AdoRestaurantDaoTests // DI is not working with Tests in XUnit, so 
 
             OpeningTimes =
             [
-                new OpeningTime
+                new OpeningTimes
             {
                 DayOfWeek = DayOfWeek.Monday,
                 Open = new TimeOnly(8, 0),
@@ -265,7 +265,7 @@ public class AdoRestaurantDaoTests // DI is not working with Tests in XUnit, so 
 
             OpeningTimes =
             [
-                new OpeningTime
+                new OpeningTimes
             {
                 DayOfWeek = DayOfWeek.Monday,
                 Open = new TimeOnly(8, 0),
