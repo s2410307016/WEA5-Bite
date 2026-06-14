@@ -16,11 +16,20 @@ public static class DeliveryTermsMapper
         };
     }
 
-    public static DeliveryTerms ToDeliveryTerms(this DeliveryTermsDto dto)
+    public static DeliveryTermsForCreateDto ToDeliveryTermsForCreateDto(this DeliveryTermsDto dto)
     {
-        return new DeliveryTerms
+        return new DeliveryTermsForCreateDto
         {
-            Id = dto.Id,
+            DeliveryCosts = dto.DeliveryCosts,
+            MinimumValue = dto.MinimumValue,
+            MaxDistanceInKm = dto.MaxDistanceInKm
+        };
+    }
+
+    public static DeliveryTermsForUpdateDto ToDeliveryTermsForUpdateDto(this DeliveryTermsDto dto)
+    {
+        return new DeliveryTermsForUpdateDto
+        {
             DeliveryCosts = dto.DeliveryCosts,
             MinimumValue = dto.MinimumValue,
             MaxDistanceInKm = dto.MaxDistanceInKm

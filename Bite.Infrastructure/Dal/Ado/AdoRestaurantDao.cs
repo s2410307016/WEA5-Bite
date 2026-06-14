@@ -64,9 +64,9 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
-        private static OpeningTime MapOpeningTimeToRow(IDataRecord row)
+        private static OpeningTimes MapOpeningTimeToRow(IDataRecord row)
         {
-            return new OpeningTime
+            return new OpeningTimes
             {
                 Id = (int)row["Id"],
 
@@ -156,7 +156,7 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTime openingTime)
+        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTimes openingTime)
         {
             await template.ExecuteAsync(connection, transaction,
                 """
@@ -205,7 +205,7 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task<IEnumerable<OpeningTime>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
+        private async Task<IEnumerable<OpeningTimes>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
                 select Id, DayOfWeek, OpenFrom, OpenTo, Date, IsClosed

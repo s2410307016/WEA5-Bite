@@ -12,9 +12,9 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #region MapperFunctions
 
-        private static OpeningTime MapOpeningTimeToRow(IDataRecord row)
+        private static OpeningTimes MapOpeningTimeToRow(IDataRecord row)
         {
-            return new OpeningTime
+            return new OpeningTimes
             {
                 Id = (int)row["Id"],
 
@@ -46,7 +46,7 @@ namespace BITE.Infrastructure.Dal.Ado
             DbConnection connection,
             DbTransaction transaction,
             int restaurantId,
-            OpeningTime openingTime)
+            OpeningTimes openingTime)
         {
             const string sql = """
                 insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
@@ -69,7 +69,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
-        public async Task<IEnumerable<OpeningTime>> FindAllAsync()
+        public async Task<IEnumerable<OpeningTimes>> FindAllAsync()
         {
             const string sql = """
                 select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
@@ -79,7 +79,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return await template.QueryAsync(sql, MapOpeningTimeToRow);
         }
 
-        public async Task<IEnumerable<OpeningTime>> FindByRestaurantIdAsync(int restaurantId)
+        public async Task<IEnumerable<OpeningTimes>> FindByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
                 select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
@@ -94,7 +94,7 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        public async Task<OpeningTime?> FindByIdAsync(int id)
+        public async Task<OpeningTimes?> FindByIdAsync(int id)
         {
             const string sql = """
                 select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
@@ -109,7 +109,7 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        public async Task<OpeningTime> CreateAsync(int restaurantId, OpeningTime openingTime)
+        public async Task<OpeningTimes> CreateAsync(int restaurantId, OpeningTimes openingTime)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
@@ -134,7 +134,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<bool> UpdateAsync(OpeningTime openingTime)
+        public async Task<bool> UpdateAsync(OpeningTimes openingTime)
         {
             const string sql = """
                 update OpeningTimes
@@ -174,7 +174,7 @@ namespace BITE.Infrastructure.Dal.Ado
             return rowsAffected > 0;
         }
 
-        public async Task ReplaceForRestaurantAsync(int restaurantId, IEnumerable<OpeningTime> openingTimes)
+        public async Task ReplaceForRestaurantAsync(int restaurantId, IEnumerable<OpeningTimes> openingTimes)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
@@ -193,7 +193,7 @@ namespace BITE.Infrastructure.Dal.Ado
                     new QueryParameter("@RestaurantId", restaurantId)
                 );
 
-                foreach (OpeningTime openingTime in openingTimes)
+                foreach (OpeningTimes openingTime in openingTimes)
                 {
                     openingTime.Id = await InsertOpeningTimeAsync(
                         connection,
@@ -212,7 +212,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<IEnumerable<OpeningTime>> FindEffectiveForDateAsync(int restaurantId, DateOnly date) // if its a normal workday, but the date is set (date overrides)
+        public async Task<IEnumerable<OpeningTimes>> FindEffectiveForDateAsync(int restaurantId, DateOnly date) // if its a normal workday, but the date is set (date overrides)
         {
             const string specialDateSql = """
                 select Id, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
@@ -221,7 +221,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 and Date = @Date
                 """;
 
-            List<OpeningTime> specialOpeningTimes = (await template.QueryAsync(
+            List<OpeningTimes> specialOpeningTimes = (await template.QueryAsync(
                 specialDateSql,
                 MapOpeningTimeToRow,
                 new QueryParameter("@RestaurantId", restaurantId),
