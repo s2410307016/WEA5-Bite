@@ -46,7 +46,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 RestaurantId = (int)row["RestaurantId"],
                 Country = (string)row["Country"],
                 Street = (string)row["Street"],
-                Streetnumber = (int)row["StreetNumber"],
+                StreetNumber = (int)row["StreetNumber"],
                 City = (string)row["City"],
                 PostalCode = (int)row["PostalCode"],
 
@@ -94,6 +94,45 @@ namespace BITE.Infrastructure.Dal.Ado
                 connection,
                 transaction,
                 sql,
+=======
+        private async Task InsertDeliveryTermsAsync(DbConnection connection, DbTransaction transaction, int restaurantId, DeliveryTerms deliveryTerms)
+        {
+            await template.ExecuteAsync(connection, transaction,
+                """
+                insert into DeliveryTerms (RestaurantId, DeliveryCosts, MinimumValue, MaxDistanceInKm)
+                values (@RestaurantId, @DeliveryCosts, @MinimumValue, @MaxDistanceInKm)
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@DeliveryCosts", deliveryTerms.DeliveryCosts),
+                new QueryParameter("@MinimumValue", deliveryTerms.MinimumValue),
+                new QueryParameter("@MaxDistanceInKm", deliveryTerms.MaxDistanceInKm)
+            );
+        }
+
+        private async Task InsertOpeningTimeAsync(DbConnection connection, DbTransaction transaction, int restaurantId, OpeningTimes openingTime)
+        {
+            await template.ExecuteAsync(connection, transaction,
+                """
+                insert into OpeningTimes (RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed)
+                values (@RestaurantId, @DayOfWeek, @Date, @OpenFrom, @OpenTo, @IsClosed)
+                """,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@DayOfWeek", openingTime.DayOfWeek is null ? null : (int)openingTime.DayOfWeek),
+                new QueryParameter("@Date", openingTime.Date?.ToDateTime(TimeOnly.MinValue)),
+                new QueryParameter("@OpenFrom", openingTime.Open?.ToTimeSpan()),
+                new QueryParameter("@OpenTo", openingTime.Close?.ToTimeSpan()),
+                new QueryParameter("@IsClosed", openingTime.IsClosed)
+            );
+        }
+
+        private async Task InsertAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
+        {
+            await template.ExecuteAsync(connection, transaction,
+                """
+                insert into Address (RestaurantId, Country, Street, Streetnumber, City, PostalCode, Latitude, Longitude)
+                values (@RestaurantId, @Country, @Street, @Streetnumber, @City, @PostalCode, @Latitude, @Longitude)
+                """,
+>>>>>>> main
                 new QueryParameter("@RestaurantId", restaurantId),
                 new QueryParameter("@Country", address.Country),
                 new QueryParameter("@Street", address.Street),
@@ -121,6 +160,9 @@ namespace BITE.Infrastructure.Dal.Ado
         }
 
         private async Task<bool> UpdateAddressAsync(DbConnection connection, DbTransaction transaction, int restaurantId, Address address)
+=======
+        private async Task<IEnumerable<OpeningTimes>> FindOpeningTimesByRestaurantIdAsync(int restaurantId)
+>>>>>>> main
         {
             const string sql = """
                 update Address

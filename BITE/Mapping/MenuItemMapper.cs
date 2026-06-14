@@ -5,12 +5,22 @@ namespace BITE.Api.Mapping
 {
     public static class MenuItemMapper
     {
-        public static MenuItem ToMenuItem(this MenuItemDto dto)
+        public static MenuItem ToMenuItem(this MenuItemForCreateDto dto)
         {
             return new MenuItem
             {
-                Id = dto.Id,
-                MenuId = dto.MenuId,
+                Name = dto.Name,
+                Description = dto.Description,
+                Price = dto.Price,
+                Ingredients = dto.Ingredients.ToIngredientList(),
+                Categories = dto.Categories.ToCategoryList()
+            };
+        }
+
+        public static MenuItem ToMenuItem(this MenuItemForUpdateDto dto)
+        {
+            return new MenuItem
+            {
                 Name = dto.Name,
                 Description = dto.Description,
                 Price = dto.Price,
@@ -29,18 +39,18 @@ namespace BITE.Api.Mapping
                 Description = item.Description,
                 Price = item.Price,
                 Ingredients = item.Ingredients.ToIngredientDtoList(),
-                Categories = item.Categories.ToMenuItemCategoryDtoList()
+                Categories = item.Categories.ToCategoryDtoList()
             };
         }
 
-
-        public static Ingredient ToIngredient(this IngredientDto dto)
+        public static Ingredient ToIngredient(this IngredientForCreateDto dto)
         {
-            return new Ingredient
-            {
-                Id = dto.Id,
-                Name = dto.Name
-            };
+            return new Ingredient { Name = dto.Name };
+        }
+
+        public static Ingredient ToIngredient(this IngredientForUpdateDto dto)
+        {
+            return new Ingredient { Name = dto.Name };
         }
 
         public static IngredientDto ToIngredientDto(this Ingredient ingredient)
@@ -52,25 +62,30 @@ namespace BITE.Api.Mapping
             };
         }
 
-        public static Category ToCategory(this MenuItemCategoryDto dto)
+        public static Category ToCategory(this CategoryForCreateDto category)
         {
-            return new Category
-            {
-                Id = dto.Id,
-                Name = dto.Name
-            };
+            return new Category { Name = category.Name };
         }
 
-        public static MenuItemCategoryDto ToMenuItemCategoryDto(this Category category)
+        public static Category ToCategory(this CategoryForUpdateDto category)
         {
-            return new MenuItemCategoryDto
+            return new Category { Name = category.Name };
+        }
+        public static CategoryDto ToCategoryDto(this Category category)
+        {
+            return new CategoryDto
             {
                 Id = category.Id,
                 Name = category.Name
             };
         }
 
-        public static List<MenuItem> ToMenuItemList(this IEnumerable<MenuItemDto> dtos)
+        public static List<MenuItem> ToMenuItemList(this IEnumerable<MenuItemForCreateDto> dtos)
+        {
+            return dtos.Select(d => d.ToMenuItem()).ToList();
+        }
+
+        public static List<MenuItem> ToMenuItemList(this IEnumerable<MenuItemForUpdateDto> dtos)
         {
             return dtos.Select(d => d.ToMenuItem()).ToList();
         }
@@ -80,7 +95,12 @@ namespace BITE.Api.Mapping
             return items.Select(i => i.ToMenuItemDto()).ToList();
         }
 
-        public static List<Ingredient> ToIngredientList(this IEnumerable<IngredientDto> dtos)
+        public static List<Ingredient> ToIngredientList(this IEnumerable<IngredientForCreateDto> dtos)
+        {
+            return dtos.Select(d => d.ToIngredient()).ToList();
+        }
+
+        public static List<Ingredient> ToIngredientList(this IEnumerable<IngredientForUpdateDto> dtos)
         {
             return dtos.Select(d => d.ToIngredient()).ToList();
         }
@@ -90,14 +110,19 @@ namespace BITE.Api.Mapping
             return ingredients.Select(i => i.ToIngredientDto()).ToList();  
         }
 
-        public static List<Category> ToCategoryList(this IEnumerable<MenuItemCategoryDto> dtos)
+        public static List<Category> ToCategoryList(this IEnumerable<CategoryForCreateDto> dtos)
         {
             return dtos.Select(d => d.ToCategory()).ToList(); 
         }
 
-        public static List<MenuItemCategoryDto> ToMenuItemCategoryDtoList(this IEnumerable<Category> categories)
+        public static List<Category> ToCategoryList(this IEnumerable<CategoryForUpdateDto> dtos)
         {
-            return categories.Select(c => c.ToMenuItemCategoryDto()).ToList();
+            return dtos.Select(d => d.ToCategory()).ToList(); 
+        }
+
+        public static List<CategoryDto> ToCategoryDtoList(this IEnumerable<Category> categories)
+        {
+            return categories.Select(c => c.ToCategoryDto()).ToList();
         }
     }
 }

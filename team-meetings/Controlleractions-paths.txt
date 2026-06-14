@@ -36,6 +36,7 @@ api/restaurants/{restaurantId:int}/deliveryTerms/{deliveryTermsId:int}
 -PUT UpdateDeliveryTermsAsync(int restaurantId, int deliveryTermsId)
 -DELETE DeleteDeliveryTermsAsync(int restaurantId, int deliveryTermsId)
 
+
 OpeningTimes Actions
 api/restaurants/{restaurantId:int}/openingTimes
 -GET GetAllOpeningTimesAsync(int restaurantId)

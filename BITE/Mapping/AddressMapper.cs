@@ -12,7 +12,7 @@ public static class AddressMapper
             Id = address.Id,
             Country = address.Country,
             Street = address.Street,
-            Streetnumber = address.Streetnumber,
+            StreetNumber = address.StreetNumber,
             City = address.City,
             PostalCode = address.PostalCode,
             Coordinates = address.Coordinates.ToCoordinatesDto()
@@ -26,10 +26,41 @@ public static class AddressMapper
             Id = dto.Id,
             Country = dto.Country,
             Street = dto.Street,
-            Streetnumber = dto.Streetnumber,
+            StreetNumber = dto.StreetNumber,
             City = dto.City,
             PostalCode = dto.PostalCode,
             Coordinates = dto.Coordinates.ToCoordinates()
+        };
+    }
+
+    public static DeliveryAddressSnapshot ToDeliveryAddressSnapshot(
+                                            this DeliveryAddressSnapshotForCreateDto dto,
+                                            int orderId)
+    {
+        return new DeliveryAddressSnapshot
+        {
+            OrderId = orderId,
+            Street = dto.Street,
+            StreetNumber = dto.StreetNumber,
+            City = dto.City,
+            PostalCode = dto.PostalCode,
+            Country = dto.Country,
+            Coordinates = dto.Coordinates.ToCoordinates()
+        };
+    }
+
+    public static DeliveryAddressSnapshotDto ToDeliveryAddressSnapshotDto(
+    this DeliveryAddressSnapshot address)
+    {
+        return new DeliveryAddressSnapshotDto
+        {
+            Id = address.Id,
+            Street = address.Street,
+            StreetNumber = address.StreetNumber,
+            City = address.City,
+            PostalCode = address.PostalCode,
+            Country = address.Country,
+            Coordinates = address.Coordinates.ToCoordinatesDto()
         };
     }
 }

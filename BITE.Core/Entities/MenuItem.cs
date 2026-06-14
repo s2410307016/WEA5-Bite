@@ -10,8 +10,8 @@ namespace BITE.Core.Entities
         public int MenuId { get; set; }
         public required string Name { get; set; }
         public string? Description { get; set; }
+        public required decimal Price { get; set; }
         public List<Ingredient> Ingredients { get; set; } = [];
         public List<Category> Categories { get; set; } = [];
-        public required decimal Price { get; set; }
     }
 }
