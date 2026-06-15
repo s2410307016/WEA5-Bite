@@ -12,5 +12,6 @@ namespace BITE.Application.Interfaces
         Task<LogicResultGeneric<DeliveryTerms>> CreateDeliveryTermsAsync(int restaurantId, DeliveryTerms deliveryTerms);
         Task<LogicResult> UpdateDeliveryTermsAsync(DeliveryTerms deliveryTerms, int restaurantId);
         Task<LogicResult> DeleteDeliveryTermsAsync(int restaurantId, int deliveryTermsId);
+        Task<LogicResultGeneric<DeliveryTerms>> GetDeliveryTermsByIdAsync(int restaurantId, int deliveryTermsId);
     }
 }

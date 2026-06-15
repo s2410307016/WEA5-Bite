@@ -6,6 +6,9 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants"
+  headers:
+    - name: ""
+      value: ""
   auth: inherit
 
 settings:

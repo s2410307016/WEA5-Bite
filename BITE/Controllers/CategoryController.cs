@@ -26,6 +26,27 @@ namespace BITE.Api.Controllers
             return Ok(categories.ToCategoryDtoList());
         }
 
+        // GET api/restaurants/{restaurantId}/categories/{categoryId}
+
+        [HttpGet("categories/{categoryId:int}")]
+        [ActionName(nameof(GetCategoryByIdAsync))]
+        public async Task<ActionResult<CategoryDto>> GetCategoryByIdAsync(
+            [FromRoute] int restaurantId,
+            [FromRoute] int categoryId)
+        {
+            var result = await logic.GetCategoryByIdAsync(restaurantId, categoryId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
+                LogicStatus.Forbidden => Forbid(),
+                LogicStatus.Success => Ok(result.Value!.ToCategoryDto()),
+
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
         // POST api/restaurants/{restaurantId}/categories
 
         [RequireRestaurantApiKey]
@@ -44,13 +65,14 @@ namespace BITE.Api.Controllers
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
                 LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => CreatedAtRoute(
-                    routeName: "GetAllCategoriesAsync",
-                    routeValues: new
+                LogicStatus.Success => CreatedAtAction(
+                    nameof(GetCategoryByIdAsync),
+                    new
                     {
-                        restaurantId
+                        restaurantId,
+                        categoryId = result.Value!.Id
                     },
-                    value: result.Value!.ToCategoryDto()),
+                    result.Value.ToCategoryDto()),
 
                 _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
@@ -116,7 +138,7 @@ namespace BITE.Api.Controllers
 
         // PUT api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/categories
 
-        [HttpPut("menus/{menuId:int}/items/{menuItemId:int}/categories")]
+        [HttpPut("menus/{menuId:int}/menuItems/{menuItemId:int}/categories")]
         public async Task<ActionResult> ReplaceCategoriesForMenuItemAsync(
                                 [FromRoute] int restaurantId,
                                 [FromRoute] int menuId,

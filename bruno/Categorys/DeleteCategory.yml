@@ -1,0 +1,18 @@
+info:
+  name: DeleteCategory
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{url}}/api/restaurants/1/categories/10"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

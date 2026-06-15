@@ -6,6 +6,17 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants/1/deliveryTerms"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |2-
+        {
+          "deliveryCosts": 10.00,
+          "minimumValue": 30.00,
+          "maxDistanceInKm": 30.00
+        }
   auth: inherit
 
 settings:

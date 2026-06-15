@@ -132,6 +132,21 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
+        public async Task<Category?> FindByIdAsync(int categoryId)
+        {
+            const string sql = """
+                select Id, RestaurantId, Name
+                from Category
+                where Id = @CategoryId
+                """;
+
+            return await template.QuerySingleAsync(
+                sql,
+                MapCategoryToRow,
+                new QueryParameter("@CategoryId", categoryId)
+            );
+        }
+
         public async Task<Category> CreateAsync(int restaurantId, Category category)
         {
             const string sql = """
