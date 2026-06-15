@@ -46,7 +46,7 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<IEnumerable<MenuItem>> FindMenuItemsByMenuIdAsync(int menuId)
         {
             const string sql = """
-                select id, MenuId, Name, Desciption, Price from MenuItem where MenuId = @MenuId
+                select id, MenuId, Name, Description, Price from MenuItem where MenuId = @MenuId
                 """;
 
             return await template.QueryAsync(sql, MapMenuItemToRow, new QueryParameter("@MenuId", menuId));

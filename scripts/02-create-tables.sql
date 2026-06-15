@@ -18,9 +18,9 @@ CREATE TABLE Address (
     RestaurantId INT NOT NULL,
     Country NVARCHAR(255) NOT NULL,
     Street NVARCHAR(255) NOT NULL,
-    StreetNumber INT NOT NULL,
+    StreetNumber NVARCHAR(50) NOT NULL,
     City NVARCHAR(255) NOT NULL,
-    PostalCode INT NOT NULL,
+    PostalCode NVARCHAR(50) NOT NULL,
     Latitude DECIMAL(9,6) NOT NULL,
     Longitude DECIMAL(9,6) NOT NULL,
 
@@ -158,7 +158,7 @@ CREATE TABLE DeliveryAddressSnapshot (
         CHECK (
             Latitude BETWEEN -90 AND 90 AND
             Longitude BETWEEN -180 AND 180
-            ),
+            )
 );
 GO
 

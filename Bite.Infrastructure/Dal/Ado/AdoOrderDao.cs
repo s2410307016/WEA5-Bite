@@ -42,7 +42,7 @@ namespace BITE.Infrastructure.Dal.Ado
                     Street = (string)row["DeliveryStreet"],
                     StreetNumber = (string)row["DeliveryStreetNumber"],
                     City = (string)row["DeliveryCity"],
-                    PostalCode = (int)row["DeliveryPostalCode"],
+                    PostalCode = (string)row["DeliveryPostalCode"],
                     Country = (string)row["DeliveryCountry"],
                     Coordinates = new Coordinates(
                         (decimal)row["DeliveryLatitude"],
