@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: "{{url}}/api/restaurants/1/openingTimes/40"
+  url: "{{url}}/api/restaurants/1/openingTimes/49"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
