@@ -30,8 +30,7 @@ namespace BITE.Api.Controllers
 
         // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
-        [HttpGet(Name ="GetIngredientById")]
-        [Route("{ingredientId:int}")]
+        [HttpGet("{ingredientId:int}")]
         public async Task<ActionResult<IngredientDto>> GetIngredientById([FromRoute] int restaurantId,
                                                                          [FromRoute] int menuId,
                                                                          [FromRoute] int menuItemId,
@@ -52,8 +51,10 @@ namespace BITE.Api.Controllers
 
         [RequireRestaurantApiKey]
         [HttpPost]
-        public async Task<ActionResult<IngredientDto>> CreateIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
-                                    [FromRoute] int menuItemId, [FromBody] IngredientForCreateDto dto)
+        public async Task<ActionResult<IngredientDto>> CreateIngredientAsync([FromRoute] int restaurantId,
+                                                                             [FromRoute] int menuId,
+                                                                             [FromRoute] int menuItemId,
+                                                                             [FromBody] IngredientForCreateDto dto)
         {
             var ingredient = dto.ToIngredient();
 
@@ -66,8 +67,8 @@ namespace BITE.Api.Controllers
                 LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
                 LogicStatus.Forbidden    => Forbid(),
-                LogicStatus.Success      => CreatedAtRoute(
-                                                routeName: "GetIngredientById",
+                LogicStatus.Success      => CreatedAtAction(
+                                                actionName: nameof(GetIngredientById),
                                                 routeValues: new
                                                 {
                                                     restaurantId,

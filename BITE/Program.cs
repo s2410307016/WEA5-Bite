@@ -26,7 +26,7 @@ builder.Services.AddScoped<IApiKeyService,      ApiKeyService>();
 builder.Services.AddScoped<RequireRestaurantApiKeyFilter>();
 
 // TODO
-builder.Services.AddScoped<IOrderStatusTokenService, OrderStatusTokenService>();
+//builder.Services.AddScoped<IOrderStatusTokenService, OrderStatusTokenService>();
 
 builder.Services.AddScoped<IAddressDaoAsync,       AdoAddressDao>();
 builder.Services.AddScoped<ICategoryDaoAsync,      AdoCategoryDao>();
