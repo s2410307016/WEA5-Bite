@@ -17,9 +17,10 @@ namespace BITE.Api.Controllers
 
         // GET /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
-        [HttpGet(Name = "GetAllIngredientsAsync")]
+        [HttpGet]
         public async Task<ActionResult<IEnumerable<IngredientDto>>> GetAllIngredientsAsync([FromRoute] int restaurantId,
-                                [FromRoute] int menuId, [FromRoute] int menuItemId)
+                                                                                           [FromRoute] int menuId,
+                                                                                           [FromRoute] int menuItemId)
         {
             var ingredients = await logic.GetAllIngredientsAsync(restaurantId, menuId, menuItemId);
 
@@ -27,6 +28,26 @@ namespace BITE.Api.Controllers
         }
 
         // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
+
+        [HttpGet(Name ="GetIngredientById")]
+        [Route("{ingredientId:int}")]
+        public async Task<ActionResult<IngredientDto>> GetIngredientById([FromRoute] int restaurantId,
+                                                                         [FromRoute] int menuId,
+                                                                         [FromRoute] int menuItemId,
+                                                                         [FromRoute] int ingredientId)
+        {
+            var result = await logic.GetIngredientById(restaurantId, menuId, menuItemId, ingredientId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => Ok(result.Value!.ToIngredientDto()),
+
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
 
         [HttpPost]
         public async Task<ActionResult<IngredientDto>> CreateIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
@@ -36,22 +57,25 @@ namespace BITE.Api.Controllers
 
             var result = await logic.CreateIngredientAsync(restaurantId, menuId, menuItemId, ingredient);
 
+            var ingredientId = result.Value!.Id;
+
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => CreatedAtRoute(
-                    routeName: "GetAllIngredientsAsync",
-                    routeValues: new
-                    {
-                        restaurantId,
-                        menuId,
-                        menuItemId
-                    },
-                    value: result.Value!.ToIngredientDto()),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => CreatedAtRoute(
+                                                routeName: "GetIngredientById",
+                                                routeValues: new
+                                                {
+                                                    restaurantId,
+                                                    menuId,
+                                                    menuItemId,
+                                                    ingredientId
+                                                },
+                                                value: result.Value!.ToIngredientDto()),
 
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 

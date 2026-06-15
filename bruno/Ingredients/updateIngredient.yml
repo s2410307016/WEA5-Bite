@@ -1,0 +1,21 @@
+info:
+  name: updateIngredient
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{url}}/api/restaurants/1/menus/1/menuItems/1/ingredients/1"
+  body:
+    type: json
+    data: |-
+      {
+        "Name" : "TestIngredient2"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

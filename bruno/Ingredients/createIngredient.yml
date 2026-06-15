@@ -1,0 +1,21 @@
+info:
+  name: createIngredient
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{url}}/api/restaurants/1/menus/1/menuItems/1/ingredients"
+  body:
+    type: json
+    data: |-
+      {
+        "Name" : "TestIngredient8"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,15 @@
+info:
+  name: updateMenu
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{url}}/api/restaurants/1/menus/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

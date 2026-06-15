@@ -1,0 +1,15 @@
+info:
+  name: deleteIngredient
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{url}}/api/restaurants/1/menus/1/menuItems/1/ingredients/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

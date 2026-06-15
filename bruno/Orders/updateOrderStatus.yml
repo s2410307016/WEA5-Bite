@@ -1,0 +1,21 @@
+info:
+  name: updateOrderStatus
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{url}}/api/restaurants/1/orders/1"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "InDelivery"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

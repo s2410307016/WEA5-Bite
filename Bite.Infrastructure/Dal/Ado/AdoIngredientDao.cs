@@ -24,6 +24,21 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
+        public async Task<Ingredient?> FindByIdAsync(int menuItemId, int ingredientId)
+        {
+            const string sql = """
+                select Id, MenuItemId, Name
+                from Ingredient
+                Where MenuItemId = @MenuItemId
+                and Id = @Id
+                """;
+
+            return await template.QuerySingleAsync(sql,
+                                             MapIngredientToRow,
+                                             new QueryParameter("@MenuItemId", menuItemId),
+                                             new QueryParameter("@Id", ingredientId));
+        }
+
         public async Task<IEnumerable<Ingredient>> FindByMenuItemIdAsync(int menuItemId)
         {
             const string sql = """
@@ -39,20 +54,20 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        public async Task<Ingredient?> FindByIdAsync(int id)
-        {
-            const string sql = """
-                select Id, MenuItemId, Name
-                from Ingredient
-                where Id = @Id
-                """;
+        //public async Task<Ingredient?> FindByIdAsync(int id)
+        //{
+        //    const string sql = """
+        //        select Id, MenuItemId, Name
+        //        from Ingredient
+        //        where Id = @Id
+        //        """;
 
-            return await template.QuerySingleAsync(
-                sql,
-                MapIngredientToRow,
-                new QueryParameter("@Id", id)
-            );
-        }
+        //    return await template.QuerySingleAsync(
+        //        sql,
+        //        MapIngredientToRow,
+        //        new QueryParameter("@Id", id)
+        //    );
+        //}
 
         public async Task<Ingredient> CreateAsync(int menuItemId, Ingredient ingredient)
         {

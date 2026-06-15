@@ -1,0 +1,4 @@
+name: BITE-Environment
+variables:
+  - name: url
+    value: http://localhost:5073

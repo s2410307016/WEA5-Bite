@@ -28,6 +28,33 @@ namespace BITE.Application.Services
             return await ingredientDao.FindByMenuItemIdAsync(menuItemId);
         }
 
+        public async Task<LogicResultGeneric<Ingredient>> GetIngredientById(int restaurantId, int menuId, int menuItemId, int ingredientId)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Ingredient>.InvalidInput("Invalid restaurant ID.");
+            }
+
+            if (menuId <= 0)
+            {
+                return LogicResultGeneric<Ingredient>.InvalidInput("Invalid menu ID.");
+            }
+
+            if (menuItemId <= 0)
+            {
+                return LogicResultGeneric<Ingredient>.InvalidInput("Invalid menu item ID.");
+            }
+
+            var ingredient = await ingredientDao.FindByIdAsync(menuItemId, ingredientId);
+
+            if (ingredient is null)
+            {
+                return LogicResultGeneric<Ingredient>.InvalidInput("Ingredient must not be null.");
+            }
+
+            return LogicResultGeneric<Ingredient>.Success(ingredient);
+        }
+
         public async Task<LogicResultGeneric<Ingredient>> CreateIngredientAsync(int restaurantId, int menuId, int menuItemId, Ingredient ingredient)
         {
             if (restaurantId <= 0)
@@ -117,7 +144,7 @@ namespace BITE.Application.Services
             }
 
             Ingredient? existingIngredient =
-                await ingredientDao.FindByIdAsync(ingredientId);
+                await ingredientDao.FindByIdAsync(menuItemId, ingredientId);
 
             if (existingIngredient is null)
             {
@@ -172,7 +199,7 @@ namespace BITE.Application.Services
                     "MenuItem does not belong to this menu or restaurant.");
             }
 
-            Ingredient? ingredient = await ingredientDao.FindByIdAsync(ingredientId);
+            Ingredient? ingredient = await ingredientDao.FindByIdAsync(menuItemId, ingredientId);
 
             if (ingredient is null)
             {
