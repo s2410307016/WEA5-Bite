@@ -1,11 +1,14 @@
 info:
   name: deleteOpeningTimes
   type: http
-  seq: 4
+  seq: 5
 
 http:
   method: DELETE
-  url: "{{url}}/api/restaurants/1/openingTimes/1"
+  url: "{{url}}/api/restaurants/1/openingTimes/40"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
   auth: inherit
 
 settings:

@@ -18,13 +18,32 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
 
     // GET /api/restaurants/{restaurantId}/openingTimes
 
-    [HttpGet]
+    [HttpGet(Name = "GetAllOpeningTimesAsync")]
     public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> GetAllOpeningTimesAsync(
         [FromRoute] int restaurantId)
     {
         var openingTimes = await logic.GetAllOpeningTimesAsync(restaurantId);
 
         return Ok(openingTimes.ToOpeningTimesDtoEnumeration());
+    }
+
+    // GET /api/restaurants/{restaurantId}/openingTimes/{openingTimesId}
+
+    [HttpGet("{openingTimesId:int}")]
+    public async Task<ActionResult<OpeningTimesDto>> GetOpeningTimeByIdAsync(
+        [FromRoute] int restaurantId,
+        [FromRoute] int openingTimesId)
+    {
+        var openingTime = await logic.GetOpeningTimeByIdAsync(
+            restaurantId,
+            openingTimesId);
+
+        if (openingTime is null)
+        {
+            return NotFound(StatusInfo.InvalidOpeningTimesId(openingTimesId));
+        }
+
+        return Ok(openingTime.ToOpeningTimesDto());
     }
 
     // POST /api/restaurants/{restaurantId}/openingTimes
@@ -47,8 +66,8 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
             LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
             LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
             LogicStatus.Forbidden => Forbid(),
-            LogicStatus.Success => CreatedAtAction(
-                actionName: nameof(GetAllOpeningTimesAsync),
+            LogicStatus.Success => CreatedAtRoute(
+                routeName: "GetAllOpeningTimesAsync",
                 routeValues: new { restaurantId },
                 value: result.Value!.ToOpeningTimesDtoEnumeration()),
 

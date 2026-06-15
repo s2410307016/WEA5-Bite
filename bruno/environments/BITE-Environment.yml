@@ -2,3 +2,9 @@ name: BITE-Environment
 variables:
   - name: url
     value: http://localhost:5073
+  - name: Restaurant1-ApiKey
+    value: bite_pizzi_flitzi_test
+  - name: Restaurant2-ApiKey
+    value: bite_hubers_salat_test
+  - name: Restaurant3-ApiKey
+    value: bite_restaurant_max_test

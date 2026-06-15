@@ -110,6 +110,23 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
+        public async Task<OpeningTimes?> FindByRestaurantIdAndOpeningTimeIdAsync(int restaurantId, int openingTimeId)
+        {
+            const string sql = """
+                select Id, RestaurantId, DayOfWeek, Date, OpenFrom, OpenTo, IsClosed
+                from OpeningTimes
+                where Id = @OpeningTimeId
+                  and RestaurantId = @RestaurantId
+                """;
+
+            return await template.QuerySingleAsync(
+                sql,
+                MapOpeningTimeToRow,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@OpeningTimeId", openingTimeId)
+            );
+        }
+
         public async Task<OpeningTimes> CreateAsync(int restaurantId, OpeningTimes openingTime)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();

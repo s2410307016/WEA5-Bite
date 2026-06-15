@@ -1,11 +1,68 @@
 info:
   name: updateOpeningTimes
   type: http
-  seq: 3
+  seq: 4
 
 http:
   method: PUT
   url: "{{url}}/api/restaurants/1/openingTimes"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "dayOfWeek": 0,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
+        }
+      ]
   auth: inherit
 
 settings:

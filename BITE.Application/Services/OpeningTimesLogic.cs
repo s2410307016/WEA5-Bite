@@ -149,5 +149,17 @@ namespace BITE.Application.Services
 
             return LogicResult.Success();
         }
+
+        public async Task<OpeningTimes?> GetOpeningTimeByIdAsync(int restaurantId, int openingTimeId)
+        {
+            if (restaurantId <= 0 || openingTimeId <= 0)
+            {
+                return null;
+            }
+
+            return await openingTimeDao.FindByRestaurantIdAndOpeningTimeIdAsync(
+                restaurantId,
+                openingTimeId);
+        }
     }
 }

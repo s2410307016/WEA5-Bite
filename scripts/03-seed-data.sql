@@ -1,9 +1,9 @@
 -- Restaurant
 INSERT INTO dbo.Restaurant (Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl)
 VALUES
-    ('Pizzi Flitzi', '456789123', 'pflitzi@test.at', 'hashed_api_key_pizzi_flitzi', 'pitziWebhooktest', 'ImageUrltest'),
-    ('Hubers Salat', '12233445', 'huber@salat.at', 'hashed_api_key_hubers_salat', 'huberWebhooktest', NULL),
-    ('Restaurant Max', '3568744454', 'restaurant@max.at', 'hashed_api_key_restaurant_max', 'Maxhooktest', NULL);
+    ('Pizzi Flitzi', '456789123', 'pflitzi@test.at', 'stdwBkJ8ehY9rbDO5dqd3HRZOmegI9ibDpf/ERSbrtg=', 'pitziWebhooktest', 'ImageUrltest'),
+    ('Hubers Salat', '12233445', 'huber@salat.at', 'FHVdzhnJs7f3X1hQ3+dGShRGXH18vGs67XP81LGKtcI=', 'huberWebhooktest', NULL),
+    ('Restaurant Max', '3568744454', 'restaurant@max.at', 'EQTfWBsy8UMQIhpXgHUzzhk3DO+CHJU/4hUVO9NpUMI=', 'Maxhooktest', NULL);
 
 -- Address
 INSERT INTO dbo.Address (RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude)

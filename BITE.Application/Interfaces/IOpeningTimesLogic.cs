@@ -12,5 +12,7 @@ namespace BITE.Application.Interfaces
         Task<LogicResultGeneric<IEnumerable<OpeningTimes>>> UpdateOpeningTimesAsync(int restaurantId, IEnumerable<OpeningTimes> openingTimes);
 
         Task<LogicResult> DeleteOpeningTimesAsync(int restaurantId, int openingTimesId);
+
+        Task<OpeningTimes?> GetOpeningTimeByIdAsync(int restaurantId, int openingTimeId);
     }
 }
