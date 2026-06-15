@@ -1,4 +1,5 @@
 ﻿using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
@@ -28,6 +29,7 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
 
     // POST /api/restaurants/{restaurantId}/openingTimes
 
+    [RequireRestaurantApiKey]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> CreateOpeningTimesAsync(
         [FromRoute] int restaurantId,
@@ -56,6 +58,7 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
 
     // PUT /api/restaurants/{restaurantId}/openingTimes
 
+    [RequireRestaurantApiKey]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> UpdateOpeningTimesAsync(
         [FromRoute] int restaurantId,
@@ -81,6 +84,7 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
 
     // DELETE /api/restaurants/{restaurantId}/openingTimes/{openingTimesId}
 
+    [RequireRestaurantApiKey]
     [HttpDelete("{openingTimesId:int}")]
     public async Task<ActionResult> DeleteOpeningTimesAsync(
         [FromRoute] int restaurantId,
