@@ -27,7 +27,7 @@ namespace BITE.Api.Controllers
 
         [HttpPost]
         public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId,
-                                                                 [FromBody] MenuDto dto)
+                                                                 [FromBody] MenuForCreateDto dto)
         {
             var menu = dto.ToMenu();
 
@@ -85,7 +85,7 @@ namespace BITE.Api.Controllers
         [Route("{menuId:int}")]
         public async Task<ActionResult> UpdateMenuAsync([FromRoute] int restaurantId,
                                                         [FromRoute] int menuId,
-                                                        [FromBody] MenuDto dto)
+                                                        [FromBody] MenuForUpdateDto dto)
         {
             var result = await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
 

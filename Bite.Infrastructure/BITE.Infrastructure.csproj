@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Dal\Ado\AdoCustomerDao.cs" />
+    <Compile Remove="Dal\Ado\AdoUserDao.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BITE.Core\BITE.Core.csproj" />
   </ItemGroup>
 

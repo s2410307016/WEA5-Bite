@@ -10,7 +10,7 @@ using System.Text;
 
 namespace BITE.Application.Services
 {
-    internal class MenuLogic(IRestaurantDaoAsync restaurantDao, IMenuDaoAsync menuDao) : IMenuLogic
+    public class MenuLogic(IRestaurantDaoAsync restaurantDao, IMenuDaoAsync menuDao) : IMenuLogic
     {
         public async Task<LogicResultGeneric<Menu>> CreateMenuAsync(int restaurantId, Menu menu)
         {

@@ -25,7 +25,7 @@ namespace BITE.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{orderId: int}")]
+        [Route("{orderId:int}")]
         public async Task<ActionResult<OrderDto>> GetOrderByIdAsync([FromRoute] int restaurantId,
                                                                     [FromRoute] int orderId)
         {
@@ -61,7 +61,7 @@ namespace BITE.Api.Controllers
         }
 
         [HttpPatch]
-        [Route("{orderId: int}")]
+        [Route("{orderId:int}")]
         public async Task<ActionResult> UpdateOrderStatusAsync([FromRoute] int restaurantId,
                                                                [FromRoute] int orderId,
                                                                [FromBody] OrderStatusForUpdateDto dto)

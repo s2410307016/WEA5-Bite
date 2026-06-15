@@ -1,3 +1,4 @@
+using BITE.Api.Dtos;
 using BITE.Application.Interfaces;
 using BITE.Application.Services;
 using BITE.Core.Interfaces;
@@ -18,9 +19,26 @@ builder.Services.AddScoped<IConnectionFactory>(_ =>
     )
 );
 
-builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
-builder.Services.AddScoped<IRestaurantDaoAsync, AdoRestaurantDao>();
-builder.Services.AddScoped<IRestaurantLogic, RestaurantLogic>();
+builder.Services.AddScoped<IApiKeyService,      ApiKeyService>();
+
+builder.Services.AddScoped<IAddressDaoAsync,       AdoAddressDao>();
+builder.Services.AddScoped<ICategoryDaoAsync,      AdoCategoryDao>();
+builder.Services.AddScoped<IRestaurantDaoAsync,    AdoRestaurantDao>();
+builder.Services.AddScoped<IOpeningTimeDaoAsync,   AdoOpeningTimeDao>();
+builder.Services.AddScoped<IDeliveryTermsDaoAsync, AdoDeliveryTermsDao>();
+builder.Services.AddScoped<IIngredientDaoAsync,    AdoIngredientDao>();
+builder.Services.AddScoped<IOrderItemDaoAsync,     AdoOrderItemDao>();
+builder.Services.AddScoped<IMenuItemDaoAsync,      AdoMenuItemDao>();
+builder.Services.AddScoped<IOrderDaoAsync,         AdoOrderDao>();
+builder.Services.AddScoped<IMenuDaoAsync,          AdoMenuDao>();
+
+
+builder.Services.AddScoped<IRestaurantLogic,    RestaurantLogic>();
+builder.Services.AddScoped<IOpeningTimesLogic,  OpeningTimesLogic>();
+builder.Services.AddScoped<IDeliveryTermsLogic, DeliveryTermsLogic>();
+builder.Services.AddScoped<IIngredientLogic,    IngredientLogic>();
+builder.Services.AddScoped<IOrderLogic,         OrderLogic>();
+builder.Services.AddScoped<IMenuLogic,          MenuLogic>();
 
 // Add services to the container.
 

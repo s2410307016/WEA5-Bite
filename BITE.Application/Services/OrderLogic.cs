@@ -1,4 +1,5 @@
-﻿using BITE.Application.Results;
+﻿using BITE.Application.Interfaces;
+using BITE.Application.Results;
 using BITE.Core.Entities;
 using BITE.Core.Enums;
 using BITE.Core.Interfaces;
@@ -9,7 +10,7 @@ using System.Transactions;
 
 namespace BITE.Application.Services
 {
-    internal class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao)
+    public class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao) : IOrderLogic
     {
         public async Task<IEnumerable<Order>> FindOrdersByRestaurantIdAsync(int restaurantId)
         {
@@ -22,7 +23,7 @@ namespace BITE.Application.Services
 
             if (order is null || order.RestaurantId != restaurantId)
             {
-                return LogicResultGeneric<Order>.NotFound($"Order with id {orderId} does not exist for restaurant with ID {restaurantId}.")
+                return LogicResultGeneric<Order>.NotFound($"Order with id {orderId} does not exist for restaurant with ID {restaurantId}.");
             }
 
             return LogicResultGeneric<Order>.Success(order);
