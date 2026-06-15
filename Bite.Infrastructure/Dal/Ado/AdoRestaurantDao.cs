@@ -41,9 +41,9 @@ namespace BITE.Infrastructure.Dal.Ado
                 RestaurantId = (int)row["RestaurantId"],
                 Country = (string)row["Country"],
                 Street = (string)row["Street"],
-                StreetNumber = (int)row["StreetNumber"],
+                StreetNumber = (string)row["StreetNumber"],
                 City = (string)row["City"],
-                PostalCode = (int)row["PostalCode"],
+                PostalCode = (string)row["PostalCode"],
 
                 Coordinates = new Coordinates(
                     (decimal)row["Latitude"],

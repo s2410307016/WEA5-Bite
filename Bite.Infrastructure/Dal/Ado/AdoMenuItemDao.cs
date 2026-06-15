@@ -236,6 +236,28 @@ namespace BITE.Infrastructure.Dal.Ado
             return menuItem;
         }
 
+        public async Task<List<MenuItem>> FindByIdsAsync(IEnumerable<int> ids)
+        {
+            List<MenuItem> result = [];
+
+            const string sql = """
+                select Id, MenuId, Name, Description, Price
+                from MenuItem
+                where Id = @Id
+                """;
+
+            foreach (int id in ids)
+            {
+                MenuItem? menuItem = await template.QuerySingleAsync(sql, MapMenuItemToRow,
+                                                                     new QueryParameter("@Id", id));
+                if (menuItem is not null)
+                {
+                    result.Add(menuItem);
+                }
+            }
+            return result;
+        }
+
         public async Task<MenuItem> CreateAsync(int menuId, MenuItem menuItem)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();

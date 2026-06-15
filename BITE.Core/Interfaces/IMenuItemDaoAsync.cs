@@ -7,6 +7,7 @@ namespace BITE.Core.Interfaces
         Task<IEnumerable<MenuItem>> FindAllAsync();
         Task<IEnumerable<MenuItem>> FindByMenuIdAsync(int menuId);
         Task<MenuItem?> FindByIdAsync(int id);
+        Task<List<MenuItem>> FindByIdsAsync(IEnumerable<int> ids);
 
         Task<MenuItem> CreateAsync(int menuId, MenuItem menuItem);
         Task<bool> UpdateAsync(MenuItem menuItem);

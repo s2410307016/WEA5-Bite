@@ -46,7 +46,7 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<IEnumerable<MenuItem>> FindMenuItemsByMenuIdAsync(int menuId)
         {
             const string sql = """
-                select id, MenuId, Name, Desciption, Price from MenuItem where MenuId = @MenuId
+                select id, MenuId, Name, Description, Price from MenuItem where MenuId = @MenuId
                 """;
 
             return await template.QueryAsync(sql, MapMenuItemToRow, new QueryParameter("@MenuId", menuId));
@@ -162,12 +162,17 @@ namespace BITE.Infrastructure.Dal.Ado
             return menu;
         }
 
-        public async Task<Menu?> FindByTitleAsync(string title)
+        public async Task<Menu?> FindByTitleAsync(int restaurantId, string title)
         {
             const string sql = """
-                select Id, Title, RestaurantId from Menu where Title = @Title
+                select Id, Title, RestaurantId
+                from Menu
+                where Title = @Title
+                and RestaurantId = @RestaurantId
                 """;
-            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow, new QueryParameter("@Title", title));
+            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow,
+                                                         new QueryParameter("@Title", title),
+                                                         new QueryParameter("@RestaurantId", restaurantId));
 
             if (menu is null)
             {

@@ -34,6 +34,7 @@ public static class OpeningTimeMapper
         return new OpeningTimesDto
         {
             Id = openingTimes.Id,
+            RestaurantId = openingTimes.RestaurantId,
             DayOfWeek = openingTimes.DayOfWeek,
             Date = openingTimes.Date,
             Open = openingTimes.Open,

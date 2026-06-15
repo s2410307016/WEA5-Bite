@@ -17,7 +17,7 @@ namespace BITE.Api.Controllers
 
         // GET /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
-        [HttpGet]
+        [HttpGet(Name = "GetAllIngredientsAsync")]
         public async Task<ActionResult<IEnumerable<IngredientDto>>> GetAllIngredientsAsync([FromRoute] int restaurantId,
                                 [FromRoute] int menuId, [FromRoute] int menuItemId)
         {
@@ -41,8 +41,8 @@ namespace BITE.Api.Controllers
                 LogicStatus.NotFound => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
                 LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => CreatedAtAction(
-                    actionName: nameof(GetAllIngredientsAsync),
+                LogicStatus.Success => CreatedAtRoute(
+                    routeName: "GetAllIngredientsAsync",
                     routeValues: new
                     {
                         restaurantId,

@@ -10,9 +10,8 @@ namespace BITE.Core.Interfaces
     {
         Task<Order> CreateAsync(Order order);
         Task<IEnumerable<Order>> FindAllAsync();
-        Task<Order?> FindByIdAsync(int id);
+        Task<Order?> FindByIdAsync(int restaurantId, int orderId);
         Task<IEnumerable<Order>> FindByRestaurantIdAsync(int restaurantId);
-        Task<IEnumerable<Order>> FindByCustomerIdAsync(int customerId);
         Task<IEnumerable<Order>> FindByStatusAsync(OrderStatus status);
         Task<IEnumerable<Order>> FindByStatusAsyncWithItemsAsync(OrderStatus status);
         Task<IEnumerable<Order>> FindByRestaurantIdAndStatusWithItemsAsync(int restaurantId, OrderStatus status);

@@ -66,7 +66,6 @@ public static class AddressMapper
     {
         return new DeliveryAddressSnapshotDto
         {
-            Id = address.Id,
             Street = address.Street,
             StreetNumber = address.StreetNumber,
             City = address.City,

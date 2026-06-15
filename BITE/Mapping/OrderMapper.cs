@@ -41,7 +41,7 @@ namespace BITE.Api.Mapping
                 DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressSnapshotDto()
                     ?? throw new InvalidOperationException("Order delivery address was not loaded."),
                 RestaurantId = order.RestaurantId,
-                Items = order.Items.ToOrderItemDtoEnumeration(),
+                Items = order.Items.ToOrderItemDtoList(),
                 PaymentMethod = order.PaymentMethod,
                 PaymentStatus = order.PaymentStatus
             };
@@ -64,16 +64,25 @@ namespace BITE.Api.Mapping
         {
             return new OrderItemDto
             {
-                Id = orderItem.Id,
                 MenuItemId = orderItem.MenuItemId,
                 Quantity = orderItem.Quantity,
                 Price = orderItem.Price
             };
         }
 
-        public static List<OrderItemDto> ToOrderItemDtoEnumeration(this IEnumerable<OrderItem> orderItems)
+        public static List<OrderDto> ToOrderDtoList(this IEnumerable<Order> orders)
+        {
+            return  orders.Select(o => o.ToOrderDto()).ToList();
+        }
+
+        public static List<OrderItemDto> ToOrderItemDtoList(this IEnumerable<OrderItem> orderItems)
         {
             return orderItems.Select(i => i.ToOrderItemDto()).ToList();
+        }
+
+        public static List<OrderItem> ToOrderItemList(this IEnumerable<OrderItemForCreateDto> dtos, int orderId, decimal price)
+        {
+            return dtos.Select(d => d.ToOrderItem(orderId, price)).ToList();
         }
     }
 }

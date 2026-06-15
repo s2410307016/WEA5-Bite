@@ -3,6 +3,6 @@
     public class MenuForCreateDto
     {
         public required string Title { get; set; }
-        public List<MenuItemDto> MenuItemList { get; set; } = [];
+        public List<MenuItemForCreateDto> MenuItemList { get; set; } = [];
     }
 }

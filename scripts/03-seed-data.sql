@@ -8,9 +8,9 @@ VALUES
 -- Address
 INSERT INTO dbo.Address (RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude)
 VALUES
-    (1, 'Austria', N'Schnellstraße', 10, 'Enns', 4470, 69.420000, 67.670000),
-    (2, 'Austria', N'Nebenstraße', 60, 'Enns', 4470, 10.100000, 35.350000),
-    (3, 'Austria', N'Maximilian-Gut-Straße', 1, 'Linz', 4020, 30.010000, 51.600000);
+    (1, 'Austria', N'Schnellstraße', '10', 'Enns', 4470, 69.420000, 67.670000),
+    (2, 'Austria', N'Nebenstraße', '60', 'Enns', 4470, 10.100000, 35.350000),
+    (3, 'Austria', N'Maximilian-Gut-Straße', '1', 'Linz', 4020, 30.010000, 51.600000);
 
 -- Menu
 INSERT INTO dbo.Menu (Title, RestaurantId)
@@ -22,26 +22,20 @@ VALUES
     (N'Lunch', 3);
 
 -- Category
-INSERT INTO dbo.Category (Name)
+INSERT INTO dbo.Category (RestaurantId, Name)
 VALUES
-    ('Pizza'),
-    (N'Getränke'),
+    (1, N'Pizza'),
+    (1, N'Getränke'),
 
-    (N'Getränke'),
-    (N'Vorspeisen'),
-    (N'Hauptspeisen'),
+    (2, N'Getränke'),
+    (2, N'Vorspeisen'),
+    (2, N'Hauptspeisen'),
+    (2, N'Nachspeisen'),
 
-    (N'Getränke'),
-    (N'Vorspeisen'),
-    (N'Hauptspeisen'),
-    (N'Nachspeisen'),
-
-    (N'Getränke'),
-    (N'Brunchspeisen'),
-
-    (N'Getränke'),
-    (N'Lunchspeisen');
-
+    (3, N'Getränke'),
+    (3, N'Vorspeisen'),
+    (3, N'Hauptspeisen');
+	
 -- MenuItem
 INSERT INTO dbo.MenuItem (Name, Price, MenuId, Description)
 VALUES
@@ -110,6 +104,7 @@ VALUES
 -- MenuItemCategory
 INSERT INTO dbo.MenuItemCategory (MenuItemId, CategoryId)
 VALUES
+    -- Restaurant 1 / Menu 1
     (1, 1),
     (2, 1),
 
@@ -117,6 +112,7 @@ VALUES
     (4, 2),
     (5, 2),
 
+    -- Restaurant 2 / Menu 2
     (6, 3),
     (7, 3),
     (8, 3),
@@ -131,46 +127,49 @@ VALUES
     (15, 5),
     (16, 5),
 
-    (17, 6),
-    (18, 6),
-    (19, 6),
-    (20, 6),
-    (21, 6),
+    -- Restaurant 2 / Menu 3
+    (17, 3),
+    (18, 3),
+    (19, 3),
+    (20, 3),
+    (21, 3),
 
-    (22, 7),
-    (23, 7),
-    (24, 7),
-    (25, 7),
+    (22, 4),
+    (23, 4),
+    (24, 4),
+    (25, 4),
 
-    (26, 8),
-    (27, 8),
-    (28, 8),
-    (29, 8),
-    (30, 8),
-    (31, 8),
+    (26, 5),
+    (27, 5),
+    (28, 5),
+    (29, 5),
+    (30, 5),
+    (31, 5),
 
-    (32, 9),
-    (33, 9),
+    (32, 6),
+    (33, 6),
 
-    (34, 10),
-    (35, 10),
-    (36, 10),
-    (37, 10),
+    -- Restaurant 3 / Menu 4
+    (34, 7),
+    (35, 7),
+    (36, 7),
+    (37, 7),
 
-    (38, 11),
-    (39, 11),
-    (40, 11),
+    (38, 9),
+    (39, 9),
+    (40, 9),
 
-    (41, 12),
-    (42, 12),
-    (43, 12),
-    (44, 12),
-    (45, 12),
+    -- Restaurant 3 / Menu 5
+    (41, 7),
+    (42, 7),
+    (43, 7),
+    (44, 7),
+    (45, 7),
 
-    (46, 13),
-    (47, 13),
-    (48, 13),
-    (49, 13);
+    (46, 9),
+    (47, 9),
+    (48, 9),
+    (49, 9);
 
 -- Ingredient
 INSERT INTO dbo.Ingredient (MenuItemId, Name)
@@ -295,12 +294,14 @@ INSERT INTO dbo.DeliveryAddressSnapshot (
     StreetNumber,
     City,
     PostalCode,
-    Country
+    Country,
+	Latitude,
+	Longitude
 )
 VALUES
-    (1, N'Teststraße', '10', 'Linz', '4020', 'Austria'),
-    (2, N'Hauptplatz', '1', 'Wien', '1010', 'Austria'),
-    (3, N'Bahnhofstraße', '22A', 'Salzburg', '5020', 'Austria');
+    (1, N'Teststraße', '10', 'Linz', '4020', 'Austria', 69.420000, 67.670000),
+    (2, N'Hauptplatz', '1', 'Wien', '1010', 'Austria', 10.100000, 35.350000),
+    (3, N'Bahnhofstraße', '22A', 'Salzburg', '5020', 'Austria', 30.010000, 51.600000);
 
 -- OrderItems
 INSERT INTO dbo.OrderItems (OrderId, MenuItemId, Quantity, Price)
