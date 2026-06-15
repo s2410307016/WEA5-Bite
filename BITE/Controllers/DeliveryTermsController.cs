@@ -1,4 +1,5 @@
 ﻿using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
@@ -27,6 +28,7 @@ namespace BITE.Api.Controllers
 
         // POST api/restaurants/{restaurantId}/deliveryTerms
 
+        [RequireRestaurantApiKey]
         [HttpPost]
         public async Task<ActionResult<DeliveryTermsDto>> CreateDeliveryTermsAsync(
             [FromRoute] int restaurantId,
@@ -51,6 +53,7 @@ namespace BITE.Api.Controllers
 
         // PUT api/restaurants/{restaurantId}/deliveryTerms/{deliveryTermsId}
 
+        [RequireRestaurantApiKey]
         [HttpPut("{deliveryTermsId:int}")]
         public async Task<ActionResult> UpdateDeliveryTermsAsync(
             [FromRoute] int restaurantId,
@@ -80,6 +83,7 @@ namespace BITE.Api.Controllers
 
         // DELETE api/restaurants/{restaurantId}/deliveryTerms/{deliveryTermsId}
 
+        [RequireRestaurantApiKey]
         [HttpDelete("{deliveryTermsId:int}")]
         public async Task<ActionResult> DeleteDeliveryTermsAsync(
             [FromRoute] int restaurantId,

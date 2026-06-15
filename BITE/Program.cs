@@ -1,4 +1,5 @@
 using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Application.Interfaces;
 using BITE.Application.Services;
 using BITE.Core.Interfaces;
@@ -20,6 +21,10 @@ builder.Services.AddScoped<IConnectionFactory>(_ =>
 );
 
 builder.Services.AddScoped<IApiKeyService,      ApiKeyService>();
+builder.Services.AddScoped<RequireRestaurantApiKeyFilter>();
+
+// TODO
+builder.Services.AddScoped<IOrderStatusTokenService, OrderStatusTokenService>();
 
 builder.Services.AddScoped<IAddressDaoAsync,       AdoAddressDao>();
 builder.Services.AddScoped<ICategoryDaoAsync,      AdoCategoryDao>();
@@ -39,6 +44,7 @@ builder.Services.AddScoped<IDeliveryTermsLogic, DeliveryTermsLogic>();
 builder.Services.AddScoped<IIngredientLogic,    IngredientLogic>();
 builder.Services.AddScoped<IOrderLogic,         OrderLogic>();
 builder.Services.AddScoped<IMenuLogic,          MenuLogic>();
+builder.Services.AddScoped<ICategoryLogic,      CategoryLogic>();
 
 // Add services to the container.
 

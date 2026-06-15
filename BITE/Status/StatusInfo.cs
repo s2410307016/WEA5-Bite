@@ -155,5 +155,35 @@ namespace BITE.Api.Status
                 Status = StatusCodes.Status400BadRequest
             };
         }
+
+        public static ProblemDetails InvalidCategoryId(int categoryId)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid category id.",
+                Detail = $"Category with id {categoryId} was not found.",
+                Status = StatusCodes.Status404NotFound
+            };
+        }
+
+        public static ProblemDetails InvalidCategory(string? detail)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid category.",
+                Detail = detail,
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidMenuItemId(int menuItemId)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid menu item id.",
+                Detail = $"Menu item with id {menuItemId} was not found.",
+                Status = StatusCodes.Status404NotFound
+            };
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
@@ -77,6 +78,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
 
     // DELTE /api/restaurants/{id}
 
+    [RequireRestaurantApiKey]
     [HttpDelete("{restaurantId:int}")]
     public async Task<ActionResult> DeleteRestaurantAsync(
         [FromRoute] int restaurantId)
@@ -95,6 +97,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
 
     // PATCH /api/restaurants/{id}
 
+    [RequireRestaurantApiKey]
     [HttpPatch("{restaurantId:int}")]
     public async Task<ActionResult> UpdateRestaurantAsync(
         [FromRoute] int restaurantId,

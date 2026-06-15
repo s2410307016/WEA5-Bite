@@ -1,4 +1,5 @@
 ﻿using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
@@ -28,6 +29,7 @@ namespace BITE.Api.Controllers
 
         // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
+        [RequireRestaurantApiKey]
         [HttpPost]
         public async Task<ActionResult<IngredientDto>> CreateIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
                                     [FromRoute] int menuItemId, [FromBody] IngredientForCreateDto dto)
@@ -57,6 +59,7 @@ namespace BITE.Api.Controllers
 
         // PUT /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients/{ingredientId}
 
+        [RequireRestaurantApiKey]
         [HttpPut("{ingredientId:int}")]
         public async Task<ActionResult> UpdateIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
                                                 [FromRoute] int menuItemId, [FromRoute] int ingredientId, [FromBody] IngredientForUpdateDto dto)
@@ -84,6 +87,7 @@ namespace BITE.Api.Controllers
 
         // DELETE /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients/{ingredientId}
 
+        [RequireRestaurantApiKey]
         [HttpDelete("{ingredientId:int}")]
         public async Task<ActionResult> DeleteIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
                                         [FromRoute] int menuItemId, [FromRoute] int ingredientId)
