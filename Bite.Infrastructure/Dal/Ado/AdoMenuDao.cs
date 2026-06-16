@@ -14,29 +14,6 @@ namespace BITE.Infrastructure.Dal.Ado
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
 
-
-
-        #region HelperFunctions
-
-        private async Task<IEnumerable<MenuItem>> FindMenuItemsByMenuIdAsync(int menuId)
-        {
-            const string sql = """
-                select id, MenuId, Name, Description, Price
-                from MenuItem
-                where MenuId = @MenuId
-                """;
-
-            return await template.QueryAsync(sql, MapMenuItemToRow, new QueryParameter("@MenuId", menuId));
-        }
-
-
-
-
-
-        #endregion
-
-
-
         public async Task<bool> DeleteAsync(int restaurantId, int menuId)
         {
             const string sql = """
@@ -51,138 +28,17 @@ namespace BITE.Infrastructure.Dal.Ado
             return rowsAffected > 0;
         }
 
-        public async Task<Menu?> FindByTitleAsync(int restaurantId, string title)
-        {
-            const string sql = """
-                select Id, Title, RestaurantId
-                from Menu
-                where Title = @Title
-                and RestaurantId = @RestaurantId
-                """;
-            Menu? menu = await template.QuerySingleAsync(sql, MapMenuToRow,
-                                                         new QueryParameter("@Title", title),
-                                                         new QueryParameter("@RestaurantId", restaurantId));
 
-            if (menu is null)
-            {
-                return null;
-            }
 
-            menu.MenuItemList = (await FindMenuItemsByMenuIdAsync(menu.Id)).ToList();
 
-            return menu;
-        }
 
-        public async Task ReplaceItemsAsync(int menuId, IEnumerable<MenuItem> items)
-        {
-            var itemList = items.ToList();
 
-            await using var connection = await connectionFactory.CreateConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync();
 
-            try
-            {
-                await ReplaceItemsWithTransactionAsync(connection, transaction, menuId, items);
 
-                await transaction.CommitAsync();
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-        }
 
-        private async Task ReplaceItemsWithTransactionAsync(DbConnection connection,
-                                                            DbTransaction transaction,
-                                                            int menuId,
-                                                            IEnumerable<MenuItem> items)
-        {
-            var sql = """
-                delete from MenuItem
-                where MenuId = @MenuId
-                """;
 
-            await template.ExecuteAsync(connection, transaction, sql, new QueryParameter("@MenuId", menuId));
 
-            foreach (var item in items)
-            {
-                item.MenuId = menuId;
 
-                await InsertMenuItemAsync(connection, transaction, menuId, item);
-            }
-        }
-
-        public async Task<bool> UpdateAsync(int restaurantId,
-                                            int menuId,
-                                            string title,
-                                            IEnumerable<MenuItem> items)
-        {
-            var itemList = items.ToList();
-
-            await using var connection = await connectionFactory.CreateConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync();
-
-            try
-            {
-                bool titleUpdated = await UpdateTitleWithTransactionAsync(connection,
-                                                                         transaction,
-                                                                         restaurantId,
-                                                                         menuId,
-                                                                         title);
-                if (!titleUpdated)
-                {
-                    await transaction.RollbackAsync();
-                    return false;
-                }
-
-                await ReplaceItemsWithTransactionAsync(connection, transaction, menuId, items);
-
-                await transaction.CommitAsync();
-                return true;
-            } catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-        }
-
-        private async Task<bool> UpdateTitleWithTransactionAsync(DbConnection connection,
-                                                                 DbTransaction transaction,
-                                                                 int restaurantId,
-                                                                 int menuId,
-                                                                 string title)
-        {
-            const string sql = """
-                update Menu
-                set Title = @Title
-                where Id = @Id
-                and RestaurantId = @RestaurantId
-                """;
-
-            int rowsAffected = await template.ExecuteAsync(connection, transaction, sql,
-                                                           new QueryParameter("@Id", menuId),
-                                                           new QueryParameter("@RestaurantId", restaurantId),
-                                                           new QueryParameter("@Title", title));
-
-            return rowsAffected > 0;
-        }
-
-        public async Task<bool> UpdateTitleAsync(int restaurantId, int menuId, string title)
-        {
-            const string sql = """
-                update Menu
-                set Title = @Title
-                where Id = @Id
-                and RestaurantId = @RestaurantId
-                """;
-
-            int rowsAffected = await template.ExecuteAsync(sql, new QueryParameter("@Id", menuId),
-                                                                new QueryParameter("@RestaurantId", restaurantId),
-                                                                new QueryParameter("@Title", title));
-
-            return rowsAffected > 0;
-        }
 
 
 
@@ -252,10 +108,14 @@ namespace BITE.Infrastructure.Dal.Ado
                 """;
 
             return await template.QueryAsync(
-                connection, transaction, sql, MapMenuItemToRow, new QueryParameter("@MenuId", menuId));
+                connection,
+                transaction,
+                sql,
+                MapMenuItemToRow,
+                new QueryParameter("@MenuId", menuId));
         }
 
-        public async Task<IEnumerable<Ingredient>> FindIngredientsByMenuItemIdWithTransactionAsync(
+        private async Task<IEnumerable<Ingredient>> FindIngredientsByMenuItemIdWithTransactionAsync(
             DbConnection connection, DbTransaction transaction, int menuItemId)
         {
             const string sql = """
@@ -264,11 +124,15 @@ namespace BITE.Infrastructure.Dal.Ado
                 where MenuItemId = @MenuItemId
                 """;
 
-            return await template.QueryAsync(connection, transaction, sql, MapIngredientToRow,
-                                             new QueryParameter("@MenuItemId", menuItemId));
+            return await template.QueryAsync(
+                connection,
+                transaction,
+                sql,
+                MapIngredientToRow,
+                new QueryParameter("@MenuItemId", menuItemId));
         }
 
-        public async Task<IEnumerable<Category>> FindCategoriesByMenuItemIdWithTransactionAsync(
+        private async Task<IEnumerable<Category>> FindCategoriesByMenuItemIdWithTransactionAsync(
             DbConnection connection, DbTransaction transaction, int restaurantId, int menuId, int menuItemId)
         {
             const string sql = """
@@ -283,10 +147,14 @@ namespace BITE.Infrastructure.Dal.Ado
                   and mi.Id = @MenuItemId
                 """;
 
-            return await template.QueryAsync(connection, transaction, sql, MapCategoryToRow,
-                                             new QueryParameter("@RestaurantId", restaurantId),
-                                             new QueryParameter("@MenuId", menuId),
-                                             new QueryParameter("@MenuItemId", menuItemId));
+            return await template.QueryAsync(
+                connection,
+                transaction,
+                sql,
+                MapCategoryToRow,
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@MenuId", menuId),
+                new QueryParameter("@MenuItemId", menuItemId));
         }
 
 
@@ -330,7 +198,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Price", menuItem.Price));
         }
 
-        public async Task<int> InsertIngredientAsync(DbConnection connection,
+        private async Task<int> InsertIngredientAsync(DbConnection connection,
                                                      DbTransaction transaction,
                                                      int menuItemId,
                                                      Ingredient ingredient)
@@ -349,7 +217,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Name", ingredient.Name));
         }
 
-        public async Task<int> GetOrCreateCategoryAsync(DbConnection connection,
+        private async Task<int> GetOrCreateCategoryAsync(DbConnection connection,
                                                         DbTransaction transaction,
                                                         int restaurantId,
                                                         Category category)
@@ -413,7 +281,84 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
+        private async Task<bool> UpdateTitleWithTransactionAsync(DbConnection connection,
+                                                                 DbTransaction transaction,
+                                                                 int restaurantId,
+                                                                 int menuId,
+                                                                 string title)
+        {
+            const string sql = """
+                update Menu
+                set Title = @Title
+                where Id = @Id
+                and RestaurantId = @RestaurantId
+                """;
 
+            int rowsAffected = await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@Id", menuId),
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Title", title));
+
+            return rowsAffected > 0;
+        }
+
+        private async Task ReplaceItemsWithTransactionAsync(DbConnection connection,
+                                                            DbTransaction transaction,
+                                                            int restaurantId,
+                                                            int menuId,
+                                                            IEnumerable<MenuItem> items)
+        {
+            var sql = """
+                delete from MenuItem
+                where MenuId = @MenuId
+                """;
+
+            await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@MenuId", menuId));
+
+            foreach (var item in items)
+            {
+                item.MenuId = menuId;
+
+                item.Id = await InsertMenuItemAsync(
+                    connection,
+                    transaction,
+                    menuId,
+                    item);
+
+                foreach (var category in item.Categories)
+                {
+                    category.Id = await GetOrCreateCategoryAsync(
+                        connection,
+                        transaction,
+                        restaurantId,
+                        category);
+
+                    await InsertCategoryAsync(
+                        connection,
+                        transaction,
+                        item.Id,
+                        category.Id);
+                }
+
+                foreach (var ingredient in item.Ingredients)
+                {
+                    ingredient.MenuItemId = item.Id;
+
+                    ingredient.Id = await InsertIngredientAsync(
+                        connection,
+                        transaction,
+                        item.Id,
+                        ingredient);
+                }
+            }
+        }
 
         #endregion
 
@@ -483,6 +428,38 @@ namespace BITE.Infrastructure.Dal.Ado
             return menu;
         }
 
+        public async Task<Menu?> FindByTitleAsync(int restaurantId, string title)
+        {
+
+            await using var connection = await connectionFactory.CreateConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
+
+            const string sql = """
+                select Id, Title, RestaurantId
+                from Menu
+                where Title = @Title
+                and RestaurantId = @RestaurantId
+                """;
+
+            Menu? menu = await template.QuerySingleAsync(
+                connection,
+                transaction,
+                sql,
+                MapMenuToRow,
+                new QueryParameter("@Title", title),
+                new QueryParameter("@RestaurantId", restaurantId));
+
+            if (menu is null)
+            {
+                await transaction.RollbackAsync();
+                return null;
+            }
+
+            menu.MenuItemList = (await FindMenuItemsByMenuIdWithTransactionAsync(connection, transaction, menu.Id)).ToList();
+
+            await transaction.CommitAsync();
+            return menu;
+        }
 
         public async Task CreateAsync(int restaurantId, Menu menu)
         {
@@ -538,5 +515,95 @@ namespace BITE.Infrastructure.Dal.Ado
                 throw;
             }
         }
+
+        public async Task<bool> UpdateTitleAsync(int restaurantId, int menuId, string title)
+        {
+            const string sql = """
+                update Menu
+                set Title = @Title
+                where Id = @Id
+                and RestaurantId = @RestaurantId
+                """;
+
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", menuId),
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@Title", title));
+
+            return rowsAffected > 0;
+        }
+
+        public async Task<bool> UpdateAsync(int restaurantId,
+                                            int menuId,
+                                            string title,
+                                            IEnumerable<MenuItem> items)
+        {
+            var itemList = items.ToList();
+
+            await using var connection = await connectionFactory.CreateConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                bool titleUpdated = await UpdateTitleWithTransactionAsync(
+                    connection,
+                    transaction,
+                    restaurantId,
+                    menuId,
+                    title);
+
+                if (!titleUpdated)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+                await ReplaceItemsWithTransactionAsync(
+                    connection,
+                    transaction,
+                    restaurantId,
+                    menuId,
+                    itemList);
+
+                await transaction.CommitAsync();
+                return true;
+
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items)
+        {
+            var itemList = items.ToList();
+
+            await using var connection = await connectionFactory.CreateConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                await ReplaceItemsWithTransactionAsync(
+                    connection,
+                    transaction,
+                    restaurantId,
+                    menuId,
+                    items);
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+
+
+
     }
 }

@@ -212,19 +212,21 @@ namespace BITE.Infrastructure.Dal.Ado
             return menuItems;
         }
 
-        public async Task<MenuItem?> FindByIdAsync(int id)
+        public async Task<MenuItem?> FindByIdAsync(int restaurantId, int menuItemId)
         {
             const string sql = """
-                select Id, MenuId, Name, Description, Price
-                from MenuItem
-                where Id = @Id
+                select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
+                from MenuItem mi
+                inner join Menu m on mi.MenuId = m.Id
+                where m.RestaurantId = @RestaurantId
+                and Id = @Id
                 """;
 
             MenuItem? menuItem = await template.QuerySingleAsync(
                 sql,
                 MapMenuItemToRow,
-                new QueryParameter("@Id", id)
-            );
+                new QueryParameter("@Id", menuItemId),
+                new QueryParameter("@RestaurantId", restaurantId));
 
             if (menuItem is null)
             {
@@ -236,20 +238,26 @@ namespace BITE.Infrastructure.Dal.Ado
             return menuItem;
         }
 
-        public async Task<List<MenuItem>> FindByIdsAsync(IEnumerable<int> ids)
+        public async Task<List<MenuItem>> FindByIdsAsync(int restaurantId, IEnumerable<int> ids)
         {
             List<MenuItem> result = [];
 
             const string sql = """
-                select Id, MenuId, Name, Description, Price
-                from MenuItem
-                where Id = @Id
+                select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
+                from MenuItem mi
+                inner join Menu m on mi.MenuId = m.Id
+                where m.RestaurantId = @RestaurantId
+                and mi.Id = @Id
                 """;
 
             foreach (int id in ids)
             {
-                MenuItem? menuItem = await template.QuerySingleAsync(sql, MapMenuItemToRow,
-                                                                     new QueryParameter("@Id", id));
+                MenuItem? menuItem = await template.QuerySingleAsync(
+                    sql,
+                    MapMenuItemToRow,
+                    new QueryParameter("@Id", id),
+                    new QueryParameter("@RestaurantId", restaurantId));
+                
                 if (menuItem is not null)
                 {
                     result.Add(menuItem);

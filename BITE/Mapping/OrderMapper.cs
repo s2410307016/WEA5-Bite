@@ -22,6 +22,8 @@ namespace BITE.Api.Mapping
 
                 RestaurantId = restaurantId,
 
+                DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0),
+
                 Items = [],
                 TotalPrice = 0
             };
@@ -47,16 +49,16 @@ namespace BITE.Api.Mapping
             };
         }
 
-        public static OrderItem ToOrderItem(this OrderItemForCreateDto dto,
-                                            int orderId,
-                                            decimal price)
+        public static OrderItem ToOrderItem(this OrderItemForCreateDto dto, int orderId)
         {
             return new OrderItem
             {
                 OrderId = orderId,
                 MenuItemId = dto.MenuItemId,
+                Name = "",
+                Description = null,
                 Quantity = dto.Quantity,
-                Price = price
+                Price = 0m
             };
         }
 
@@ -65,6 +67,8 @@ namespace BITE.Api.Mapping
             return new OrderItemDto
             {
                 MenuItemId = orderItem.MenuItemId,
+                Name = orderItem.Name,
+                Description = orderItem.Description,
                 Quantity = orderItem.Quantity,
                 Price = orderItem.Price
             };
@@ -80,9 +84,9 @@ namespace BITE.Api.Mapping
             return orderItems.Select(i => i.ToOrderItemDto()).ToList();
         }
 
-        public static List<OrderItem> ToOrderItemList(this IEnumerable<OrderItemForCreateDto> dtos, int orderId, decimal price)
+        public static List<OrderItem> ToOrderItemList(this IEnumerable<OrderItemForCreateDto> dtos, int orderId)
         {
-            return dtos.Select(d => d.ToOrderItem(orderId, price)).ToList();
+            return dtos.Select(d => d.ToOrderItem(orderId)).ToList();
         }
     }
 }

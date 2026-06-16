@@ -165,7 +165,9 @@ GO
 CREATE TABLE OrderItems (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     OrderId INT NOT NULL,
-    MenuItemId INT NOT NULL,
+    MenuItemId INT NULL,
+	Name NVARCHAR(255) NOT NULL,
+	Description NVARCHAR(255) NULL,
     Quantity INT NOT NULL,
     Price DECIMAL(10,2) NOT NULL,
 
@@ -176,7 +178,8 @@ CREATE TABLE OrderItems (
 
     CONSTRAINT FK_OrderItems_MenuItem
             FOREIGN KEY (MenuItemId)
-            REFERENCES MenuItem(Id),
+            REFERENCES MenuItem(Id)
+			ON DELETE SET NULL,
 
     CONSTRAINT CK_OrderItems_Quantity
             CHECK (Quantity > 0),

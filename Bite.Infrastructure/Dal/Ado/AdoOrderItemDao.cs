@@ -19,6 +19,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 Id = (int)row["Id"],
                 OrderId = (int)row["OrderId"],
                 MenuItemId = (int)row["MenuItemId"],
+                Name = (string)row["Name"],
+                Description = row["Description"] as string,
                 Quantity = (int)row["Quantity"],
                 Price = (decimal)row["Price"]
             };
@@ -56,7 +58,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<OrderItem>> FindAllAsync()
         {
             const string sql = """
-                select Id, OrderId, MenuItemId, Quantity, Price
+                select Id, OrderId, MenuItemId, Name, Description, Quantity, Price
                 from OrderItems
                 """;
 
@@ -66,7 +68,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<IEnumerable<OrderItem>> FindByOrderIdAsync(int orderId)
         {
             const string sql = """
-                select Id, OrderId, MenuItemId, Quantity, Price
+                select Id, OrderId, MenuItemId, Name, Description, Quantity, Price
                 from OrderItems
                 where OrderId = @OrderId
                 """;
@@ -81,7 +83,7 @@ namespace BITE.Infrastructure.Dal.Ado
         public async Task<OrderItem?> FindByIdAsync(int id)
         {
             const string sql = """
-                select Id, OrderId, MenuItemId, Quantity, Price
+                select Id, OrderId, MenuItemId, Name, Description, Quantity, Price
                 from OrderItems
                 where Id = @Id
                 """;
@@ -126,6 +128,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 update OrderItems
                 set OrderId = @OrderId,
                     MenuItemId = @MenuItemId,
+                    Name = @Name,
+                    Description = @Description, 
                     Quantity = @Quantity,
                     Price = @Price
                 where Id = @Id
@@ -136,6 +140,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Id", orderItem.Id),
                 new QueryParameter("@OrderId", orderItem.OrderId),
                 new QueryParameter("@MenuItemId", orderItem.MenuItemId),
+                new QueryParameter("@Name", orderItem.Name),
+                new QueryParameter("@Description", orderItem.Description),
                 new QueryParameter("@Quantity", orderItem.Quantity),
                 new QueryParameter("@Price", orderItem.Price)
             );

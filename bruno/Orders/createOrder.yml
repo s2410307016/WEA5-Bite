@@ -6,6 +6,39 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants/1/orders"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "phone": "+436507760164",
+        "email": "lukstar@gmx.at",
+        "note": "This is a note",
+        "paymentMethod": 0,
+        "deliveryAddress": {
+          "street": "Ramsauerstraße",
+          "streetNumber": "119a",
+          "city": "Linz",
+          "postalCode": "4020",
+          "country": "Austria",
+          "coordinates": {
+            "latitude": 50,
+            "longitude": 100
+          }
+        },
+        "items": [
+          {
+            "menuItemId": 1,
+            "quantity": 1
+          },
+          {
+            "menuItemId": 2,
+            "quantity": 2
+          }
+        ]
+      }
   auth: inherit
 
 settings:

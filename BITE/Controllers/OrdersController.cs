@@ -24,8 +24,7 @@ namespace BITE.Api.Controllers
             return Ok(result.ToOrderDtoList());
         }
 
-        [HttpGet]
-        [Route("{orderId:int}")]
+        [HttpGet("{orderId:int}", Name = "GetOrderByIdAsync")]
         public async Task<ActionResult<OrderDto>> GetOrderByIdAsync([FromRoute] int restaurantId,
                                                                     [FromRoute] int orderId)
         {
@@ -44,17 +43,21 @@ namespace BITE.Api.Controllers
                                                                    [FromBody] OrderForCreateDto dto)
         {
             var order = dto.ToOrder(restaurantId);
-            order.DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0);
-            order.Items = dto.Items.ToOrderItemList(orderId: 0, price: 0.0m);
+            //order.DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0);
+            order.Items = dto.Items.ToOrderItemList(orderId: 0);
             var result = await logic.CreateOrderAsync(restaurantId, order);
 
             return result.Status switch
             {
                 LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
                 LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidOrder(result.ErrorMessage)),
-                LogicStatus.Success       => CreatedAtAction(
-                                              actionName: nameof(GetOrderByIdAsync),
-                                              routeValues: new { restaurantId, orderId = order.Id },
+                LogicStatus.Success       => CreatedAtRoute(
+                                              routeName: "GetOrderByIdAsync",
+                                              routeValues: new
+                                              {
+                                                  restaurantId,
+                                                  orderId = result.Value!.Id
+                                              },
                                               value: result.Value!.ToOrderDto()),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };

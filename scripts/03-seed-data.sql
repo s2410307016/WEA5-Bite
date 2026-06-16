@@ -304,8 +304,8 @@ VALUES
     (3, N'Bahnhofstraße', '22A', 'Salzburg', '5020', 'Austria', 30.010000, 51.600000);
 
 -- OrderItems
-INSERT INTO dbo.OrderItems (OrderId, MenuItemId, Quantity, Price)
+INSERT INTO dbo.OrderItems (OrderId, MenuItemId, Name, Description, Quantity, Price)
 VALUES
-    (1, 1, 2, 16.69),
-    (1, 3, 1, 1.20),
-    (1, 4, 3, 4.20);
+    (1, 1, N'Pizza Marghi', N'Tomate, Mozzarella', 2, 16.69),
+    (1, 3, N'Wasser', N'0.2L', 1, 1.20),
+    (1, 4, N'Cola', N'0.5L', 3, 4.20);

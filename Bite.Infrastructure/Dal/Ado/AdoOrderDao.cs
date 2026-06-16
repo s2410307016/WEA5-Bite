@@ -60,6 +60,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 Id = (int)row["Id"],
                 OrderId = (int)row["OrderId"],
                 MenuItemId = (int)row["MenuItemId"],
+                Name = (string)row["Name"],
+                Description = row["Description"] as string,
                 Quantity = (int)row["Quantity"],
                 Price = (decimal)row["Price"]
             };
@@ -143,9 +145,9 @@ namespace BITE.Infrastructure.Dal.Ado
         {
             const string sql = """
                 insert into OrderItems
-                    (OrderId, MenuItemId, Quantity, Price)
+                    (OrderId, MenuItemId, Name, Description, Quantity, Price)
                 values
-                    (@OrderId, @MenuItemId, @Quantity, @Price)
+                    (@OrderId, @MenuItemId, @Name, @Description, @Quantity, @Price)
                 """;
 
             await template.ExecuteAsync(
@@ -154,6 +156,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 sql,
                 new QueryParameter("@OrderId", item.OrderId),
                 new QueryParameter("@MenuItemId", item.MenuItemId),
+                new QueryParameter("@Name", item.Name),
+                new QueryParameter("@Description", item.Description),
                 new QueryParameter("@Quantity", item.Quantity),
                 new QueryParameter("@Price", item.Price)
             );
@@ -162,7 +166,7 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<List<OrderItem>> FindOrderItemsByOrderIdAsync(int orderId)
         {
             const string sql = """
-                select Id, OrderId, MenuItemId, Quantity, Price
+                select Id, OrderId, MenuItemId, Name, Description, Quantity, Price
                 from OrderItems
                 where OrderId = @OrderId
                 """;

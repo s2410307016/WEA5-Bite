@@ -16,24 +16,24 @@ http:
         "title": "TestMenuWithItems100",
         "menuItemList": [
           {
-              "name": "Test Pizza",
-              "description": "Pizza mit Test",
-              "price": 9.99,
-              "ingredients": [
-                {
-                  "name": "Test Ingredient1"
-                },
-                {
-                  "name": "Test Ingredient2"
-                }
-              ],
-              "categories": [
-                {
-                  "name": "Test Category"
-                }
-              ]
-            }
-          ]
+            "name": "Test Pizza",
+            "description": "Pizza mit Test",
+            "price": 9.99,
+            "ingredients": [
+              {
+                "name": "Test Ingredient1"
+              },
+              {
+                "name": "Test Ingredient2"
+              }
+            ],
+            "categories": [
+              {
+                "name": "Test Category"
+              }
+            ]
+          }
+        ]
       }
   auth: inherit
 

@@ -30,6 +30,20 @@ namespace BITE.Api.Controllers
             };
         }
 
+        [HttpGet("{menuId:int}", Name = "GetMenuById")]
+        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
+                                                                  [FromRoute] int menuId)
+        {
+            var result = await logic.FindMenuByIdAsync(restaurantId, menuId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidMenuId(menuId)),
+                LogicStatus.Success => Ok(result.Value!.ToMenuDto()),
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
         [HttpPost]
         public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId,
                                                                  [FromBody] MenuForCreateDto dto)
@@ -58,20 +72,6 @@ namespace BITE.Api.Controllers
             };
         }
 
-        [HttpGet("{menuId:int}", Name = "GetMenuById")]
-        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
-                                                                  [FromRoute] int menuId)
-        {
-            var result = await logic.FindMenuByIdAsync(restaurantId, menuId);
-
-            return result.Status switch
-            {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidMenuId(menuId)),
-                LogicStatus.Success  => Ok(result.Value!.ToMenuDto()),
-                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
-            };
-        }
-
         [HttpPatch]
         [Route("{menuId:int}")]
         public async Task<ActionResult> UpdateMenuTitle([FromRoute] int restaurantId,
@@ -97,7 +97,10 @@ namespace BITE.Api.Controllers
                                                         [FromRoute] int menuId,
                                                         [FromBody] MenuForUpdateDto dto)
         {
-            var result = await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
+           
+            var result = dto.Title is null || dto.Title.Trim() == ""
+                ? await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu())
+                : await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
 
             return result.Status switch
             {
@@ -121,7 +124,6 @@ namespace BITE.Api.Controllers
                     : NotFound($"Menu with ID {menuId} does not exist.");
         }
 
-        // TODO check everything again, because Dtos now don't carry Ids anymore. -> this affects logic, dao and controller
 
     }
 }

@@ -45,15 +45,21 @@ namespace BITE.Application.Services
             {
                 return LogicResultGeneric<Order>.InvalidInput("At least one order item is required.");
             }
+            
+            if (order.Items.Any(i => i.MenuItemId is null || i.MenuItemId <= 0))
+            {
+                return LogicResultGeneric<Order>.InvalidInput(
+                    "Menu item ID must be greater than zero.");
+            }
 
             if (order.Items.Any(i => i.Quantity <= 0))
             {
                 return LogicResultGeneric<Order>.InvalidInput("Quantity must be greater than zero.");
             }
 
-            var requestedItemIds = order.Items.Select(i => i.MenuItemId).Distinct().ToHashSet();
+            var requestedItemIds = order.Items.Select(i => i.MenuItemId!.Value).Distinct().ToHashSet();
 
-            var menuItems = await menuItemDao.FindByIdsAsync(requestedItemIds);
+            var menuItems = await menuItemDao.FindByIdsAsync(restaurantId, requestedItemIds);
             var foundMenuItemIds = menuItems.Select(m => m.Id).ToHashSet();
 
             if (!requestedItemIds.SetEquals(foundMenuItemIds))
@@ -61,20 +67,17 @@ namespace BITE.Application.Services
                 return LogicResultGeneric<Order>.InvalidInput("One or more menu items are invalid.");
             }
 
-            /*if (menuItems.Any(m => m.RestaurantId != restaurantId))
-            {
-                return LogicResultGeneric<Order>.InvalidInput(
-                                        "One or more menu items do not belong to this restaurant.");
-            }*/
-
             var menuItemsById = menuItems.ToDictionary(m => m.Id);
 
             foreach (var item in order.Items)
             {
-                var menuItem = menuItemsById[item.MenuItemId];
+                var menuItem = menuItemsById[item.MenuItemId!.Value];
                 item.Price = menuItem.Price;
+                item.Name = menuItem.Name;
+                item.Description = menuItem.Description;
             }
 
+            order.RestaurantId = restaurantId;
             order.TotalPrice = order.Items.Sum(i => i.Price * i.Quantity);
 
 

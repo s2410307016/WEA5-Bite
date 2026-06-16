@@ -11,10 +11,7 @@ using System.Text;
 namespace BITE.Application.Services
 {
     public class MenuLogic(IRestaurantDaoAsync restaurantDao,
-                           IMenuDaoAsync menuDao,
-                           IMenuItemDaoAsync menuItemDao,
-                           IIngredientDaoAsync ingredientDao,
-                           ICategoryDaoAsync categoryDao) : IMenuLogic
+                           IMenuDaoAsync menuDao) : IMenuLogic
     {
 
         public async Task<LogicResultGeneric<List<Menu>>> FindMenusByRestaurantIdAsync(int restaurantId)
@@ -129,58 +126,16 @@ namespace BITE.Application.Services
             return LogicResultGeneric<Menu>.Success(menu);
         }
 
-
-
-
-
-
-
-
-
-
-        public async Task<LogicResult> UpdateMenuAsync(int restaurantId, int menuId, Menu menu)
-        {
-            if (string.IsNullOrWhiteSpace(menu.Title))
-            {
-                return LogicResult.InvalidInput("Title must not be empty.");
-            }
-
-            var existingMenu = await menuDao.FindByIdAsync(restaurantId, menuId);
-
-            if (existingMenu is null)
-            {
-                return LogicResult.NotFound("Menu does not exist.");
-            }
-
-            var menuWithSameTitle = await menuDao.FindByTitleAsync(restaurantId, menu.Title);
-
-            if (menuWithSameTitle is not null && menuWithSameTitle.Id != menuId)
-            {
-                return LogicResult.AlreadyExists("A menu with this title already exists.");
-            }
-
-            menu.Id = menuId;
-            menu.RestaurantId = restaurantId;
-
-            foreach (var item in menu.MenuItemList)
-            {
-                item.MenuId = menuId;
-            }
-
-            bool updated = await menuDao.UpdateAsync(restaurantId, menuId, menu.Title, menu.MenuItemList);
-
-            if(!updated)
-            {
-                return LogicResult.NotFound("Menu does not exist.");
-            }
-            return LogicResult.Success();
-        }
-
         public async Task<LogicResult> UpdateMenuTitleAsync(int restaurantId, int menuId, string title)
         {
             if (string.IsNullOrWhiteSpace(title))
             {
                 return LogicResult.InvalidInput("Title must not be empty.");
+            }
+
+            if (restaurantId <= 0)
+            {
+                return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
             }
 
             var existingMenu = await menuDao.FindByTitleAsync(restaurantId, title);
@@ -199,11 +154,67 @@ namespace BITE.Application.Services
 
             return LogicResult.Success();
         }
-        
-        public async Task<bool> DeleteMenuAsync(int restaurantId, int menuId)
+
+        public async Task<LogicResult> UpdateMenuAsync(int restaurantId, int menuId, Menu menu)
         {
-            return await menuDao.DeleteAsync(restaurantId, menuId);
+
+            if (restaurantId <= 0)
+            {
+                return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            if (menuId <= 0)
+            {
+                return LogicResult.InvalidInput("Menu ID must be greater than zero.");
+            }
+
+            if (menu is null)
+            {
+                return LogicResult.InvalidInput("Menu is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(menu.Title))
+            {
+                return LogicResult.InvalidInput("Title must not be empty.");
+            }
+
+            var existingMenu = await menuDao.FindByIdAsync(restaurantId, menuId);
+
+            if (existingMenu is null)
+            {
+                return LogicResult.NotFound("Menu does not exist.");
+            }
+
+            var title = menu.Title.Trim();
+
+            var menuWithSameTitle = await menuDao.FindByTitleAsync(restaurantId, title);
+
+            if (menuWithSameTitle is not null && menuWithSameTitle.Id != menuId)
+            {
+                return LogicResult.AlreadyExists("A menu with this title already exists.");
+            }
+
+            menu.Id = menuId;
+            menu.RestaurantId = restaurantId;
+            menu.Title = title;
+            menu.MenuItemList ??= [];
+
+            foreach (var item in menu.MenuItemList)
+            {
+                item.MenuId = menuId;
+            }
+
+            bool updated = await menuDao.UpdateAsync(restaurantId, menuId, title, menu.MenuItemList);
+
+            if(!updated)
+            {
+                return LogicResult.NotFound("Menu does not exist.");
+            }
+            return LogicResult.Success();
         }
+
+
+
         
         public async Task<LogicResult> ReplaceMenuItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> menuItems)
         {
@@ -219,11 +230,22 @@ namespace BITE.Application.Services
                 return LogicResult.NotFound("Menu doesn't exist.");
             }
 
-            await menuDao.ReplaceItemsAsync(menuId, menuItems);
+            await menuDao.ReplaceItemsAsync(restaurantId, menuId, menuItems);
 
             return LogicResult.Success();
         }
 
+
+
+
+
+
+
+
+        public async Task<bool> DeleteMenuAsync(int restaurantId, int menuId)
+        {
+            return await menuDao.DeleteAsync(restaurantId, menuId);
+        }
 
     }
 }

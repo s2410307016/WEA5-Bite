@@ -1,11 +1,20 @@
 info:
   name: updateMenuTitle
   type: http
-  seq: 6
+  seq: 5
 
 http:
   method: PATCH
   url: "{{url}}/api/restaurants/1/menus/1"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "Title": "TestMenuWithItems420"
+      }
   auth: inherit
 
 settings:
