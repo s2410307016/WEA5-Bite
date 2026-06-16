@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "Name" : "TestIngredient2"
+        "Name" : "TestIngredient5"
       }
   auth: inherit
 

@@ -171,7 +171,7 @@ namespace BITE.Application.Services
             var menus = await menuDao.FindByRestaurantIdAsync(restaurantId);
 
             return LogicResultGeneric<List<Menu>>.Success(menus);
-        }
 
+        }
     }
 }

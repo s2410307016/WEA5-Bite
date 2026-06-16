@@ -75,6 +75,5 @@ namespace BITE.Api.Controllers
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
-
     }
 }
