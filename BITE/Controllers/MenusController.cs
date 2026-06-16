@@ -1,11 +1,9 @@
 ﻿using BITE.Api.Dtos;
+using BITE.Api.Filters;
 using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
-using BITE.Application.Results;
-using BITE.Core.Entities;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BITE.Api.Controllers
@@ -39,11 +37,11 @@ namespace BITE.Api.Controllers
             return result.Status switch
             {
                 LogicStatus.NotFound => NotFound(StatusInfo.InvalidMenuId(menuId)),
-                LogicStatus.Success => Ok(result.Value!.ToMenuDto()),
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Success  => Ok(result.Value!.ToMenuDto()),
+                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
-
+        [RequireRestaurantApiKey]
         [HttpPost]
         public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId,
                                                                  [FromBody] MenuForCreateDto dto)
@@ -71,9 +69,8 @@ namespace BITE.Api.Controllers
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
-
-        [HttpPatch]
-        [Route("{menuId:int}")]
+        [RequireRestaurantApiKey]
+        [HttpPatch("{menuId:int}")]
         public async Task<ActionResult> UpdateMenuTitle([FromRoute] int restaurantId,
                                                         [FromRoute] int menuId,
                                                         [FromBody] MenuForTitleUpdateDto dto )
@@ -90,17 +87,14 @@ namespace BITE.Api.Controllers
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
-
-        [HttpPut]
-        [Route("{menuId:int}")]
+        [RequireRestaurantApiKey]
+        [HttpPut("{menuId:int}")]
         public async Task<ActionResult> UpdateMenuAsync([FromRoute] int restaurantId,
                                                         [FromRoute] int menuId,
                                                         [FromBody] MenuForUpdateDto dto)
         {
            
-            var result = dto.Title is null || dto.Title.Trim() == ""
-                ? await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu())
-                : await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
+            var result = await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
 
             return result.Status switch
             {
@@ -111,19 +105,22 @@ namespace BITE.Api.Controllers
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
-
+        [RequireRestaurantApiKey]
         [HttpDelete]
         [Route("{menuId:int}")]
         public async Task<ActionResult> DeleteMenuAsync([FromRoute] int restaurantId,
                                                         [FromRoute] int menuId)
         {
-            var deleted = await logic.DeleteMenuAsync(restaurantId, menuId);
+            var result = await logic.DeleteMenuAsync(restaurantId, menuId);
 
-            return deleted
-                    ? NoContent()
-                    : NotFound($"Menu with ID {menuId} does not exist.");
+            return result.Status switch
+            {
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidMenuId(menuId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidMenu(result.ErrorMessage)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
         }
-
-
     }
 }

@@ -21,7 +21,12 @@ namespace BITE.Api.Controllers
         {
             var result = await logic.FindOrdersByRestaurantIdAsync(restaurantId);
 
-            return Ok(result.ToOrderDtoList());
+            return result.Status switch
+            {
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Success      => Ok(result.Value!.ToOrderDtoList()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
         }
 
         [HttpGet("{orderId:int}", Name = "GetOrderByIdAsync")]
@@ -43,8 +48,6 @@ namespace BITE.Api.Controllers
                                                                    [FromBody] OrderForCreateDto dto)
         {
             var order = dto.ToOrder(restaurantId);
-            //order.DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0);
-            order.Items = dto.Items.ToOrderItemList(orderId: 0);
             var result = await logic.CreateOrderAsync(restaurantId, order);
 
             return result.Status switch

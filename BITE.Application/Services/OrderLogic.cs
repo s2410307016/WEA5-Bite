@@ -12,7 +12,7 @@ namespace BITE.Application.Services
 {
     public class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao) : IOrderLogic
     {
-        public async Task<IEnumerable<Order>> FindOrdersByRestaurantIdAsync(int restaurantId)
+        public async Task<LogicResultGeneric<IEnumerable<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId)
         {
             return await orderDao.FindByRestaurantIdAsync(restaurantId);
         }

@@ -7,7 +7,7 @@ namespace BITE.Application.Interfaces
 {
     public interface IOrderLogic
     {
-        Task<IEnumerable<Order>> FindOrdersByRestaurantIdAsync(int restaurantId);
+        Task<LogicResultGeneric<IEnumerable<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId);
         Task<LogicResultGeneric<Order>> FindOrderByIdAsync(int restaurantId, int orderId);
         Task<LogicResultGeneric<Order>> CreateOrderAsync(int restaurantId, Order order);
         Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus status);

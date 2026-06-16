@@ -14,40 +14,6 @@ namespace BITE.Infrastructure.Dal.Ado
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
 
-        public async Task<bool> DeleteAsync(int restaurantId, int menuId)
-        {
-            const string sql = """
-                delete from Menu
-                where menuId = @menuId
-                and restaurantId = @restaurantId
-                """;
-
-            int rowsAffected = await template.ExecuteAsync(sql, new QueryParameter("@menuId", menuId),
-                                                                new QueryParameter("@restaurantId", restaurantId));
-
-            return rowsAffected > 0;
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        //-----------------------------------------------------------------------------------------
-        //-----------------------------------------------------------------------------------------
-        //-----------------------------------------------------------------------------------------
-        //-----------------------------------------------------------------------------------------
-
-
         #region MapperFunctions
 
         private static Menu MapMenuToRow(IDataRecord row)
@@ -602,8 +568,21 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
+        public async Task<bool> DeleteAsync(int restaurantId, int menuId)
+        {
+            const string sql = """
+                delete from Menu
+                where Id = @Id
+                and restaurantId = @restaurantId
+                """;
 
+            int rowsAffected = await template.ExecuteAsync(
+                sql,
+                new QueryParameter("@Id", menuId),
+                new QueryParameter("@restaurantId", restaurantId));
 
+            return rowsAffected > 0;
+        }
 
     }
 }

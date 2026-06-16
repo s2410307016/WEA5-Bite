@@ -4,7 +4,6 @@ using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
-using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BITE.Api.Controllers;

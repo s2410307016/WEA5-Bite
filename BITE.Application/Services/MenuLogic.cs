@@ -27,6 +27,23 @@ namespace BITE.Application.Services
 
         }
 
+        public async Task<LogicResultGeneric<Menu>> FindMenuByIdAsync(int restaurantId, int menuId)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Menu>.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            var menu = await menuDao.FindByIdAsync(restaurantId, menuId);
+
+            if (menu is null)
+            {
+                return LogicResultGeneric<Menu>.NotFound("Menu does not exist.");
+            }
+
+            return LogicResultGeneric<Menu>.Success(menu);
+        }
+
         public async Task<LogicResultGeneric<Menu>> CreateMenuAsync(int restaurantId, Menu menu)
         {
             if (restaurantId <= 0)
@@ -105,23 +122,6 @@ namespace BITE.Application.Services
             menu.Title = title;
 
             await menuDao.CreateWithItemsAsync(restaurantId, menu);
-
-            return LogicResultGeneric<Menu>.Success(menu);
-        }
-
-        public async Task<LogicResultGeneric<Menu>> FindMenuByIdAsync(int restaurantId, int menuId)
-        {
-            if (restaurantId <= 0)
-            {
-                return LogicResultGeneric<Menu>.InvalidInput("Restaurant ID must be greater than zero.");
-            }
-
-            var menu = await menuDao.FindByIdAsync(restaurantId, menuId);
-
-            if (menu is null)
-            {
-                return LogicResultGeneric<Menu>.NotFound("Menu does not exist.");
-            }
 
             return LogicResultGeneric<Menu>.Success(menu);
         }
@@ -213,39 +213,21 @@ namespace BITE.Application.Services
             return LogicResult.Success();
         }
 
-
-
-        
-        public async Task<LogicResult> ReplaceMenuItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> menuItems)
+        public async Task<LogicResult> DeleteMenuAsync(int restaurantId, int menuId)
         {
-            if (!menuItems.Any())
+            if (restaurantId <= 0)
             {
-                return LogicResult.InvalidInput("List must contain at least one element.");
+                return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
             }
 
-            var menu = await menuDao.FindByIdAsync(restaurantId, menuId);
-
-            if (menu is null)
+            if (menuId <= 0)
             {
-                return LogicResult.NotFound("Menu doesn't exist.");
+                return LogicResult.InvalidInput("Menu ID must be greater than zero.");
             }
 
-            await menuDao.ReplaceItemsAsync(restaurantId, menuId, menuItems);
+            await menuDao.DeleteAsync(restaurantId, menuId);
 
             return LogicResult.Success();
         }
-
-
-
-
-
-
-
-
-        public async Task<bool> DeleteMenuAsync(int restaurantId, int menuId)
-        {
-            return await menuDao.DeleteAsync(restaurantId, menuId);
-        }
-
     }
 }

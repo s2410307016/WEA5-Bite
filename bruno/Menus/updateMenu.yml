@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{url}}/api/restaurants/1/menus/1"
+  url: "{{url}}/api/restaurants/1/menus/6"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
@@ -13,28 +13,22 @@ http:
     type: json
     data: |-
       {
-        "id": 17,
         "title": "TestMenuWithItems6",
         "menuItemList": [
           {
-            "id": 420,
-            "menuId": 420,
             "name": "Pizza Marghi",
             "description": "Tomate, Mozzarella",
             "price": 16.69,
             "ingredients": [
               {
-                "id": 420,
                 "name": "Mozzarella"
               },
               {
-                "id": 421,
                 "name": "Tomate"
               }
             ],
             "categories": [
               {
-                "id": 420,
                 "name": "Pizza"
               }
             ]

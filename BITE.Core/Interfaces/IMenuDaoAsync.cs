@@ -12,9 +12,9 @@ namespace BITE.Core.Interfaces
         Task<Menu?> FindByTitleAsync(int restaurantId, string title);
         Task CreateAsync(int restaurantId, Menu menu);
         Task<Menu> CreateWithItemsAsync(int restaurantId, Menu menu);
-        Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items);
-        Task<bool> UpdateAsync(int restaurantId, int menuId, string title, IEnumerable<MenuItem> items);
         Task<bool> UpdateTitleAsync(int restaurantId, int menuId, string title);
+        Task<bool> UpdateAsync(int restaurantId, int menuId, string title, IEnumerable<MenuItem> items);
+        Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items);
         Task<bool> DeleteAsync(int restaurantId, int menuId);
     }
 }

@@ -23,8 +23,8 @@ namespace BITE.Api.Mapping
                 RestaurantId = restaurantId,
 
                 DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0),
+                Items = dto.Items.ToOrderItemList(orderId: 0),
 
-                Items = [],
                 TotalPrice = 0
             };
         }

@@ -5,7 +5,7 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/1/menus/1"
+  url: "{{url}}/api/restaurants/1/menus/3"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
