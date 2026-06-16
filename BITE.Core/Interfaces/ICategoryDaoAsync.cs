@@ -6,6 +6,7 @@ namespace BITE.Core.Interfaces
     {
         Task<IEnumerable<Category>> FindByRestaurantIdAsync(int restaurantId);
         Task<Category?> FindByRestaurantIdAndCategoryIdAsync(int restaurantId, int categoryId);
+        Task<Category?> FindByIdAsync(int categoryId);
         Task<Category> CreateAsync(int restaurantId, Category category);
         Task<bool> UpdateAsync(int restaurantId, int categoryId, Category category);
         Task<bool> DeleteAsync(int restaurantId, int categoryId);

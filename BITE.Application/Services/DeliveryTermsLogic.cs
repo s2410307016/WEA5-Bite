@@ -75,6 +75,34 @@ namespace BITE.Application.Services
             return await deliveryTermsDao.FindByRestaurantIdAsync(restaurantId);
         }
 
+        public async Task<LogicResultGeneric<DeliveryTerms>> GetDeliveryTermsByIdAsync(int restaurantId, int deliveryTermsId)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<DeliveryTerms>.InvalidInput("Invalid restaurant ID.");
+            }
+
+            if (deliveryTermsId <= 0)
+            {
+                return LogicResultGeneric<DeliveryTerms>.InvalidInput("Invalid delivery terms ID.");
+            }
+
+            var deliveryTerms = await deliveryTermsDao.FindByIdAsync(deliveryTermsId);
+
+            if (deliveryTerms is null)
+            {
+                return LogicResultGeneric<DeliveryTerms>.NotFound("DeliveryTerms do not exist.");
+            }
+
+            if (deliveryTerms.RestaurantId != restaurantId)
+            {
+                return LogicResultGeneric<DeliveryTerms>.NotFound(
+                    "DeliveryTerms do not belong to this restaurant.");
+            }
+
+            return LogicResultGeneric<DeliveryTerms>.Success(deliveryTerms);
+        }
+
         public async Task<LogicResult> UpdateDeliveryTermsAsync(DeliveryTerms deliveryTerms, int restaurantId)
         {
             if (deliveryTerms is null)

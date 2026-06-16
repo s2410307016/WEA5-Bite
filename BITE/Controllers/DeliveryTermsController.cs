@@ -26,6 +26,29 @@ namespace BITE.Api.Controllers
             return Ok(deliveryTerms.ToDeliveryTermsDtoEnumeration());
         }
 
+        // GET api/restaurants/{restaurantId}/deliveryTerms/{deliveryTermsId}
+
+        [HttpGet("{deliveryTermsId:int}")]
+        [ActionName(nameof(GetDeliveryTermsByIdAsync))]
+        public async Task<ActionResult<DeliveryTermsDto>> GetDeliveryTermsByIdAsync(
+            [FromRoute] int restaurantId,
+            [FromRoute] int deliveryTermsId)
+        {
+            var result = await logic.GetDeliveryTermsByIdAsync(
+                restaurantId,
+                deliveryTermsId);
+
+            return result.Status switch
+            {
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.Forbidden => Forbid(),
+                LogicStatus.Success => Ok(result.Value!.ToDeliveryTermsDto()),
+
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
         // POST api/restaurants/{restaurantId}/deliveryTerms
 
         [RequireRestaurantApiKey]
@@ -43,8 +66,13 @@ namespace BITE.Api.Controllers
                 LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.DeliveryTermsAlreadyExists(result.ErrorMessage)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Success => Created(
-                    $"api/restaurants/{restaurantId}/deliveryTerms/{result.Value!.Id}",
+                LogicStatus.Success => CreatedAtAction(
+                    nameof(GetDeliveryTermsByIdAsync),
+                    new
+                    {
+                        restaurantId,
+                        deliveryTermsId = result.Value!.Id
+                    },
                     result.Value.ToDeliveryTermsDto()),
 
                 _ => StatusCode(StatusCodes.Status500InternalServerError)
