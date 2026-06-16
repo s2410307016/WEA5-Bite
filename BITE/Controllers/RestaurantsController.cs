@@ -32,6 +32,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
     // GET /api/restaurants/{int:id}
 
     [HttpGet("{restaurantId:int}")]
+    [ActionName(nameof(GetRestaurantByIdAsync))]
     public async Task<ActionResult<RestaurantDto>> GetRestaurantByIdAsync(
         [FromRoute] int restaurantId)
     {
