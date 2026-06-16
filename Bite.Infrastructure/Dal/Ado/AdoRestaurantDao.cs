@@ -52,6 +52,18 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
+        private static DeliveryTerms MapDeliveryTermsToRow(IDataRecord row)
+        {
+            return new DeliveryTerms
+            {
+                Id = (int)row["Id"],
+                RestaurantId = (int)row["RestaurantId"],
+                MinimumValue = (decimal)row["MinimumValue"],
+                MaxDistanceInKm = (decimal)row["MaxDistanceInKm"],
+                DeliveryCosts = (decimal)row["DeliveryCosts"]
+            };
+        }
+
         #endregion
 
         #region HelperFunctions
@@ -156,6 +168,21 @@ namespace BITE.Infrastructure.Dal.Ado
             return rowsAffected > 0;
         }
 
+        private async Task<IEnumerable<DeliveryTerms>> FindDeliveryTermsByRestaurantIdAsync(int restaurantId)
+        {
+            const string sql = """
+        select Id, RestaurantId, MinimumValue, MaxDistanceInKm, DeliveryCosts
+        from DeliveryTerms
+        where RestaurantId = @RestaurantId
+        """;
+
+            return await template.QueryAsync(
+                sql,
+                MapDeliveryTermsToRow,
+                new QueryParameter("@RestaurantId", restaurantId)
+            );
+        }
+
         #endregion
 
         public async Task<Restaurant> CreateAsync(Restaurant restaurant)
@@ -226,6 +253,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 {
                     restaurant.Address = address;
                 }
+
+                restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(restaurant.Id)).ToList();
             }
 
             return restaurants;

@@ -9,6 +9,27 @@ http:
   headers:
     - name: ""
       value: ""
+  body:
+    type: json
+    data: |2-
+        {
+          "name": "Test Create",
+          "phone": "0190666666",
+          "email": "create@test.at",
+          "webhookUrl": "CreateTestWebhooktest",
+          "imageUrl": "CreateTestImageUrltest",
+          "address": {
+            "country": "Austriaa",
+            "street": "CreateTestStraße",
+            "streetNumber": "69",
+            "city": "Enns",
+            "postalCode": "4470",
+            "coordinates": {
+              "latitude": 30.250000,
+              "longitude": 70.990000
+            }
+          }
+        }
   auth: inherit
 
 settings:

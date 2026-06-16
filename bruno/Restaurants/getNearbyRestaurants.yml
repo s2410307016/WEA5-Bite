@@ -6,6 +6,20 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants/search"
+  body:
+    type: json
+    data: |-
+      {
+        "street": "NearbyTestFuerPizziFlitzi",
+        "streetNumber": "1",
+        "city": "Enns",
+        "postalCode": "4470",
+        "country": "Austria",
+        "coordinates": {
+          "latitude": 69.42,
+          "longitude": 67.67
+        }
+      }
   auth: inherit
 
 settings:
