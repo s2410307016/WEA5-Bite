@@ -5,7 +5,31 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/1"
+  url: "{{url}}/api/restaurants/5"
+  headers:
+    - name: X-Api-Key
+      value: bite_VJi7PgUI1uW+Y4vErVzZ3EUFBr55lFR5cJw6/ayGNkg=
+  body:
+    type: json
+    data: |2-
+        {
+          "name": "Test Update",
+          "phone": "111222333",
+          "email": "update@test.at",
+          "webhookUrl": "UpdateTestWebhooktest",
+          "imageUrl": "UpdateTestImageUrltest",
+          "address": {
+            "country": "TestCountry",
+            "street": "UpdateTestStraße",
+            "streetNumber": "42",
+            "city": "Linz",
+            "postalCode": "4020",
+            "coordinates": {
+              "latitude": 50.110000,
+              "longitude": 30.220000
+            }
+          }
+        }
   auth: inherit
 
 settings:

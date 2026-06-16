@@ -247,3 +247,17 @@ CREATE TABLE DeliveryTerms (
             CHECK (MaxDistanceInKm > 0)
 );
 GO
+
+CREATE TABLE OrderStatusToken (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    OrderId INT NOT NULL,
+    RestaurantId INT NOT NULL,
+    Token NVARCHAR(200) NOT NULL UNIQUE,
+    NewStatus INT NOT NULL,
+    ExpiresAt DATETIME2 NULL,
+    UsedAt DATETIME2 NULL,
+
+    CONSTRAINT FK_OrderStatusToken_Order
+        FOREIGN KEY (OrderId) REFERENCES Orders(Id)
+);
+GO
