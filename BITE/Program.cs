@@ -1,3 +1,4 @@
+using BITE.Api.BackgroundServices;
 using BITE.Api.Dtos;
 using BITE.Api.Filters;
 using BITE.Application.Interfaces;
@@ -28,16 +29,17 @@ builder.Services.AddScoped<RequireRestaurantApiKeyFilter>();
 // TODO
 //builder.Services.AddScoped<IOrderStatusTokenService, OrderStatusTokenService>();
 
-builder.Services.AddScoped<IAddressDaoAsync,       AdoAddressDao>();
-builder.Services.AddScoped<ICategoryDaoAsync,      AdoCategoryDao>();
-builder.Services.AddScoped<IRestaurantDaoAsync,    AdoRestaurantDao>();
-builder.Services.AddScoped<IOpeningTimeDaoAsync,   AdoOpeningTimeDao>();
-builder.Services.AddScoped<IDeliveryTermsDaoAsync, AdoDeliveryTermsDao>();
-builder.Services.AddScoped<IIngredientDaoAsync,    AdoIngredientDao>();
-builder.Services.AddScoped<IOrderItemDaoAsync,     AdoOrderItemDao>();
-builder.Services.AddScoped<IMenuItemDaoAsync,      AdoMenuItemDao>();
-builder.Services.AddScoped<IOrderDaoAsync,         AdoOrderDao>();
-builder.Services.AddScoped<IMenuDaoAsync,          AdoMenuDao>();
+builder.Services.AddScoped<IAddressDaoAsync,            AdoAddressDao>();
+builder.Services.AddScoped<ICategoryDaoAsync,           AdoCategoryDao>();
+builder.Services.AddScoped<IRestaurantDaoAsync,         AdoRestaurantDao>();
+builder.Services.AddScoped<IOpeningTimeDaoAsync,        AdoOpeningTimeDao>();
+builder.Services.AddScoped<IDeliveryTermsDaoAsync,      AdoDeliveryTermsDao>();
+builder.Services.AddScoped<IIngredientDaoAsync,         AdoIngredientDao>();
+builder.Services.AddScoped<IOrderItemDaoAsync,          AdoOrderItemDao>();
+builder.Services.AddScoped<IMenuItemDaoAsync,           AdoMenuItemDao>();
+builder.Services.AddScoped<IOrderDaoAsync,              AdoOrderDao>();
+builder.Services.AddScoped<IMenuDaoAsync,               AdoMenuDao>();
+builder.Services.AddScoped<IWebhookDeliveryDaoAsync,    AdoWebhookDeliveryDao>();
 
 
 builder.Services.AddScoped<IRestaurantLogic,    RestaurantLogic>();
@@ -47,6 +49,10 @@ builder.Services.AddScoped<IIngredientLogic,    IngredientLogic>();
 builder.Services.AddScoped<IOrderLogic,         OrderLogic>();
 builder.Services.AddScoped<IMenuLogic,          MenuLogic>();
 builder.Services.AddScoped<ICategoryLogic,      CategoryLogic>();
+
+builder.Services.AddHttpClient();
+
+builder.Services.AddHostedService<WebhookDeliveryBackgroundService>();
 
 // Add services to the container.
 
