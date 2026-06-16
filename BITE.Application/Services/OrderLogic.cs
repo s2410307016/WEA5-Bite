@@ -102,9 +102,55 @@ namespace BITE.Application.Services
 
             return LogicResult.Success();
         }
-    
-    
-    
-    
+
+        private static string CreateWebhookPayload(Order order)
+        {
+            /*
+            if (order.DeliveryAddress is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Delivery address is required.");
+            }
+
+            if (order.DeliveryAddress.Coordinates is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Coordinates are required.");
+            }
+
+            string payload = CreateWebhookPayload(createdOrder);
+
+            await webhookDeliveryDao.CreateAsync(new WebhookDelivery
+            {
+                OrderId = createdOrder.Id,
+                RestaurantId = createdOrder.RestaurantId,
+                WebhookUrl = restaurant.WebhookUrl,
+                Payload = payload
+            });
+             */
+
+            var payload = new
+            {
+                orderId = order.Id,
+                restaurantId = order.RestaurantId,
+                items = order.Items.Select(i => new
+                {
+                    menuItemId = i.MenuItemId,
+                    quantity = i.Quantity,
+                    price = i.Price
+                }),
+                deliveryAddress = new
+                {
+                    street = order.DeliveryAddress.Street,
+                    streetNumber = order.DeliveryAddress.StreetNumber,
+                    city = order.DeliveryAddress.City,
+                    postalCode = order.DeliveryAddress.PostalCode,
+                    country = order.DeliveryAddress.Country,
+                    latitude = order.DeliveryAddress.Coordinates.Latitude,
+                    longitude = order.DeliveryAddress.Coordinates.Longitude
+                },
+                note = order.Note
+            };
+
+            return System.Text.Json.JsonSerializer.Serialize(payload);
+        }
     }
 }
