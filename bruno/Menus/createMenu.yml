@@ -1,7 +1,7 @@
 info:
   name: createMenu
   type: http
-  seq: 2
+  seq: 4
 
 http:
   method: POST
@@ -9,6 +9,13 @@ http:
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "TestMenu99",
+        "menuItemList": []
+      }
   auth: inherit
 
 settings:

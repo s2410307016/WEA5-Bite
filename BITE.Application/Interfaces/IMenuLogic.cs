@@ -6,7 +6,7 @@ namespace BITE.Application.Interfaces
     public interface IMenuLogic
     {
         Task<LogicResultGeneric<Menu>> CreateMenuAsync(int restaurantId, Menu menu);
-        Task<Menu> CreateMenuWithItemsAsync(int restaurantId, Menu menu);
+        Task<LogicResultGeneric<Menu>> CreateMenuWithItemsAsync(int restaurantId, Menu menu);
         Task<LogicResultGeneric<Menu>> FindMenuByIdAsync(int restaurantId, int menuId);
         Task<LogicResultGeneric<List<Menu>>> FindMenusByRestaurantIdAsync(int restaurantId);
         Task<LogicResult> UpdateMenuAsync(int restaurantId, int menuId, Menu menu);

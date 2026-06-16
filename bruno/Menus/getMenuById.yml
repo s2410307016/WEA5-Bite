@@ -1,11 +1,11 @@
 info:
   name: getMenuById
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: GET
-  url: "{{url}}/api/restaurants/1/menus/1"
+  url: "{{url}}/api/restaurants/1/menus/17"
   auth: inherit
 
 settings:

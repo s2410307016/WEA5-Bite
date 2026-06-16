@@ -105,6 +105,12 @@ namespace BITE.Infrastructure.Dal.Common
             return result.SingleOrDefault();
         }
 
+        public async Task<T?> QuerySingleAsync<T>(DbConnection connection, DbTransaction transaction, string sql, RowMapper<T> rowMapper, params QueryParameter[] parameters)
+        {
+            var result = await QueryAsync<T>(connection, transaction, sql, rowMapper, parameters);
+            return result.SingleOrDefault();
+        }
+
         public async Task<T?> ExecuteScalarAsync<T>(DbConnection connection, DbTransaction transaction, string sql, params QueryParameter[] parameters) // gives back exactly 1 value/object
         {
             await using var command = connection.CreateCommand();

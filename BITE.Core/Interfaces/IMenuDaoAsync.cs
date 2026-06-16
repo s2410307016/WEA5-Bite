@@ -8,7 +8,7 @@ namespace BITE.Core.Interfaces
     public interface IMenuDaoAsync
     {
         Task<List<Menu>> FindByRestaurantIdAsync(int restaurantId);
-        Task<Menu?> FindByIdAsync(int menuId);
+        Task<Menu?> FindByIdAsync(int restaurantId, int menuId);
         Task<Menu?> FindByTitleAsync(int restaurantId, string title);
         Task CreateAsync(int restaurantId, Menu menu);
         Task<Menu> CreateWithItemsAsync(int restaurantId, Menu menu);

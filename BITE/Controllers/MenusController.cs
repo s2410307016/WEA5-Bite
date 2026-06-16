@@ -36,7 +36,9 @@ namespace BITE.Api.Controllers
         {
             var menu = dto.ToMenu();
 
-            var result = await logic.CreateMenuAsync(restaurantId, menu);
+            var result = menu.MenuItemList.Count == 0
+                ? await logic.CreateMenuAsync(restaurantId, menu)
+                : await logic.CreateMenuWithItemsAsync(restaurantId, menu);
 
             return result.Status switch
             {
@@ -44,16 +46,19 @@ namespace BITE.Api.Controllers
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.MenuAlreadyExists(restaurantId, dto.Title)),
                 LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidMenu(result.ErrorMessage)),
                 LogicStatus.Forbidden     => Forbid(),
-                LogicStatus.Success       => CreatedAtAction(
-                                              actionName:  nameof(GetMenuByIdAsync),
-                                              routeValues: new { restaurantId, menuId = menu.Id },
-                                              value:       menu.ToMenuDto()),
+                LogicStatus.Success       => CreatedAtRoute(
+                                              routeName: "GetMenuById",
+                                              routeValues: new
+                                              {
+                                                  restaurantId = restaurantId,
+                                                  menuId = result.Value!.Id
+                                              },
+                                              value: result.Value!.ToMenuDto()),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
-        [HttpGet]
-        [Route("{menuId:int}")]
+        [HttpGet("{menuId:int}", Name = "GetMenuById")]
         public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
                                                                   [FromRoute] int menuId)
         {

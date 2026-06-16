@@ -10,11 +10,28 @@ using System.Text;
 
 namespace BITE.Application.Services
 {
-    public class MenuLogic(IRestaurantDaoAsync restaurantDao, IMenuDaoAsync menuDao) : IMenuLogic
+    public class MenuLogic(IRestaurantDaoAsync restaurantDao,
+                           IMenuDaoAsync menuDao,
+                           IMenuItemDaoAsync menuItemDao,
+                           IIngredientDaoAsync ingredientDao,
+                           ICategoryDaoAsync categoryDao) : IMenuLogic
     {
+
+        public async Task<LogicResultGeneric<List<Menu>>> FindMenusByRestaurantIdAsync(int restaurantId)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<List<Menu>>.InvalidInput($"Restaurant with ID {restaurantId} does not exist.");
+            }
+
+            var menus = await menuDao.FindByRestaurantIdAsync(restaurantId);
+
+            return LogicResultGeneric<List<Menu>>.Success(menus);
+
+        }
+
         public async Task<LogicResultGeneric<Menu>> CreateMenuAsync(int restaurantId, Menu menu)
         {
-
             if (restaurantId <= 0)
             {
                 return LogicResultGeneric<Menu>.InvalidInput("Restaurant ID must be greater than zero.");
@@ -24,13 +41,13 @@ namespace BITE.Application.Services
             {
                 return LogicResultGeneric<Menu>.InvalidInput("Menu is required.");
             }
+            
+            var title = menu.Title.Trim();
 
-            if (string.IsNullOrWhiteSpace(menu.Title))
+            if (string.IsNullOrWhiteSpace(title))
             {
                 return LogicResultGeneric<Menu>.InvalidInput("Menu title is required.");
             }
-
-            var title = menu.Title.Trim();
 
             var restaurant = await restaurantDao.FindByIdAsync(restaurantId);
 
@@ -40,7 +57,7 @@ namespace BITE.Application.Services
 
             }
 
-            var existingMenu = await menuDao.FindByTitleAsync(restaurantId, menu.Title);
+            var existingMenu = await menuDao.FindByTitleAsync(restaurantId, title);
 
             if (existingMenu is not null)
             {
@@ -53,7 +70,74 @@ namespace BITE.Application.Services
 
             return LogicResultGeneric<Menu>.Success(menu);
         }
-        
+
+        public async Task<LogicResultGeneric<Menu>> CreateMenuWithItemsAsync(int restaurantId, Menu menu)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Menu>.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            if (menu is null)
+            {
+                return LogicResultGeneric<Menu>.InvalidInput("Menu is required.");
+            }
+
+            var title = menu.Title.Trim();
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return LogicResultGeneric<Menu>.InvalidInput("Menu title is required.");
+            }
+
+            var restaurant = await restaurantDao.FindByIdAsync(restaurantId);
+
+            if (restaurant is null)
+            {
+                return LogicResultGeneric<Menu>.NotFound("Restaurant does not exist.");
+
+            }
+
+            var existingMenu = await menuDao.FindByTitleAsync(restaurantId, title);
+
+            if (existingMenu is not null)
+            {
+                return LogicResultGeneric<Menu>.AlreadyExists("Menu with this title already exists.");
+            }
+
+            menu.Title = title;
+
+            await menuDao.CreateWithItemsAsync(restaurantId, menu);
+
+            return LogicResultGeneric<Menu>.Success(menu);
+        }
+
+        public async Task<LogicResultGeneric<Menu>> FindMenuByIdAsync(int restaurantId, int menuId)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Menu>.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            var menu = await menuDao.FindByIdAsync(restaurantId, menuId);
+
+            if (menu is null)
+            {
+                return LogicResultGeneric<Menu>.NotFound("Menu does not exist.");
+            }
+
+            return LogicResultGeneric<Menu>.Success(menu);
+        }
+
+
+
+
+
+
+
+
+
+
         public async Task<LogicResult> UpdateMenuAsync(int restaurantId, int menuId, Menu menu)
         {
             if (string.IsNullOrWhiteSpace(menu.Title))
@@ -61,7 +145,7 @@ namespace BITE.Application.Services
                 return LogicResult.InvalidInput("Title must not be empty.");
             }
 
-            var existingMenu = await menuDao.FindByIdAsync(menuId);
+            var existingMenu = await menuDao.FindByIdAsync(restaurantId, menuId);
 
             if (existingMenu is null)
             {
@@ -128,7 +212,7 @@ namespace BITE.Application.Services
                 return LogicResult.InvalidInput("List must contain at least one element.");
             }
 
-            var menu = await menuDao.FindByIdAsync(menuId);
+            var menu = await menuDao.FindByIdAsync(restaurantId, menuId);
 
             if (menu is null)
             {
@@ -141,37 +225,5 @@ namespace BITE.Application.Services
         }
 
 
-
-
-
-        public async Task<Menu> CreateMenuWithItemsAsync(int restaurantId, Menu menu)
-        {
-            return await menuDao.CreateWithItemsAsync(restaurantId, menu);
-        }
-
-        public async Task<LogicResultGeneric<Menu>> FindMenuByIdAsync(int restaurantId, int menuId)
-        {
-            var menu = await menuDao.FindByIdAsync(menuId);
-           
-            if (menu is null || menu.RestaurantId != restaurantId)
-            {
-                return LogicResultGeneric<Menu>.NotFound("Menu does not exist.");
-            }
-
-            return LogicResultGeneric<Menu>.Success(menu);
-        }
-
-        public async Task<LogicResultGeneric<List<Menu>>> FindMenusByRestaurantIdAsync(int restaurantId)
-        {
-            if (restaurantId <= 0)
-            {
-                return LogicResultGeneric<List<Menu>>.InvalidInput($"Restaurant with ID {restaurantId} does not exist.");
-            }
-            
-            var menus = await menuDao.FindByRestaurantIdAsync(restaurantId);
-
-            return LogicResultGeneric<List<Menu>>.Success(menus);
-
-        }
     }
 }

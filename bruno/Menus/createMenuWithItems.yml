@@ -1,0 +1,44 @@
+info:
+  name: createMenuWithItems
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{url}}/api/restaurants/1/menus"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "TestMenuWithItems100",
+        "menuItemList": [
+          {
+              "name": "Test Pizza",
+              "description": "Pizza mit Test",
+              "price": 9.99,
+              "ingredients": [
+                {
+                  "name": "Test Ingredient1"
+                },
+                {
+                  "name": "Test Ingredient2"
+                }
+              ],
+              "categories": [
+                {
+                  "name": "Test Category"
+                }
+              ]
+            }
+          ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
