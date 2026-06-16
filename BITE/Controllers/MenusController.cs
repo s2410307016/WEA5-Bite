@@ -5,6 +5,7 @@ using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using BITE.Application.Results;
 using BITE.Core.Entities;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BITE.Api.Controllers
@@ -17,12 +18,16 @@ namespace BITE.Api.Controllers
             ?? throw new ArgumentNullException(nameof(logic));
 
         [HttpGet]
-        public async Task<ActionResult<List<MenuDto>>> GetAllMenusAsync(
-                                                                [FromRoute] int restaurantId)
+        public async Task<ActionResult<List<MenuDto>>> GetAllMenusAsync([FromRoute] int restaurantId)
         {
-            var menus = await logic.FindMenusByRestaurantIdAsync(restaurantId);
+            var result = await logic.FindMenusByRestaurantIdAsync(restaurantId);
 
-            return Ok(menus.ToMenuDtoList());
+            return result.Status switch
+            {
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Success      => Ok(result.Value!.ToMenuDtoList()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
         }
 
         [HttpPost]

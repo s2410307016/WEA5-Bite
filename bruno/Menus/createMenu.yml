@@ -6,6 +6,9 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants/1/menus"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
   auth: inherit
 
 settings:

@@ -161,9 +161,16 @@ namespace BITE.Application.Services
             return LogicResultGeneric<Menu>.Success(menu);
         }
 
-        public async Task<IEnumerable<Menu>> FindMenusByRestaurantIdAsync(int restaurantId)
+        public async Task<LogicResultGeneric<List<Menu>>> FindMenusByRestaurantIdAsync(int restaurantId)
         {
-            return await menuDao.FindByRestaurantIdAsync(restaurantId);
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<List<Menu>>.InvalidInput($"Restaurant with ID {restaurantId} does not exist.");
+            }
+            
+            var menus = await menuDao.FindByRestaurantIdAsync(restaurantId);
+
+            return LogicResultGeneric<List<Menu>>.Success(menus);
         }
 
     }

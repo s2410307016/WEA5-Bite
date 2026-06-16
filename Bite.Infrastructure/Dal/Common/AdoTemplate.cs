@@ -24,10 +24,42 @@ namespace BITE.Infrastructure.Dal.Common
 
         public async Task<IEnumerable<T>> QueryAsync<T>(string sql, RowMapper<T> mapper, params QueryParameter[] parameters)
         {
-            using DbConnection connection = await factory.CreateConnectionAsync();
+            await using DbConnection connection = await factory.CreateConnectionAsync();
+            return await QueryAsync(connection, sql, mapper, parameters);
+        }
 
-            using DbCommand command = connection.CreateCommand();
+        public async Task<IEnumerable<T>> QueryAsync<T>(DbConnection connection,
+                                                        string sql,
+                                                        RowMapper<T> mapper,
+                                                        params QueryParameter[] parameters)
+        {
+            await using DbCommand command = connection.CreateCommand();
             command.CommandText = sql;
+
+            AddParameters(command, parameters);
+
+            await using DbDataReader reader = await command.ExecuteReaderAsync();
+
+            IList<T> items = [];
+
+            while (await reader.ReadAsync())
+            {
+                items.Add(mapper(reader));
+            }
+
+            return items;
+        }
+
+        public async Task<IEnumerable<T>> QueryAsync<T>(DbConnection connection,
+                                                        DbTransaction transaction,
+                                                        string sql,
+                                                        RowMapper<T> mapper,
+                                                        params QueryParameter[] parameters)
+        {
+
+            await using DbCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.Transaction = transaction;
 
             AddParameters(command, parameters);
 
