@@ -273,7 +273,7 @@ VALUES
     (3, 0, 5, 3.80);
 
 INSERT INTO dbo.Orders (
-    Status,
+    OrderStatus,
     TotalPrice,
     Phone,
     Email,

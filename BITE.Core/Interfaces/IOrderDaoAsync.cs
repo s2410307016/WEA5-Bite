@@ -8,15 +8,18 @@ namespace BITE.Core.Interfaces
 {
     public interface IOrderDaoAsync
     {
-        Task<Order> CreateAsync(Order order);
-        Task<IEnumerable<Order>> FindAllAsync();
+        Task<List<Order>> FindByRestaurantIdAsync(int restaurantId);
         Task<Order?> FindByIdAsync(int restaurantId, int orderId);
-        Task<IEnumerable<Order>> FindByRestaurantIdAsync(int restaurantId);
-        Task<IEnumerable<Order>> FindByStatusAsync(OrderStatus status);
-        Task<IEnumerable<Order>> FindByStatusAsyncWithItemsAsync(OrderStatus status);
-        Task<IEnumerable<Order>> FindByRestaurantIdAndStatusWithItemsAsync(int restaurantId, OrderStatus status);
-        Task<bool> UpdateStatusAsync(int orderId, OrderStatus status);
-        Task<bool> UpdatePaymentStatusAsync(int orderId, PaymentStatus paymentStatus);
-        Task<bool> DeleteAsync(int id);
+        Task<Order> CreateAsync(Order order);
+        Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus orderStatus);
+
+
+
+        //Task<IEnumerable<Order>> FindAllAsync();
+        //Task<IEnumerable<Order>> FindByOrderStatusAsync(OrderStatus orderStatus);
+        //Task<IEnumerable<Order>> FindByOrderStatusAsyncWithItemsAsync(OrderStatus orderStatus);
+        //Task<IEnumerable<Order>> FindByRestaurantIdAndOrderStatusWithItemsAsync(int restaurantId, OrderStatus orderStatus);
+        //Task<bool> UpdatePaymentStatusAsync(int orderId, PaymentStatus paymentStatus);
+        //Task<bool> DeleteAsync(int id);
     }
 }

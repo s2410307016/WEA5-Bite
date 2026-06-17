@@ -5,6 +5,7 @@ using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers
 {
@@ -19,7 +20,7 @@ namespace BITE.Api.Controllers
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DeliveryTermsDto>>> GetAllDeliveryTermsAsync(
-            [FromRoute] int restaurantId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId)
         {
             var deliveryTerms = await logic.GetAllDeliveryTermsAsync(restaurantId);
 
@@ -31,8 +32,8 @@ namespace BITE.Api.Controllers
         [HttpGet("{deliveryTermsId:int}")]
         [ActionName(nameof(GetDeliveryTermsByIdAsync))]
         public async Task<ActionResult<DeliveryTermsDto>> GetDeliveryTermsByIdAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int deliveryTermsId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int deliveryTermsId)
         {
             var result = await logic.GetDeliveryTermsByIdAsync(
                 restaurantId,
@@ -40,12 +41,11 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => Ok(result.Value!.ToDeliveryTermsDto()),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => Ok(result.Value!.ToDeliveryTermsDto()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -54,7 +54,7 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpPost]
         public async Task<ActionResult<DeliveryTermsDto>> CreateDeliveryTermsAsync(
-            [FromRoute] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromBody] DeliveryTermsForCreateDto dto)
         {
             var deliveryTerms = dto.ToDeliveryTerms();
@@ -63,19 +63,18 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.DeliveryTermsAlreadyExists(result.ErrorMessage)),
-                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Success => CreatedAtAction(
-                    nameof(GetDeliveryTermsByIdAsync),
-                    new
-                    {
-                        restaurantId,
-                        deliveryTermsId = result.Value!.Id
-                    },
-                    result.Value.ToDeliveryTermsDto()),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Success       => CreatedAtAction(
+                                                nameof(GetDeliveryTermsByIdAsync),
+                                                new
+                                                {
+                                                    restaurantId,
+                                                    deliveryTermsId = result.Value!.Id
+                                                },
+                                                result.Value.ToDeliveryTermsDto()),
+                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -84,8 +83,8 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpPut("{deliveryTermsId:int}")]
         public async Task<ActionResult> UpdateDeliveryTermsAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int deliveryTermsId,
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int deliveryTermsId,
             [FromBody] DeliveryTermsForUpdateDto deliveryTermsDto)
         {
             var deliveryTerms = deliveryTermsDto.ToDeliveryTerms();
@@ -99,13 +98,12 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -114,20 +112,19 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpDelete("{deliveryTermsId:int}")]
         public async Task<ActionResult> DeleteDeliveryTermsAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int deliveryTermsId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int deliveryTermsId)
         {
             var result = await logic.DeleteDeliveryTermsAsync(restaurantId, deliveryTermsId);
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidDeliveryTerms(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidDeliveryTermsId(deliveryTermsId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
     }

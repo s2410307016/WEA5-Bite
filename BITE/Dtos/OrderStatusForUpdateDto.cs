@@ -4,6 +4,6 @@ namespace BITE.Api.Dtos
 {
     public class OrderStatusForUpdateDto
     {
-        public required OrderStatus Status { get; set; }
+        public required OrderStatus OrderStatus { get; set; }
     }
 }

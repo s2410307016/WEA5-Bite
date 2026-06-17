@@ -111,7 +111,7 @@ CREATE TABLE Ingredient (
 CREATE TABLE Orders (
     Id INT IDENTITY(1, 1) PRIMARY KEY,
     OrderDate DATETIME2 NOT NULL DEFAULT GETDATE(),
-    Status INT NOT NULL,
+    OrderStatus INT NOT NULL,
     TotalPrice DECIMAL(10, 2) NOT NULL,
     Phone NVARCHAR(255) NOT NULL,
     Email NVARCHAR(255) NOT NULL,
@@ -125,7 +125,7 @@ CREATE TABLE Orders (
         REFERENCES Restaurant(Id),
 
     CONSTRAINT CK_Orders_Status
-        CHECK (Status BETWEEN 0 AND 7),
+        CHECK (OrderStatus BETWEEN 0 AND 7),
 
     CONSTRAINT CK_Orders_TotalPrice
         CHECK (TotalPrice >= 0),

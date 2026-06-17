@@ -5,6 +5,7 @@ using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers
 {
@@ -19,7 +20,7 @@ namespace BITE.Api.Controllers
 
         [HttpGet("categories", Name = "GetAllCategoriesAsync")]
         public async Task<ActionResult<IEnumerable<CategoryDto>>> GetAllCategoriesAsync(
-            [FromRoute] int restaurantId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId)
         {
             var categories = await logic.GetAllCategoriesAsync(restaurantId);
 
@@ -31,19 +32,18 @@ namespace BITE.Api.Controllers
         [HttpGet("categories/{categoryId:int}")]
         [ActionName(nameof(GetCategoryByIdAsync))]
         public async Task<ActionResult<CategoryDto>> GetCategoryByIdAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int categoryId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int categoryId)
         {
             var result = await logic.GetCategoryByIdAsync(restaurantId, categoryId);
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => Ok(result.Value!.ToCategoryDto()),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => Ok(result.Value!.ToCategoryDto()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -52,7 +52,7 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpPost("categories")]
         public async Task<ActionResult<CategoryDto>> CreateCategoryAsync(
-            [FromRoute] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromBody] CategoryForCreateDto dto)
         {
             var category = dto.ToCategory();
@@ -61,20 +61,19 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => CreatedAtAction(
-                    nameof(GetCategoryByIdAsync),
-                    new
-                    {
-                        restaurantId,
-                        categoryId = result.Value!.Id
-                    },
-                    result.Value.ToCategoryDto()),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Forbidden     => Forbid(),
+                LogicStatus.Success       => CreatedAtAction(
+                                                nameof(GetCategoryByIdAsync),
+                                                new
+                                                {
+                                                    restaurantId,
+                                                    categoryId = result.Value!.Id
+                                                },
+                                                result.Value.ToCategoryDto()),
+                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -83,8 +82,8 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpPut("categories/{categoryId:int}")]
         public async Task<ActionResult> UpdateCategoryAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int categoryId,
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int categoryId,
             [FromBody] CategoryForUpdateDto dto)
         {
             var category = dto.ToCategory();
@@ -93,13 +92,12 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
+                LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
                 LogicStatus.AlreadyExists => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound      => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
+                LogicStatus.Forbidden     => Forbid(),
+                LogicStatus.Success       => NoContent(),
+                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -108,20 +106,19 @@ namespace BITE.Api.Controllers
         [RequireRestaurantApiKey]
         [HttpDelete("categories/{categoryId:int}")]
         public async Task<ActionResult> DeleteCategoryAsync(
-            [FromRoute] int restaurantId,
-            [FromRoute] int categoryId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int categoryId)
         {
             var result = await logic.DeleteCategoryAsync(restaurantId, categoryId);
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidCategoryId(categoryId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -129,7 +126,9 @@ namespace BITE.Api.Controllers
 
         [HttpGet("menus/{menuId:int}/menuItems/{menuItemId:int}/categories")]
         public async Task<ActionResult<IEnumerable<CategoryDto>>> GetCategoriesForMenuItemAsync(
-            [FromRoute] int restaurantId, [FromRoute] int menuId, [FromRoute] int menuItemId)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId)
         {
             var categories = await logic.GetCategoriesForMenuItemAsync(restaurantId, menuId, menuItemId);
 
@@ -140,22 +139,21 @@ namespace BITE.Api.Controllers
 
         [HttpPut("menus/{menuId:int}/menuItems/{menuItemId:int}/categories")]
         public async Task<ActionResult> ReplaceCategoriesForMenuItemAsync(
-                                [FromRoute] int restaurantId,
-                                [FromRoute] int menuId,
-                                [FromRoute] int menuItemId,
-                                [FromBody] CategoryIdsDto dto)
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId,
+            [FromBody] CategoryIdsDto dto)
         {
             var result = await logic.ReplaceCategoriesForMenuItemAsync(restaurantId, menuId, menuItemId, dto.CategoryIds);
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidMenuItemId(menuItemId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidCategory(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidMenuItemId(menuItemId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
     }

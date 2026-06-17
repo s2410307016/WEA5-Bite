@@ -6,6 +6,7 @@ using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers
 {
@@ -19,29 +20,32 @@ namespace BITE.Api.Controllers
         // GET /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<IngredientDto>>> GetAllIngredientsAsync([FromRoute] int restaurantId,
-                                                                                           [FromRoute] int menuId,
-                                                                                           [FromRoute] int menuItemId)
+        public async Task<ActionResult<IEnumerable<IngredientDto>>> GetAllIngredientsAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId)
         {
             var ingredients = await logic.GetAllIngredientsAsync(restaurantId, menuId, menuItemId);
 
             return Ok(ingredients.ToIngredientDtoList());
         }
 
-        // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
+        // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients/{ingredientId}
 
         [HttpGet("{ingredientId:int}")]
-        public async Task<ActionResult<IngredientDto>> GetIngredientById([FromRoute] int restaurantId,
-                                                                         [FromRoute] int menuId,
-                                                                         [FromRoute] int menuItemId,
-                                                                         [FromRoute] int ingredientId)
+        [ActionName(nameof(GetIngredientByIdAsync))]
+        public async Task<ActionResult<IngredientDto>> GetIngredientByIdAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId,
+            [FromRoute, Range(1, int.MaxValue)] int ingredientId)
         {
             var result = await logic.GetIngredientById(restaurantId, menuId, menuItemId, ingredientId);
 
             return result.Status switch
             {
-                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
                 LogicStatus.Forbidden    => Forbid(),
                 LogicStatus.Success      => Ok(result.Value!.ToIngredientDto()),
 
@@ -49,12 +53,15 @@ namespace BITE.Api.Controllers
             };
         }
 
+        // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
+
         [RequireRestaurantApiKey]
         [HttpPost]
-        public async Task<ActionResult<IngredientDto>> CreateIngredientAsync([FromRoute] int restaurantId,
-                                                                             [FromRoute] int menuId,
-                                                                             [FromRoute] int menuItemId,
-                                                                             [FromBody] IngredientForCreateDto dto)
+        public async Task<ActionResult<IngredientDto>> CreateIngredientAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId,
+            [FromBody] IngredientForCreateDto dto)
         {
             var ingredient = dto.ToIngredient();
 
@@ -64,11 +71,11 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredient.Id)),
                 LogicStatus.Forbidden    => Forbid(),
                 LogicStatus.Success      => CreatedAtAction(
-                                                actionName: nameof(GetIngredientById),
+                                                actionName: nameof(GetIngredientByIdAsync),
                                                 routeValues: new
                                                 {
                                                     restaurantId,
@@ -77,7 +84,6 @@ namespace BITE.Api.Controllers
                                                     ingredientId
                                                 },
                                                 value: result.Value!.ToIngredientDto()),
-
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
@@ -86,8 +92,12 @@ namespace BITE.Api.Controllers
 
         [RequireRestaurantApiKey]
         [HttpPut("{ingredientId:int}")]
-        public async Task<ActionResult> UpdateIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
-                                                [FromRoute] int menuItemId, [FromRoute] int ingredientId, [FromBody] IngredientForUpdateDto dto)
+        public async Task<ActionResult> UpdateIngredientAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId,
+            [FromRoute, Range(1, int.MaxValue)] int ingredientId,
+            [FromBody] IngredientForUpdateDto dto)
         {
             var ingredient = dto.ToIngredient();
 
@@ -100,13 +110,12 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidIngredient(result.ErrorMessage)),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidIngredient(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidIngredient(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 
@@ -114,8 +123,11 @@ namespace BITE.Api.Controllers
 
         [RequireRestaurantApiKey]
         [HttpDelete("{ingredientId:int}")]
-        public async Task<ActionResult> DeleteIngredientAsync([FromRoute] int restaurantId, [FromRoute] int menuId,
-                                        [FromRoute] int menuItemId, [FromRoute] int ingredientId)
+        public async Task<ActionResult> DeleteIngredientAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromRoute, Range(1, int.MaxValue)] int menuItemId,
+            [FromRoute, Range(1, int.MaxValue)] int ingredientId)
         {
             var result = await logic.DeleteIngredientAsync(
                 restaurantId,
@@ -125,13 +137,12 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
                 LogicStatus.InvalidInput => BadRequest(result.ErrorMessage),
-                LogicStatus.Forbidden => Forbid(),
-                LogicStatus.Conflict => Conflict(StatusInfo.InvalidIngredient(result.ErrorMessage)),
-                LogicStatus.Success => NoContent(),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidIngredientId(ingredientId)),
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidIngredient(result.ErrorMessage)),
+                LogicStatus.Forbidden    => Forbid(),
+                LogicStatus.Success      => NoContent(),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
     }

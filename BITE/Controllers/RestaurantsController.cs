@@ -5,6 +5,7 @@ using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers;
 
@@ -33,7 +34,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
     [HttpGet("{restaurantId:int}")]
     [ActionName(nameof(GetRestaurantByIdAsync))]
     public async Task<ActionResult<RestaurantDto>> GetRestaurantByIdAsync(
-        [FromRoute] int restaurantId)
+        [FromRoute, Range(1, int.MaxValue)] int restaurantId)
     {
         var restaurant = await logic.GetRestaurantByIdAsync(restaurantId);
 
@@ -60,19 +61,18 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
 
         return result.Status switch
         {
+            LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
             LogicStatus.AlreadyExists => Conflict(StatusInfo.RestaurantAlreadyExists(restaurantDto.Name)),
-            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-            LogicStatus.Forbidden => Forbid(),
-            LogicStatus.Success => CreatedAtAction(
-                    actionName: nameof(GetRestaurantByIdAsync),
-                    routeValues: new { restaurantId = result.Value!.Id },
-                    value: new RestaurantCreatedDto
-                    {
-                        Restaurant = result.Value.ToRestaurantDto(),
-                        ApiKey = apiKey
-                    }),
-
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
+            LogicStatus.Forbidden     => Forbid(),
+            LogicStatus.Success       => CreatedAtAction(
+                                            actionName: nameof(GetRestaurantByIdAsync),
+                                            routeValues: new { restaurantId = result.Value!.Id },
+                                            value: new RestaurantCreatedDto
+                                            {
+                                                Restaurant = result.Value.ToRestaurantDto(),
+                                                ApiKey = apiKey
+                                            }),
+                                    _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
 
@@ -81,17 +81,17 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
     [RequireRestaurantApiKey]
     [HttpDelete("{restaurantId:int}")]
     public async Task<ActionResult> DeleteRestaurantAsync(
-        [FromRoute] int restaurantId)
+        [FromRoute, Range(1, int.MaxValue)] int restaurantId)
     {
         var result = await logic.DeleteRestaurantAsync(restaurantId);
 
         return result.Status switch
         {
-            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
             LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-            LogicStatus.Forbidden => Forbid(),
-            LogicStatus.Success => NoContent(),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
+            LogicStatus.NotFound     => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.Forbidden    => Forbid(),
+            LogicStatus.Success      => NoContent(),
+                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
 
@@ -100,7 +100,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
     [RequireRestaurantApiKey]
     [HttpPatch("{restaurantId:int}")]
     public async Task<ActionResult> UpdateRestaurantAsync(
-        [FromRoute] int restaurantId,
+        [FromRoute, Range(1, int.MaxValue)] int restaurantId,
         [FromBody] RestaurantForUpdateDto restaurantDto)
     {
         var restaurant = await logic.GetRestaurantByIdAsync(restaurantId);
@@ -116,15 +116,16 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
 
         return result.Status switch
         {
-            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
             LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-            LogicStatus.Forbidden => Forbid(),
-            LogicStatus.Success => NoContent(),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
+            LogicStatus.NotFound     => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.Forbidden    => Forbid(),
+            LogicStatus.Success      => NoContent(),
+                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
 
     // POST /api/restaurants/search
+
     [HttpPost("search")]
     public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetNearbyRestaurantsAsync(
         [FromBody] DeliveryAddressSnapshotForCreateDto dto)
@@ -136,8 +137,8 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
         return result.Status switch
         {
             LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-            LogicStatus.Success => Ok(result.Value!.ToRestaurantDtoEnumeration()),
-            _ => StatusCode(StatusCodes.Status500InternalServerError)
+            LogicStatus.Success      => Ok(result.Value!.ToRestaurantDtoEnumeration()),
+                                   _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
 }

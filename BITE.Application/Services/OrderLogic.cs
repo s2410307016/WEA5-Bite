@@ -12,13 +12,30 @@ namespace BITE.Application.Services
 {
     public class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao, IWebhookDeliveryDaoAsync webhookDeliveryDao, IRestaurantDaoAsync restaurantDao) : IOrderLogic
     {
-        public async Task<LogicResultGeneric<IEnumerable<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId)
+        public async Task<LogicResultGeneric<List<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId)
         {
-            return await orderDao.FindByRestaurantIdAsync(restaurantId);
+            //if (restaurantId <= 0)
+            //{
+            //    return LogicResultGeneric<List<Order>>.InvalidInput($"Restaurant ID must be greater than zero.");
+            //}
+
+            var orders = await orderDao.FindByRestaurantIdAsync(restaurantId);
+
+            return LogicResultGeneric<List<Order>>.Success(orders.ToList());
         }
 
         public async Task<LogicResultGeneric<Order>> FindOrderByIdAsync(int restaurantId, int orderId)
         {
+            //if (restaurantId <= 0)
+            //{
+            //    return LogicResultGeneric<Order>.InvalidInput($"Restaurant ID must be greater than zero.");
+            //}
+
+            //if (orderId <= 0)
+            //{
+            //    return LogicResultGeneric<Order>.InvalidInput("Order ID must be greater than zero.");
+            //}
+
             var order = await orderDao.FindByIdAsync(restaurantId, orderId);
 
             if (order is null || order.RestaurantId != restaurantId)
@@ -31,10 +48,10 @@ namespace BITE.Application.Services
 
         public async Task<LogicResultGeneric<Order>> CreateOrderAsync(int restaurantId, Order order)
         {
-            if (restaurantId <= 0)
-            {
-                return LogicResultGeneric<Order>.InvalidInput("Restaurant ID must be greater than zero.");
-            }
+            //if (restaurantId <= 0)
+            //{
+            //    return LogicResultGeneric<Order>.InvalidInput("Restaurant ID must be greater than zero.");
+            //}
 
             if (order is null)
             {
@@ -121,14 +138,31 @@ namespace BITE.Application.Services
             return LogicResultGeneric<Order>.Success(createdOrder);
         }
 
-        public async Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus status)
+        public async Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus orderStatus)
         {
-            if (!Enum.IsDefined(typeof(OrderStatus), status))
+            //if (restaurantId <= 0)
+            //{
+            //    return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
+            //}
+            
+            //if (orderId <= 0)
+            //{
+            //    return LogicResult.InvalidInput("Order ID must be greater than zero.");
+            //}
+
+            if (!Enum.IsDefined(typeof(OrderStatus), orderStatus))
             {
                 return LogicResult.InvalidInput("Invalid order status.");
             }
 
-            var updated = await orderDao.UpdateStatusAsync(orderId, status);
+            var existingOrder = await orderDao.FindByIdAsync(restaurantId, orderId);
+
+            if (existingOrder is null)
+            {
+                return LogicResult.NotFound($"Order with ID {orderId} does not exist for restaurant with ID {restaurantId}.");
+            }
+
+            var updated = await orderDao.UpdateOrderStatusAsync(orderId, orderStatus);
 
             if (!updated)
             {
@@ -140,15 +174,15 @@ namespace BITE.Application.Services
 
         private static string CreateWebhookPayload(Order order)
         {
-            if (order.DeliveryAddress is null)
-            {
-                throw new InvalidOperationException("Delivery address is required for webhook payload.");
-            }
+            //if (order.DeliveryAddress is null)
+            //{
+            //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
+            //}
 
-            if (order.DeliveryAddress.Coordinates is null)
-            {
-                throw new InvalidOperationException("Coordinates are required for webhook payload.");
-            }
+            //if (order.DeliveryAddress.Coordinates is null)
+            //{
+            //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
+            //}
 
             var payload = new
             {
@@ -162,7 +196,7 @@ namespace BITE.Application.Services
                 }),
                 deliveryAddress = new
                 {
-                    street = order.DeliveryAddress.Street,
+                    street = order.DeliveryAddress!.Street,
                     streetNumber = order.DeliveryAddress.StreetNumber,
                     city = order.DeliveryAddress.City,
                     postalCode = order.DeliveryAddress.PostalCode,

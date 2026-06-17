@@ -5,12 +5,12 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/1/orders/1"
+  url: "{{url}}/api/restaurants/1/orders/4"
   body:
     type: json
     data: |-
       {
-        "status": "InDelivery"
+        "orderstatus": "InDelivery"
       }
   auth: inherit
 

@@ -6,7 +6,7 @@ namespace BITE.Core.Entities
     {
         public int Id { get; set; }             // idea: create Id like so: YYYYMMDD-ID -> to never cross number value boundaries
         public DateTime OrderDate { get; set; }
-        public OrderStatus Status { get; set; }
+        public OrderStatus OrderStatus { get; set; }
         public decimal TotalPrice { get; set; }  // will be calculated from MenuItem-Price * Quantity
         public required string Phone { get; set; }
         public required string Email { get; set; }

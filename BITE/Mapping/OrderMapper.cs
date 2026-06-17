@@ -17,7 +17,7 @@ namespace BITE.Api.Mapping
                 PaymentMethod = dto.PaymentMethod,
                 PaymentStatus = PaymentStatus.Pending,
 
-                Status = OrderStatus.Pending,
+                OrderStatus = OrderStatus.Pending,
                 OrderDate = DateTime.UtcNow,
 
                 RestaurantId = restaurantId,
@@ -35,7 +35,7 @@ namespace BITE.Api.Mapping
             {
                 Id = order.Id,
                 OrderDate = order.OrderDate,
-                Status = order.Status,
+                OrderStatus = order.OrderStatus,
                 TotalPrice = order.TotalPrice,
                 Phone = order.Phone,
                 Email = order.Email,

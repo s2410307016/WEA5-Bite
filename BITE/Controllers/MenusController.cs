@@ -5,6 +5,7 @@ using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers
 {
@@ -15,8 +16,11 @@ namespace BITE.Api.Controllers
         private readonly IMenuLogic logic = logic
             ?? throw new ArgumentNullException(nameof(logic));
 
+        // GET api/restaurants/{restaurantId}/menus
+
         [HttpGet]
-        public async Task<ActionResult<List<MenuDto>>> GetAllMenusAsync([FromRoute] int restaurantId)
+        public async Task<ActionResult<List<MenuDto>>> GetAllMenusAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId)
         {
             var result = await logic.FindMenusByRestaurantIdAsync(restaurantId);
 
@@ -28,9 +32,12 @@ namespace BITE.Api.Controllers
             };
         }
 
+        // GET api/restaurants/{restaurantId}/menus/{menuId}
+
         [HttpGet("{menuId:int}", Name = "GetMenuById")]
-        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync([FromRoute] int restaurantId,
-                                                                  [FromRoute] int menuId)
+        public async Task<ActionResult<MenuDto>> GetMenuByIdAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId)
         {
             var result = await logic.FindMenuByIdAsync(restaurantId, menuId);
 
@@ -41,10 +48,14 @@ namespace BITE.Api.Controllers
                                    _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        // POST api/restaurants/{restaurantId}/menus/{menuId}
+        
         [RequireRestaurantApiKey]
         [HttpPost]
-        public async Task<ActionResult<MenuDto>> CreateMenuAsync([FromRoute] int restaurantId,
-                                                                 [FromBody] MenuForCreateDto dto)
+        public async Task<ActionResult<MenuDto>> CreateMenuAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromBody] MenuForCreateDto dto)
         {
             var menu = dto.ToMenu();
 
@@ -69,11 +80,15 @@ namespace BITE.Api.Controllers
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        // PATCH api/restaurants/{restaurantId}/menus/{menuId}
+
         [RequireRestaurantApiKey]
         [HttpPatch("{menuId:int}")]
-        public async Task<ActionResult> UpdateMenuTitle([FromRoute] int restaurantId,
-                                                        [FromRoute] int menuId,
-                                                        [FromBody] MenuForTitleUpdateDto dto )
+        public async Task<ActionResult> UpdateMenuTitle(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromBody] MenuForTitleUpdateDto dto )
         {
             var result = await logic.UpdateMenuTitleAsync(restaurantId, menuId, dto.Title);
 
@@ -87,11 +102,15 @@ namespace BITE.Api.Controllers
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        // PUT api/restaurants/{restaurantId}/menus/{menuId}
+
         [RequireRestaurantApiKey]
         [HttpPut("{menuId:int}")]
-        public async Task<ActionResult> UpdateMenuAsync([FromRoute] int restaurantId,
-                                                        [FromRoute] int menuId,
-                                                        [FromBody] MenuForUpdateDto dto)
+        public async Task<ActionResult> UpdateMenuAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId,
+            [FromBody] MenuForUpdateDto dto)
         {
            
             var result = await logic.UpdateMenuAsync(restaurantId, menuId, dto.ToMenu());
@@ -105,11 +124,15 @@ namespace BITE.Api.Controllers
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        // DELETE api/restaurants/{restaurantId}/menus/{menuId}
+
         [RequireRestaurantApiKey]
         [HttpDelete]
         [Route("{menuId:int}")]
-        public async Task<ActionResult> DeleteMenuAsync([FromRoute] int restaurantId,
-                                                        [FromRoute] int menuId)
+        public async Task<ActionResult> DeleteMenuAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int menuId)
         {
             var result = await logic.DeleteMenuAsync(restaurantId, menuId);
 
