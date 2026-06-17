@@ -6,6 +6,9 @@ info:
 http:
   method: PATCH
   url: "{{url}}/api/restaurants/1/orders/4"
+  headers:
+    - name: X-Api-Keya
+      value: "{{Restaurant1-ApiKey}}"
   body:
     type: json
     data: |-
