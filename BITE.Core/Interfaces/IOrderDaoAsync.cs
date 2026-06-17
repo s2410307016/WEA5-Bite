@@ -12,6 +12,7 @@ namespace BITE.Core.Interfaces
         Task<Order?> FindByIdAsync(int restaurantId, int orderId);
         Task<Order> CreateAsync(Order order);
         Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus orderStatus);
+        Task<bool> UpdateOrderStatusViaTokenAsync(int orderId, OrderStatus targetStatus, IEnumerable<OrderStatusToken> tokenList);
 
 
 

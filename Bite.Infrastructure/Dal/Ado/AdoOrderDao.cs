@@ -4,6 +4,7 @@ using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
 using System.Data;
 using System.Data.Common;
+using System.Transactions;
 using System.Xml.Linq;
 
 namespace BITE.Infrastructure.Dal.Ado
@@ -23,6 +24,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 o.RestaurantId,
                 o.PaymentMethod,
                 o.PaymentStatus,
+                o.CustomerOrderToken,
 
                 d.Id as DeliveryAddressSnapshotId,
                 d.OrderId as DeliveryAddressOrderId,
@@ -106,7 +108,7 @@ namespace BITE.Infrastructure.Dal.Ado
         //{
         //    // Only orders with address snapshot, without items.
         //    string sql = SelectOrderWithSnapshotSql + """
-                
+
         //        where o.OrderStatus = @OrderStatus
         //        """;
 
@@ -123,7 +125,7 @@ namespace BITE.Infrastructure.Dal.Ado
         //    await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
         //    string sql = SelectOrderWithSnapshotSql + """
-                
+
         //        where o.Status = @Status
         //        """;
 
@@ -147,7 +149,7 @@ namespace BITE.Infrastructure.Dal.Ado
         //    await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
         //    string sql = SelectOrderWithSnapshotSql + """
-                
+
         //        where o.RestaurantId = @RestaurantId
         //          and o.OrderStatus = @OrderStatus
         //        """;
@@ -211,6 +213,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
                 PaymentMethod = (PaymentMethod)(int)row["PaymentMethod"],
                 PaymentStatus = (PaymentStatus)(int)row["PaymentStatus"],
+                CustomerOrderToken = (string)row["CustomerOrderToken"],
 
                 // The delivery address is stored as snapshot data in its own table.
                 // This guarantees that an order keeps its original delivery address,
@@ -229,7 +232,8 @@ namespace BITE.Infrastructure.Dal.Ado
                         (decimal)row["DeliveryLongitude"])
                 },
 
-                Items = []
+                Items = [],
+                OrderStatusTokens = []
             };
         }
 
@@ -239,11 +243,29 @@ namespace BITE.Infrastructure.Dal.Ado
             {
                 Id = (int)row["Id"],
                 OrderId = (int)row["OrderId"],
-                MenuItemId = (int)row["MenuItemId"],
+                MenuItemId = row["MenuItemId"] == DBNull.Value
+                    ? null
+                    : (int)row["MenuItemId"],
                 Name = (string)row["Name"],
                 Description = row["Description"] as string,
                 Quantity = (int)row["Quantity"],
                 Price = (decimal)row["Price"]
+            };
+        }
+
+        private static OrderStatusToken MapOrderStatusTokenToRow(IDataRecord row)
+        {
+            return new OrderStatusToken
+            {
+                Id = (int)row["Id"],
+                OrderId = (int)row["OrderId"],
+                Token = (string)row["Token"],
+                TargetStatus = (OrderStatus)(int)row["TargetStatus"],
+                ExpiresAt = (DateTime)row["ExpiresAt"],
+                CreatedAt = (DateTime)row["CreatedAt"],
+                UsedAt = row["UsedAt"] == DBNull.Value
+                    ? null
+                    : (DateTime)row["UsedAt"]
             };
         }
 
@@ -262,8 +284,28 @@ namespace BITE.Infrastructure.Dal.Ado
                 """;
 
             return (await template.QueryAsync(
+                connection,
+                transaction,
                 sql,
                 MapOrderItemToRow,
+                new QueryParameter("@OrderId", orderId))).ToList();
+        }
+
+        private async Task<List<OrderStatusToken>> FindOrderStatusTokensByOrderIdAsync(DbConnection connection,
+                                                                                       DbTransaction transaction,
+                                                                                       int orderId)
+        {
+            const string sql = """
+                    select Id, OrderId, Token, TargetStatus, ExpiresAt, CreatedAt, UsedAt
+                    from OrderStatusToken
+                    where OrderId = @OrderId
+                """;
+
+            return (await template.QueryAsync(
+                connection,
+                transaction,
+                sql,
+                MapOrderStatusTokenToRow,
                 new QueryParameter("@OrderId", orderId))).ToList();
         }
 
@@ -272,9 +314,9 @@ namespace BITE.Infrastructure.Dal.Ado
                                                  Order order)
         {
             const string sql = """
-                insert into Orders (OrderDate, OrderStatus, TotalPrice, Phone, Email, Note, RestaurantId, PaymentMethod, PaymentStatus)
+                insert into Orders (OrderDate, OrderStatus, TotalPrice, Phone, Email, Note, RestaurantId, PaymentMethod, PaymentStatus, CustomerOrderToken)
                 output inserted.Id
-                values (@OrderDate, @OrderStatus, @TotalPrice, @Phone, @Email, @Note, @RestaurantId, @PaymentMethod, @PaymentStatus)
+                values (@OrderDate, @OrderStatus, @TotalPrice, @Phone, @Email, @Note, @RestaurantId, @PaymentMethod, @PaymentStatus, @CustomerOrderToken)
                 """;
 
             return await template.ExecuteScalarAsync<int>(
@@ -289,7 +331,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Note", order.Note),
                 new QueryParameter("@RestaurantId", order.RestaurantId),
                 new QueryParameter("@PaymentMethod", (int)order.PaymentMethod),
-                new QueryParameter("@PaymentStatus", (int)order.PaymentStatus)
+                new QueryParameter("@PaymentStatus", (int)order.PaymentStatus),
+                new QueryParameter("@CustomerOrderToken", order.CustomerOrderToken)
             );
         }
 
@@ -343,6 +386,29 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
+        private async Task InsertOrderStatusTokenASync(DbConnection connection,
+                                                       DbTransaction transaction,
+                                                       OrderStatusToken token)
+        {
+            const string sql = """
+                insert into OrderStatusToken
+                    (OrderId, Token, TargetStatus, ExpiresAt, CreatedAt, UsedAt)
+                values
+                    (@OrderId, @Token, @TargetStatus, @ExpiresAt, @CreatedAt, @UsedAt)
+                """;
+
+            await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OrderId", token.OrderId),
+                new QueryParameter("@Token", token.Token),
+                new QueryParameter("@TargetStatus", (int)token.TargetStatus),
+                new QueryParameter("@ExpiresAt", token.ExpiresAt),
+                new QueryParameter("@CreatedAt", token.CreatedAt),
+                new QueryParameter("@UsedAt", token.UsedAt)
+                );
+        }
 
         #endregion
 
@@ -351,25 +417,34 @@ namespace BITE.Infrastructure.Dal.Ado
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            string sql = SelectOrderWithSnapshotSql + """
-                
-                where o.RestaurantId = @RestaurantId
-                """;
-
-            var orders = await template.QueryAsync(
-                connection,
-                transaction,
-                sql,
-                MapOrderToRow,
-                new QueryParameter("@RestaurantId", restaurantId));
-
-            foreach (var order in orders)
+            try
             {
-                order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
-            }
+                string sql = SelectOrderWithSnapshotSql + """
+                
+                    where o.RestaurantId = @RestaurantId
+                    """;
 
-            await transaction.CommitAsync();
-            return orders.ToList();
+                var orders = await template.QueryAsync(
+                    connection,
+                    transaction,
+                    sql,
+                    MapOrderToRow,
+                    new QueryParameter("@RestaurantId", restaurantId));
+
+                foreach (var order in orders)
+                {
+                    order.OrderStatusTokens = await FindOrderStatusTokensByOrderIdAsync(connection, transaction, order.Id);
+                    order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
+                }
+
+                await transaction.CommitAsync();
+                return orders.ToList();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<Order?> FindByIdAsync(int restaurantId, int orderId)
@@ -377,30 +452,39 @@ namespace BITE.Infrastructure.Dal.Ado
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            string sql = SelectOrderWithSnapshotSql + """
+            try
+            {
+                string sql = SelectOrderWithSnapshotSql + """
                 
-                where o.Id = @Id
-                and   o.RestaurantId = @RestaurantId
-                """;
+                    where o.Id = @Id
+                    and   o.RestaurantId = @RestaurantId
+                    """;
 
-            Order? order = await template.QuerySingleAsync(
-                connection,
-                transaction,
-                sql,
-                MapOrderToRow,
-                new QueryParameter("@Id", orderId),
-                new QueryParameter("@RestaurantId", restaurantId));
+                Order? order = await template.QuerySingleAsync(
+                    connection,
+                    transaction,
+                    sql,
+                    MapOrderToRow,
+                    new QueryParameter("@Id", orderId),
+                    new QueryParameter("@RestaurantId", restaurantId));
 
-            if (order is null)
+                if (order is null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                order.OrderStatusTokens = await FindOrderStatusTokensByOrderIdAsync(connection, transaction, order.Id);
+                order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
+
+                await transaction.CommitAsync();
+                return order;
+            }
+            catch
             {
                 await transaction.RollbackAsync();
-                return null;
+                throw;
             }
-
-            order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
-
-            await transaction.CommitAsync();
-            return order;
         }
 
         public async Task<Order> CreateAsync(Order order)
@@ -419,6 +503,16 @@ namespace BITE.Infrastructure.Dal.Ado
                     transaction,
                     order.DeliveryAddress
                 );
+
+                foreach (var token in order.OrderStatusTokens)
+                {
+                    token.OrderId = orderId;
+
+                    await InsertOrderStatusTokenASync(
+                        connection,
+                        transaction,
+                        token);
+                }
 
                 foreach (OrderItem item in order.Items)
                 {
@@ -458,6 +552,55 @@ namespace BITE.Infrastructure.Dal.Ado
             );
 
             return affectedRows > 0;
+        }
+
+
+        public async Task<bool> UpdateOrderStatusViaTokenAsync(int orderId, OrderStatus targetStatus, IEnumerable<OrderStatusToken> tokenList)
+        {
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+
+                const string orderSql = """
+                    update Orders
+                    set OrderStatus = @OrderStatus
+                    where Id = @Id
+                    """;
+
+                int affectedRows = await template.ExecuteAsync(
+                    connection,
+                    transaction,
+                    orderSql,
+                    new QueryParameter("@Id", orderId),
+                    new QueryParameter("@OrderStatus", (int)targetStatus)
+                );
+
+                const string orderStatusSql = """
+                    update OrderStatusToken
+                    set UsedAt = @UsedAt
+                    where Id = @Id
+                    """;
+
+                foreach(var token in tokenList)
+                {
+                    await template.ExecuteAsync(
+                        connection,
+                        transaction,
+                        orderStatusSql,
+                        new QueryParameter("@UsedAt", token.UsedAt),
+                        new QueryParameter("@Id", token.Id));
+                }
+
+                await transaction.CommitAsync();
+                return affectedRows > 0;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
     }

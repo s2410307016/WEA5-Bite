@@ -21,7 +21,7 @@ namespace BITE.Api.Controllers
         // GET api/restaurants/{restaurantId}/orders
 
         [HttpGet]
-        public async Task<ActionResult<List<OrderDto>>> GetAllOrdersAsync(
+        public async Task<ActionResult<List<OrderForCustomerDto>>> GetAllOrdersAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId)
         {
             var result = await logic.FindOrdersByRestaurantIdAsync(restaurantId);
@@ -29,7 +29,7 @@ namespace BITE.Api.Controllers
             return result.Status switch
             {
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurantId(restaurantId)),
-                LogicStatus.Success      => Ok(result.Value!.ToOrderDtoList()),
+                LogicStatus.Success      => Ok(result.Value!.ToOrderForRestaurantDtoList()),
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
@@ -37,7 +37,7 @@ namespace BITE.Api.Controllers
         // GET api/restaurants/{restaurantId}/orders/{orderId}
 
         [HttpGet("{orderId:int}", Name = "GetOrderByIdAsync")]
-        public async Task<ActionResult<OrderDto>> GetOrderByIdAsync(
+        public async Task<ActionResult<OrderForCustomerDto>> GetOrderByIdAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromRoute, Range(1, int.MaxValue)] int orderId)
         {
@@ -47,7 +47,7 @@ namespace BITE.Api.Controllers
             {
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurantId(restaurantId)),
                 LogicStatus.NotFound     => NotFound(StatusInfo.InvalidMenuId(orderId)),
-                LogicStatus.Success      => Ok(result.Value!.ToOrderDto()),
+                LogicStatus.Success      => Ok(result.Value!.ToOrderForRestaurantDto()),
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
@@ -55,7 +55,7 @@ namespace BITE.Api.Controllers
         // POST api/restaurants/{restaurantId}/orders/{orderId}
 
         [HttpPost]
-        public async Task<ActionResult<OrderDto>> CreateOrderAsync(
+        public async Task<ActionResult<OrderForCustomerDto>> CreateOrderAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromBody] OrderForCreateDto dto)
         {
@@ -73,7 +73,7 @@ namespace BITE.Api.Controllers
                                                   restaurantId,
                                                   orderId = result.Value!.Id
                                               },
-                                              value: result.Value!.ToOrderDto()),
+                                              value: result.Value!.ToOrderForRestaurantDto()),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
@@ -96,6 +96,25 @@ namespace BITE.Api.Controllers
                 LogicStatus.NotFound     => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
                 LogicStatus.Success      => NoContent(),
                                        _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+        // PATCH api/restaurants/{restaurantId}/orders/{orderId}/{token}
+
+        [HttpPatch]
+        [Route("{orderId:int}/{token}")]
+        public async Task<ActionResult> UpdateOrderStatusViaTokenAsync(
+            [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+            [FromRoute, Range(1, int.MaxValue)] int orderId,
+            [FromRoute, Required, StringLength(43, MinimumLength = 43)] string token)
+        {
+            var result = await logic.UpdateOrderStatusViaTokenAsync(restaurantId, orderId, token);
+
+            return result.Status switch
+            {
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOrderStatus(token)),
+                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Success => NoContent(),
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
     }

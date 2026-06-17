@@ -16,8 +16,7 @@ namespace BITE.Core.Entities
         public required List<OrderItem> Items { get; set; }
         public PaymentMethod PaymentMethod { get; set; }    // we are unsure, if we need to take care of payment as well
         public PaymentStatus PaymentStatus { get; set; }
-
-        // Token? Link?
-
+        public required List<OrderStatusToken> OrderStatusTokens { get; set; }
+        public required string CustomerOrderToken { get; set; }
     }
 }

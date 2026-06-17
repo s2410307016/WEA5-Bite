@@ -3,10 +3,7 @@ using BITE.Application.Results;
 using BITE.Core.Entities;
 using BITE.Core.Enums;
 using BITE.Core.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Transactions;
+using System.Security.Cryptography;
 
 namespace BITE.Application.Services
 {
@@ -123,6 +120,8 @@ namespace BITE.Application.Services
             order.RestaurantId = restaurantId;
             order.TotalPrice = order.Items.Sum(i => i.Price * i.Quantity);
 
+            generateOrderStatusTokens(order);
+
             var createdOrder = await orderDao.CreateAsync(order);
 
             string payload = CreateWebhookPayload(createdOrder);
@@ -172,6 +171,102 @@ namespace BITE.Application.Services
             return LogicResult.Success();
         }
 
+
+        public async Task<LogicResult> UpdateOrderStatusViaTokenAsync(int restaurantId, int orderId, string token)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            if (orderId <= 0)
+            {
+                return LogicResult.InvalidInput("Order ID must be greater than zero.");
+            }
+
+            if (string.IsNullOrWhiteSpace(token) || token.Length != 43)
+            {
+                return LogicResult.InvalidInput("Invalid token.");
+            }
+
+            var existingOrder = await orderDao.FindByIdAsync(restaurantId, orderId);
+
+            if (existingOrder is null)
+            {
+                return LogicResult.NotFound($"Order with ID {orderId} does not exist for restaurant with ID {restaurantId}.");
+            }
+
+            var existingToken = existingOrder.OrderStatusTokens
+                .SingleOrDefault(ost => ost.Token == token);
+
+            if (existingToken is null)
+            {
+                return LogicResult.InvalidInput("Invalid token.");
+            }
+
+            if (existingToken.UsedAt is not null)
+            {
+                return LogicResult.Conflict("Token has already been used once.");
+            }
+
+            var now = DateTime.UtcNow;
+
+            if (existingToken.ExpiresAt <= now)
+            {
+                return LogicResult.Conflict("Token expired.");
+            }
+
+            if (existingToken.TargetStatus <= existingOrder.OrderStatus)
+            {
+                return LogicResult.InvalidInput("Status can only be incremented.");
+            }
+
+            var tokenList = existingOrder.OrderStatusTokens;
+
+            foreach (var statusToken in tokenList)
+            {
+                if (statusToken.TargetStatus <= existingToken.TargetStatus)
+                {
+                    statusToken.UsedAt = now;
+                }
+            }
+
+            var updated = await orderDao.UpdateOrderStatusViaTokenAsync(orderId, existingToken.TargetStatus, tokenList);
+
+            if (!updated)
+            {
+                return LogicResult.NotFound("Order does not exist.");
+            }
+
+            return LogicResult.Success();
+        }
+
+        private void generateOrderStatusTokens(Order order)
+        {
+            var values = Enum.GetValues<OrderStatus>();
+            for (int i = 0; i < 6; i++)
+            {
+                order.OrderStatusTokens.Add(new OrderStatusToken
+                {
+                    Token = generateToken(),
+                    TargetStatus = values[i + 1],
+                    ExpiresAt = DateTime.UtcNow.AddDays(2),
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            order.CustomerOrderToken = generateToken();
+        }
+
+        private static string generateToken()
+        {
+            byte[] bytes = RandomNumberGenerator.GetBytes(32);
+            return Convert.ToBase64String(bytes)
+                .Replace("+", "-")
+                .Replace("/", "_")
+                .Replace("=", "");
+        }
+
+
         private static string CreateWebhookPayload(Order order)
         {
             //if (order.DeliveryAddress is null)
@@ -209,5 +304,6 @@ namespace BITE.Application.Services
 
             return System.Text.Json.JsonSerializer.Serialize(payload);
         }
+
     }
 }

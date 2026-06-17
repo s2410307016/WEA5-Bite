@@ -119,6 +119,7 @@ CREATE TABLE Orders (
     RestaurantId INT NOT NULL,
     PaymentMethod INT NOT NULL,
     PaymentStatus INT NOT NULL,
+	CustomerOrderToken NVARCHAR(255) NOT NULL,
 
     CONSTRAINT FK_Orders_Restaurant
         FOREIGN KEY (RestaurantId)
@@ -254,10 +255,10 @@ GO
 CREATE TABLE OrderStatusToken (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     OrderId INT NOT NULL,
-    RestaurantId INT NOT NULL,
-    Token NVARCHAR(200) NOT NULL UNIQUE,
-    NewStatus INT NOT NULL,
-    ExpiresAt DATETIME2 NULL,
+	Token NVARCHAR(255) NOT NULL UNIQUE,
+    TargetStatus INT NOT NULL,
+    ExpiresAt DATETIME2 NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     UsedAt DATETIME2 NULL,
 
     CONSTRAINT FK_OrderStatusToken_Order

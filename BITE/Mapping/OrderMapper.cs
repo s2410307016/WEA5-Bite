@@ -25,27 +25,44 @@ namespace BITE.Api.Mapping
                 DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0),
                 Items = dto.Items.ToOrderItemList(orderId: 0),
 
-                TotalPrice = 0
+                TotalPrice = 0,
+                OrderStatusTokens = [],
+                CustomerOrderToken =""
             };
         }
 
-        public static OrderDto ToOrderDto(this Order order)
+        public static OrderForCustomerDto ToOrderForCustomerDto(this Order order)
         {
-            return new OrderDto
+            return new OrderForCustomerDto
             {
-                Id = order.Id,
-                OrderDate = order.OrderDate,
+                RestaurantId = order.RestaurantId,
                 OrderStatus = order.OrderStatus,
                 TotalPrice = order.TotalPrice,
+                OrderDate = order.OrderDate,
                 Phone = order.Phone,
                 Email = order.Email,
                 Note = order.Note,
                 DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressSnapshotDto()
                     ?? throw new InvalidOperationException("Order delivery address was not loaded."),
-                RestaurantId = order.RestaurantId,
                 Items = order.Items.ToOrderItemDtoList(),
-                PaymentMethod = order.PaymentMethod,
-                PaymentStatus = order.PaymentStatus
+                CustomerOrderToken = order.CustomerOrderToken
+            };
+        }
+
+        public static OrderForRestaurantDto ToOrderForRestaurantDto(this Order order)
+        {
+            return new OrderForRestaurantDto
+            {
+                OrderStatus = order.OrderStatus,
+                TotalPrice = order.TotalPrice,
+                OrderDate = order.OrderDate,
+                Phone = order.Phone,
+                Email = order.Email,
+                Note = order.Note,
+                DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressSnapshotDto()
+                    ?? throw new InvalidOperationException("Order delivery address was not loaded."),
+                Items = order.Items.ToOrderItemDtoList(),
+                OrderStatusTokens = order.OrderStatusTokens.ToOrderStatusTokenForRestaurantDtoList()
             };
         }
 
@@ -74,9 +91,10 @@ namespace BITE.Api.Mapping
             };
         }
 
-        public static List<OrderDto> ToOrderDtoList(this IEnumerable<Order> orders)
+        // BATCH OPERATION ONLY FOR RESTAURANT. CLIENT WON'T BE ABLE TO ACCESS GETALL ENDPOINT
+        public static List<OrderForRestaurantDto> ToOrderForRestaurantDtoList(this IEnumerable<Order> orders)
         {
-            return  orders.Select(o => o.ToOrderDto()).ToList();
+            return  orders.Select(o => o.ToOrderForRestaurantDto()).ToList();
         }
 
         public static List<OrderItemDto> ToOrderItemDtoList(this IEnumerable<OrderItem> orderItems)
@@ -87,6 +105,22 @@ namespace BITE.Api.Mapping
         public static List<OrderItem> ToOrderItemList(this IEnumerable<OrderItemForCreateDto> dtos, int orderId)
         {
             return dtos.Select(d => d.ToOrderItem(orderId)).ToList();
+        }
+
+        public static OrderStatusTokenForRestaurantDto ToOrderStatusTokenForRestaurantDto(
+            this OrderStatusToken token)
+        {
+            return new OrderStatusTokenForRestaurantDto
+            {
+                TargetStatus = token.TargetStatus,
+                Token = token.Token
+            };
+        }
+
+        public static List<OrderStatusTokenForRestaurantDto> ToOrderStatusTokenForRestaurantDtoList(
+            this IEnumerable<OrderStatusToken> tokens)
+        {
+            return tokens.Select(t => t.ToOrderStatusTokenForRestaurantDto()).ToList();
         }
     }
 }

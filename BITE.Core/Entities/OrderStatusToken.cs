@@ -5,11 +5,11 @@ using System.Text;
 
 namespace BITE.Core.Entities
 {
-    internal class OrderStatusToken
+    public class OrderStatusToken
     {
         public int Id { get; set; }
         public int OrderId { get; set; }
-        public string TokenHash { get; set; } = null!;
+        public string Token { get; set; } = null!;
 
         public OrderStatus TargetStatus { get; set; }
 
