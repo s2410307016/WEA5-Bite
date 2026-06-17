@@ -69,13 +69,14 @@ entity Orders {
   --
   RestaurantId : INT <<FK>>
   OrderDate : DATETIME2
-  Status : INT
+  OrderStatus : INT
   TotalPrice : DECIMAL(10,2)
   Phone : NVARCHAR(255)
   Email : NVARCHAR(255)
   Note : NVARCHAR(255)
   PaymentMethod : INT
   PaymentStatus : INT
+  CustomerOrderToken : NVARCHAR(255)
 }
 
 entity DeliveryAddressSnapshot {
@@ -126,10 +127,10 @@ entity OrderStatusToken {
   * Id : INT <<PK>>
   --
   OrderId : INT <<FK>>
-  RestaurantId : INT
-  Token : NVARCHAR(200) <<UQ>>
-  NewStatus : INT
+  Token : NVARCHAR(255) <<UQ>>
+  TargetStatus : INT
   ExpiresAt : DATETIME2
+  CreatedAt : DATETIME2
   UsedAt : DATETIME2
 }
 
@@ -152,6 +153,7 @@ Restaurant "1" --> "*" Category : has
 Restaurant "1" --> "*" OpeningTimes : has
 Restaurant "1" --> "*" DeliveryTerms : has
 Restaurant "1" --> "*" Orders : receives
+Restaurant "1" --> "*" WebhookDelivery : has
 
 Menu "1" --> "*" MenuItem : contains
 

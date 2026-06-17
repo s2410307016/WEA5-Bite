@@ -262,7 +262,9 @@ CREATE TABLE OrderStatusToken (
     UsedAt DATETIME2 NULL,
 
     CONSTRAINT FK_OrderStatusToken_Order
-        FOREIGN KEY (OrderId) REFERENCES Orders(Id)
+        FOREIGN KEY (OrderId)
+        REFERENCES Orders(Id)
+        ON DELETE CASCADE
 );
 GO
 

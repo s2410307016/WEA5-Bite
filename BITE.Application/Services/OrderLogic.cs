@@ -118,7 +118,44 @@ namespace BITE.Application.Services
             }
 
             order.RestaurantId = restaurantId;
-            order.TotalPrice = order.Items.Sum(i => i.Price * i.Quantity);
+
+            if (restaurant.Address is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant address is required.");
+            }
+
+            if (restaurant.Address.Coordinates is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant coordinates are required.");
+            }
+
+            if (restaurant.DeliveryTerms is null || restaurant.DeliveryTerms.Count == 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant has no delivery terms.");
+            }
+
+            decimal distanceInKm = DistanceCalculator.CalculateDistanceInKm(
+                restaurant.Address.Coordinates,
+                order.DeliveryAddress.Coordinates);
+
+            decimal itemsTotal = order.Items.Sum(i => i.Price * i.Quantity);
+
+            var matchingDeliveryTerm = restaurant.DeliveryTerms
+                .Where(dt => distanceInKm <= dt.MaxDistanceInKm)
+                .OrderBy(dt => dt.MaxDistanceInKm)
+                .FirstOrDefault();
+
+            if (matchingDeliveryTerm is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant does not deliver to this address.");
+            }
+
+            if (itemsTotal < matchingDeliveryTerm.MinimumValue)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Minimum order value was not reached.");
+            }
+
+            order.TotalPrice = itemsTotal + matchingDeliveryTerm.DeliveryCosts;
 
             generateOrderStatusTokens(order);
 
@@ -299,7 +336,17 @@ namespace BITE.Application.Services
                     latitude = order.DeliveryAddress.Coordinates.Latitude,
                     longitude = order.DeliveryAddress.Coordinates.Longitude
                 },
-                note = order.Note
+                note = order.Note,
+                totalPrice = order.TotalPrice,
+
+                tokens = order.OrderStatusTokens.Select(t => new
+                {
+                    targetStatus = t.TargetStatus.ToString(),
+                    token = t.Token,
+                    expiresAt = t.ExpiresAt,
+                    createdAt = t.CreatedAt,
+                    usedAt = t.UsedAt
+                })
             };
 
             return System.Text.Json.JsonSerializer.Serialize(payload);

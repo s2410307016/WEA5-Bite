@@ -171,10 +171,11 @@ namespace BITE.Infrastructure.Dal.Ado
         private async Task<IEnumerable<DeliveryTerms>> FindDeliveryTermsByRestaurantIdAsync(int restaurantId)
         {
             const string sql = """
-        select Id, RestaurantId, MinimumValue, MaxDistanceInKm, DeliveryCosts
-        from DeliveryTerms
-        where RestaurantId = @RestaurantId
-        """;
+                select Id, RestaurantId, MinimumValue, MaxDistanceInKm, DeliveryCosts
+                from DeliveryTerms
+                where RestaurantId = @RestaurantId
+                order by MaxDistanceInKm
+                """;
 
             return await template.QueryAsync(
                 sql,
@@ -287,6 +288,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
 
             restaurant.Address = address;
+            restaurant.DeliveryTerms = (await FindDeliveryTermsByRestaurantIdAsync(id)).ToList();
 
             return restaurant;
         }
