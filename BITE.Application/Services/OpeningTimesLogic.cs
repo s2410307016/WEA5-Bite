@@ -161,5 +161,26 @@ namespace BITE.Application.Services
                 restaurantId,
                 openingTimeId);
         }
+
+        public async Task<LogicResultGeneric<IEnumerable<OpeningTimes>>> GetEffectiveOpeningTimesAsync(int restaurantId, DateOnly date)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<IEnumerable<OpeningTimes>>.InvalidInput(
+                    "Restaurant id must be greater than zero.");
+            }
+
+            var restaurant = await restaurantDao.FindByIdAsync(restaurantId);
+
+            if (restaurant is null)
+            {
+                return LogicResultGeneric<IEnumerable<OpeningTimes>>.NotFound(
+                    "Restaurant does not exist.");
+            }
+
+            var openingTimes = await openingTimeDao.FindEffectiveForDateAsync(restaurantId, date);
+
+            return LogicResultGeneric<IEnumerable<OpeningTimes>>.Success(openingTimes);
+        }
     }
 }

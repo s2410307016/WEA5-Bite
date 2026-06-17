@@ -1,59 +1,88 @@
 ﻿using BITE.Api.Controllers;
+using BITE.Api.Dtos;
+using BITE.Application.Interfaces;
 using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Moq;
+using Xunit;
 
-namespace BITE.Tests.Api;
+namespace BITE.UnitTests;
 
-public class RestaurantControllerTests
+public class RestaurantsControllerTests
 {
     [Fact]
-    public async Task FindAllAsync_ReturnsOkWithRestaurants()
+    public async Task GetRestaurantById_WithExistingRestaurant_ShouldReturnOk()
     {
-        var dao = new FakeRestaurantDao();
-        var controller = new RestaurantController(dao);
+        // Arrange
+        var logicMock = new Mock<IRestaurantLogic>();
+        var apiKeyServiceMock = new Mock<IApiKeyService>();
 
-        var result = await controller.GetAllRestaurants();
+        var restaurant = new Restaurant
+        {
+            Id = 1,
+            Name = "Pizzi Flitzi",
+            Phone = "456789123",
+            Email = "pflitzi@test.at",
+            ApiKeyHash = "hash",
+            WebhookUrl = "webhook",
+            ImageUrl = "image",
+            Address = new Address
+            {
+                Id = 1,
+                RestaurantId = 1,
+                Country = "Austria",
+                Street = "Schnellstraße",
+                StreetNumber = "10",
+                City = "Enns",
+                PostalCode = "4470",
+                Coordinates = new Coordinates
+                (
+                    69.420000m, 67.670000m
+                )
+            },
+            OpeningTimes = [],
+            DeliveryTerms = [],
+            Menus = []
+        };
 
+        logicMock
+            .Setup(l => l.GetRestaurantByIdAsync(1))
+            .ReturnsAsync(restaurant);
+
+        var controller = new RestaurantsController(
+            logicMock.Object,
+            apiKeyServiceMock.Object);
+
+        // Act
+        var result = await controller.GetRestaurantByIdAsync(1);
+
+        // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
-        var restaurants = Assert.IsAssignableFrom<IEnumerable<Restaurant>>(okResult.Value);
+        var dto = Assert.IsType<RestaurantDto>(okResult.Value);
 
-        Assert.NotEmpty(restaurants);
-        Assert.Contains(restaurants, r => r.Name == "Test Restaurant");
+        Assert.Equal(1, dto.Id);
+        Assert.Equal("Pizzi Flitzi", dto.Name);
     }
 
-    private class FakeRestaurantDao : IRestaurantDaoAsync
+    [Fact]
+    public async Task GetRestaurantById_WithMissingRestaurant_ShouldReturnNotFound()
     {
-        public Task<IEnumerable<Restaurant>> FindAllAsync()
-        {
-            IEnumerable<Restaurant> restaurants =
-            [
-                new Restaurant
-                {
-                    Id = 1,
-                    OwnerId = 1,
-                    Name = "Test Restaurant",
-                    Phone = "0123456789",
-                    Email = "test@restaurant.at",
-                    WebhookUrl = "testWebhook",
-                    ImageUrl = null,
-                    Addresses = [],
-                    OpeningTimes = [],
-                    DeliveryTerms = [],
-                    Menus = []
-                }
-            ];
+        // Arrange
+        var logicMock = new Mock<IRestaurantLogic>();
+        var apiKeyServiceMock = new Mock<IApiKeyService>();
 
-            return Task.FromResult(restaurants);
-        }
+        logicMock
+            .Setup(l => l.GetRestaurantByIdAsync(999))
+            .ReturnsAsync((Restaurant?)null);
 
-        // just here because the interface needs those implementations - Test aswell later
-        public Task<Restaurant?> FindByIdAsync(int id) => Task.FromResult<Restaurant?>(null);
+        var controller = new RestaurantsController(
+            logicMock.Object,
+            apiKeyServiceMock.Object);
 
-        public Task<Restaurant> CreateAsync(Restaurant restaurant) => Task.FromResult(restaurant);
+        // Act
+        var result = await controller.GetRestaurantByIdAsync(999);
 
-        public Task<bool> UpdateAsync(Restaurant restaurant) => Task.FromResult(false);
-
-        public Task<bool> DeleteAsync(int id) => Task.FromResult(false);
+        // Assert
+        Assert.IsType<NotFoundObjectResult>(result.Result);
     }
 }

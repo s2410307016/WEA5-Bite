@@ -124,4 +124,23 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }
+
+    // GET /api/restaurants/{restaurantId}/openingTimes/effective?date=2026-12-24
+
+    [HttpGet("effective")]
+    public async Task<ActionResult<IEnumerable<OpeningTimesDto>>> GetEffectiveOpeningTimesAsync(
+        [FromRoute] int restaurantId,
+        [FromQuery] DateOnly date)
+    {
+        var result = await logic.GetEffectiveOpeningTimesAsync(restaurantId, date);
+
+        return result.Status switch
+        {
+            LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+            LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOpeningTimes(result.ErrorMessage)),
+            LogicStatus.Success => Ok(result.Value!.ToOpeningTimesDtoEnumeration()),
+
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
+    }
 }

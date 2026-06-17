@@ -52,6 +52,8 @@ builder.Services.AddScoped<ICategoryLogic,      CategoryLogic>();
 
 builder.Services.AddHttpClient();
 
+builder.Services.AddScoped<WebhookDeliveryProcessor>();
+
 builder.Services.AddHostedService<WebhookDeliveryBackgroundService>();
 
 // Add services to the container.

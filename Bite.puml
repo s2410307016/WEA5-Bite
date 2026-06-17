@@ -1,0 +1,169 @@
+@startuml BITE_Database_ERD
+
+hide circle
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+entity Restaurant {
+  * Id : INT <<PK>>
+  --
+  Name : NVARCHAR(255)
+  Phone : NVARCHAR(255)
+  Email : NVARCHAR(255) <<UQ>>
+  ApiKeyHash : NVARCHAR(255) <<UQ>>
+  WebhookUrl : NVARCHAR(255)
+  ImageUrl : NVARCHAR(255)
+  CreatedAt : DATETIME2
+}
+
+entity Address {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK, UQ>>
+  Country : NVARCHAR(255)
+  Street : NVARCHAR(255)
+  StreetNumber : NVARCHAR(50)
+  City : NVARCHAR(255)
+  PostalCode : NVARCHAR(50)
+  Latitude : DECIMAL(9,6)
+  Longitude : DECIMAL(9,6)
+}
+
+entity Menu {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK>>
+  Title : NVARCHAR(255)
+}
+
+entity Category {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK>>
+  Name : NVARCHAR(255)
+}
+
+entity MenuItem {
+  * Id : INT <<PK>>
+  --
+  MenuId : INT <<FK>>
+  Name : NVARCHAR(255)
+  Description : NVARCHAR(MAX)
+  Price : DECIMAL(10,2)
+}
+
+entity MenuItemCategory {
+  * MenuItemId : INT <<PK, FK>>
+  * CategoryId : INT <<PK, FK>>
+}
+
+entity Ingredient {
+  * Id : INT <<PK>>
+  --
+  MenuItemId : INT <<FK>>
+  Name : NVARCHAR(255)
+}
+
+entity Orders {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK>>
+  OrderDate : DATETIME2
+  Status : INT
+  TotalPrice : DECIMAL(10,2)
+  Phone : NVARCHAR(255)
+  Email : NVARCHAR(255)
+  Note : NVARCHAR(255)
+  PaymentMethod : INT
+  PaymentStatus : INT
+}
+
+entity DeliveryAddressSnapshot {
+  * Id : INT <<PK>>
+  --
+  OrderId : INT <<FK, UQ>>
+  Street : NVARCHAR(255)
+  StreetNumber : NVARCHAR(50)
+  City : NVARCHAR(255)
+  PostalCode : NVARCHAR(50)
+  Country : NVARCHAR(255)
+  Latitude : DECIMAL(9,6)
+  Longitude : DECIMAL(9,6)
+}
+
+entity OrderItems {
+  * Id : INT <<PK>>
+  --
+  OrderId : INT <<FK>>
+  MenuItemId : INT <<FK, NULL>>
+  Name : NVARCHAR(255)
+  Description : NVARCHAR(255)
+  Quantity : INT
+  Price : DECIMAL(10,2)
+}
+
+entity OpeningTimes {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK>>
+  DayOfWeek : INT
+  Date : DATE
+  OpenFrom : TIME
+  OpenTo : TIME
+  IsClosed : BIT
+}
+
+entity DeliveryTerms {
+  * Id : INT <<PK>>
+  --
+  RestaurantId : INT <<FK>>
+  DeliveryCosts : DECIMAL(10,2)
+  MinimumValue : DECIMAL(10,2)
+  MaxDistanceInKm : DECIMAL(5,2)
+}
+
+entity OrderStatusToken {
+  * Id : INT <<PK>>
+  --
+  OrderId : INT <<FK>>
+  RestaurantId : INT
+  Token : NVARCHAR(200) <<UQ>>
+  NewStatus : INT
+  ExpiresAt : DATETIME2
+  UsedAt : DATETIME2
+}
+
+entity WebhookDelivery {
+  * Id : INT <<PK>>
+  --
+  OrderId : INT <<FK>>
+  RestaurantId : INT
+  WebhookUrl : NVARCHAR(500)
+  Payload : NVARCHAR(MAX)
+  Attempts : INT
+  LastError : NVARCHAR(MAX)
+  SentAt : DATETIME2
+  CreatedAt : DATETIME2
+}
+
+Restaurant "1" --> "1" Address : has
+Restaurant "1" --> "*" Menu : has
+Restaurant "1" --> "*" Category : has
+Restaurant "1" --> "*" OpeningTimes : has
+Restaurant "1" --> "*" DeliveryTerms : has
+Restaurant "1" --> "*" Orders : receives
+
+Menu "1" --> "*" MenuItem : contains
+
+MenuItem "1" --> "*" Ingredient : has
+MenuItem "1" --> "*" MenuItemCategory : assigned
+Category "1" --> "*" MenuItemCategory : used by
+
+Orders "1" --> "1" DeliveryAddressSnapshot : has
+Orders "1" --> "*" OrderItems : contains
+MenuItem "0..1" <-- "*" OrderItems : references
+
+Orders "1" --> "*" OrderStatusToken : has
+Orders "1" --> "*" WebhookDelivery : creates
+
+@enduml

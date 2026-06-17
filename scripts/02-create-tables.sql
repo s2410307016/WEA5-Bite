@@ -278,6 +278,10 @@ CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
 
     CONSTRAINT FK_WebhookDelivery_Order
         FOREIGN KEY (OrderId) REFERENCES Orders(Id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_WebhookDelivery_Restaurant
+        FOREIGN KEY (RestaurantId)
+        REFERENCES Restaurant(Id)
 );
 GO
