@@ -1,0 +1,30 @@
+info:
+  name: createSpecialOpeningTimes
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{url}}/api/restaurants/1/openingTimes"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "dayOfWeek": null,
+          "date": "2026-12-24",
+          "open": null,
+          "close": null,
+          "isClosed": true
+        }
+      ]
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
