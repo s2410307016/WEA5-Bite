@@ -119,7 +119,7 @@ CREATE TABLE Orders (
     RestaurantId INT NOT NULL,
     PaymentMethod INT NOT NULL,
     PaymentStatus INT NOT NULL,
-	CustomerOrderToken NVARCHAR(255) NOT NULL,
+	CustomerOrderToken NVARCHAR(255) NOT NULL UNIQUE,
 
     CONSTRAINT FK_Orders_Restaurant
         FOREIGN KEY (RestaurantId)

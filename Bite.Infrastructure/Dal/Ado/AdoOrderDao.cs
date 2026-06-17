@@ -487,6 +487,44 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
+        public async Task<Order?> FindByTokenAsync(string token)
+        {
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                //The blank line is important for concatenation!!!!
+                string sql = SelectOrderWithSnapshotSql + """
+
+                where o.CustomerOrderToken = @Token
+                """;
+
+                Order? order =  await template.QuerySingleAsync(
+                    connection,
+                    transaction,
+                    sql,
+                    MapOrderToRow,
+                    new QueryParameter("@Token", token));
+
+                if (order is null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
+
+                await transaction.CommitAsync();
+                return order;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         public async Task<Order> CreateAsync(Order order)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
