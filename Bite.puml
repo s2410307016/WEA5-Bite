@@ -166,6 +166,6 @@ Orders "1" --> "*" OrderItems : contains
 MenuItem "0..1" <-- "*" OrderItems : references
 
 Orders "1" --> "*" OrderStatusToken : has
-Orders "1" --> "*" WebhookDelivery : creates
+Orders "1" --> "1" WebhookDelivery : creates
 
 @enduml
