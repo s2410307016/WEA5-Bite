@@ -1,6 +1,4 @@
 ﻿using BITE.Api.Dtos;
-using BITE.Core.Entities;
-using BITE.Core.Enums;
 using BITE.Infrastructure.Dal.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -571,29 +569,29 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
         decimal DeliveryCosts,
         decimal MinimumValue);
 
-    private async Task UpdateRestaurantAddressAsync(int restaurantId)
-    {
-        await ExecuteAsync(
-            """
-        update dbo.Address
-        set Street = @Street,
-            StreetNumber = @StreetNumber,
-            City = @City,
-            PostalCode = @PostalCode,
-            Country = @Country,
-            Latitude = @Latitude,
-            Longitude = @Longitude
-        where RestaurantId = @RestaurantId
-        """,
-            new QueryParameter("@Street", "Geänderte Restaurantstraße"),
-            new QueryParameter("@StreetNumber", "99"),
-            new QueryParameter("@City", "Wien"),
-            new QueryParameter("@PostalCode", "1010"),
-            new QueryParameter("@Country", "Austria"),
-            new QueryParameter("@Latitude", 48.208200m),
-            new QueryParameter("@Longitude", 16.373800m),
-            new QueryParameter("@RestaurantId", restaurantId));
-    }
+    //private async Task UpdateRestaurantAddressAsync(int restaurantId)
+    //{
+    //    await ExecuteAsync(
+    //        """
+    //    update dbo.Address
+    //    set Street = @Street,
+    //        StreetNumber = @StreetNumber,
+    //        City = @City,
+    //        PostalCode = @PostalCode,
+    //        Country = @Country,
+    //        Latitude = @Latitude,
+    //        Longitude = @Longitude
+    //    where RestaurantId = @RestaurantId
+    //    """,
+    //        new QueryParameter("@Street", "Geänderte Restaurantstraße"),
+    //        new QueryParameter("@StreetNumber", "99"),
+    //        new QueryParameter("@City", "Wien"),
+    //        new QueryParameter("@PostalCode", "1010"),
+    //        new QueryParameter("@Country", "Austria"),
+    //        new QueryParameter("@Latitude", 48.208200m),
+    //        new QueryParameter("@Longitude", 16.373800m),
+    //        new QueryParameter("@RestaurantId", restaurantId));
+    //}
 
     private static string ReadTokenFromLocationHeader(HttpResponseMessage response)
     {

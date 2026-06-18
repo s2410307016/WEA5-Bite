@@ -1,6 +1,6 @@
 ﻿using BITE.Api.BackgroundServices;
 using BITE.Core.Entities;
-using BITE.Core.Interfaces;
+using BITE.Infrastructure.Interfaces;
 using System.Net;
 using Xunit;
 

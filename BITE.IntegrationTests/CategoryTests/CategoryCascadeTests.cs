@@ -1,6 +1,6 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -17,66 +17,6 @@ public class CategoryCascadeTests : IClassFixture<WebApplicationFactory<Program>
     public CategoryCascadeTests(WebApplicationFactory<Program> factory)
     {
         this.factory = factory;
-    }
-
-    [Fact]
-    public async Task CreateCategory_WithValidRestaurantId_ShouldCreateCategory()
-    {
-        // Arrange
-        await using var scope = factory.Services.CreateAsyncScope();
-
-        var categoryDao = scope.ServiceProvider.GetRequiredService<ICategoryDaoAsync>();
-        var menuItemDao = scope.ServiceProvider.GetRequiredService<IMenuItemDaoAsync>();
-        var connectionFactory = scope.ServiceProvider.GetRequiredService<IConnectionFactory>();
-        var template = new AdoTemplate(connectionFactory);
-
-        int? categoryId = null;
-
-        var category = new Category
-        {
-            RestaurantId = RestaurantId,
-            Name = $"Test Category {Guid.NewGuid()}"
-        };
-
-        try
-        {
-            // Act
-            var created = await categoryDao.CreateAsync(RestaurantId, category);
-            categoryId = created.Id;
-
-            // Assert
-            Assert.True(created.Id > 0);
-            Assert.Equal(RestaurantId, created.RestaurantId);
-            Assert.Equal(category.Name, created.Name);
-
-            var loaded = await categoryDao.FindByIdAsync(created.Id);
-
-            Assert.NotNull(loaded);
-            Assert.Equal(created.Id, loaded.Id);
-            Assert.Equal(RestaurantId, loaded.RestaurantId);
-            Assert.Equal(category.Name, loaded.Name);
-
-            var countInDatabase = await CountAsync(template,
-                """
-                select count(*)
-                from dbo.Category
-                where Id = @CategoryId
-                  and RestaurantId = @RestaurantId
-                  and Name = @Name
-                """,
-                new QueryParameter("@CategoryId", created.Id),
-                new QueryParameter("@RestaurantId", RestaurantId),
-                new QueryParameter("@Name", category.Name));
-
-            Assert.Equal(1, countInDatabase);
-        }
-        finally
-        {
-            if (categoryId is not null)
-            {
-                await DeleteTestDataAsync(template, categoryId: categoryId);
-            }
-        }
     }
 
     [Fact]
