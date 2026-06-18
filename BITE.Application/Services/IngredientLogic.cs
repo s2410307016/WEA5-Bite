@@ -243,7 +243,7 @@ namespace BITE.Application.Services
                 return false;
             }
 
-            MenuItem? menuItem = await menuItemDao.FindByIdAsync(restaurantId, menuItemId);
+            MenuItem? menuItem = await menuItemDao.FindByIdAsync(restaurantId, menuId, menuItemId);
 
             if (menuItem is null)
             {

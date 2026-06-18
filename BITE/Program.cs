@@ -41,7 +41,6 @@ builder.Services.AddScoped<IOrderDaoAsync,              AdoOrderDao>();
 builder.Services.AddScoped<IMenuDaoAsync,               AdoMenuDao>();
 builder.Services.AddScoped<IWebhookDeliveryDaoAsync,    AdoWebhookDeliveryDao>();
 
-
 builder.Services.AddScoped<IRestaurantLogic,    RestaurantLogic>();
 builder.Services.AddScoped<IOpeningTimesLogic,  OpeningTimesLogic>();
 builder.Services.AddScoped<IDeliveryTermsLogic, DeliveryTermsLogic>();
@@ -49,6 +48,7 @@ builder.Services.AddScoped<IIngredientLogic,    IngredientLogic>();
 builder.Services.AddScoped<IOrderLogic,         OrderLogic>();
 builder.Services.AddScoped<IMenuLogic,          MenuLogic>();
 builder.Services.AddScoped<ICategoryLogic,      CategoryLogic>();
+builder.Services.AddScoped<IMenuItemsLogic,     MenuItemsLogic>();
 
 builder.Services.AddHttpClient();
 

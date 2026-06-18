@@ -1,0 +1,26 @@
+info:
+  name: createMenuItem
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{url}}/api/restaurants/1/menus/1/menuItems"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+  body:
+    type: json
+    data: |-
+      {
+          "name": "Pizza Diavolo",
+          "description": "Salami, Chilli",
+          "price": 11.90,
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
