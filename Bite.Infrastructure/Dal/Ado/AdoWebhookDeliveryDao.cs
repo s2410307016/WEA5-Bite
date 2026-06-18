@@ -25,20 +25,20 @@ namespace BITE.Infrastructure.Dal.Ado
             };
         }
 
-        public async Task CreateAsync(WebhookDelivery webhookDelivery)
-        {
-            const string sql = """
-                insert into WebhookDelivery(OrderId, RestaurantId, WebhookUrl, Payload)
-                values(@OrderId, @RestaurantId, @WebhookUrl, @Payload)
-                """;
+        //public async Task CreateAsync(WebhookDelivery webhookDelivery)
+        //{
+        //    const string sql = """
+        //        insert into WebhookDelivery(OrderId, RestaurantId, WebhookUrl, Payload)
+        //        values(@OrderId, @RestaurantId, @WebhookUrl, @Payload)
+        //        """;
 
-            await template.ExecuteAsync(sql,
-                new QueryParameter("@OrderId", webhookDelivery.OrderId),
-                new QueryParameter("@RestaurantId", webhookDelivery.RestaurantId),
-                new QueryParameter("@WebhookUrl", webhookDelivery.WebhookUrl),
-                new QueryParameter("@Payload", webhookDelivery.Payload)
-            );
-        }
+        //    await template.ExecuteAsync(sql,
+        //        new QueryParameter("@OrderId", webhookDelivery.OrderId),
+        //        new QueryParameter("@RestaurantId", webhookDelivery.RestaurantId),
+        //        new QueryParameter("@WebhookUrl", webhookDelivery.WebhookUrl),
+        //        new QueryParameter("@Payload", webhookDelivery.Payload)
+        //    );
+        //}
 
         public async Task<IEnumerable<WebhookDelivery>> FindPendingAsync(int maxAttempts)
         {

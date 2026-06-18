@@ -5,10 +5,10 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/5"
+  url: "{{url}}/api/restaurants/1"
   headers:
     - name: X-Api-Key
-      value: bite_VJi7PgUI1uW+Y4vErVzZ3EUFBr55lFR5cJw6/ayGNkg=
+      value: "{{Restaurant1-ApiKey}}"
   body:
     type: json
     data: |2-

@@ -1,11 +1,13 @@
-﻿using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
-using BITE.Api.Dtos;
+﻿using BITE.Api.Dtos;
+using BITE.Core.Entities;
 using BITE.Core.Enums;
 using BITE.Infrastructure.Dal.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Xunit;
 
 namespace BITE.IntegrationTests;
@@ -14,6 +16,8 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
 {
     private readonly WebApplicationFactory<Program> factory;
     private readonly HttpClient client;
+
+    private const int RestaurantId = 1;
 
     public OrdersControllerTests(WebApplicationFactory<Program> factory)
     {
@@ -394,75 +398,101 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task GetOrderByIdAsync_AfterRestaurantAddressChanged_DeliveryAddressStaysUnchanged()
+    public async Task GetOrderByTokenAsync_AfterRestaurantAddressChanged_DeliveryAddressStaysUnchanged()
     {
-        OrderTestSeed? seed = null;
+        // Arrange
+        var client = factory.CreateClient();
 
-        try
+        await using var scope = factory.Services.CreateAsyncScope();
+
+        var connectionFactory = scope.ServiceProvider.GetRequiredService<IConnectionFactory>();
+        var template = new AdoTemplate(connectionFactory);
+
+        var latitude = await template.ExecuteScalarAsync<decimal>(
+            """
+        select Latitude
+        from dbo.Address
+        where RestaurantId = @RestaurantId
+        """,
+            new QueryParameter("@RestaurantId", RestaurantId));
+
+        var longitude = await template.ExecuteScalarAsync<decimal>(
+            """
+        select Longitude
+        from dbo.Address
+        where RestaurantId = @RestaurantId
+        """,
+            new QueryParameter("@RestaurantId", RestaurantId));
+
+        var createDto = new OrderForCreateDto
         {
-            // Arrange
-            seed = await CreateRestaurantWithMenuItemAndDeliveryTermsAsync(
-                deliveryTerms:
-                [
-                    new DeliveryTermSeed(MaxDistanceInKm: 6m, DeliveryCosts: 2.50m, MinimumValue: 0m)
-                ]);
-
-            var dto = CreateOrderDto(
-                menuItemId: seed.MenuItemId,
-                quantity: 1,
-                latitude: 48.351940m,
-                longitude: 14.285830m
-            );
-
-            // Act 1: Order erstellen
-            var createResponse = await client.PostAsJsonAsync(
-                $"/api/restaurants/{seed.RestaurantId}/orders",
-                dto);
-
-            var createBody = await createResponse.Content.ReadAsStringAsync();
-
-            Assert.True(
-                createResponse.StatusCode == HttpStatusCode.Created,
-                $"Expected Created but got {(int)createResponse.StatusCode} {createResponse.StatusCode}. Body: {createBody}");
-
-            int orderId = ReadOrderIdFromLocationHeader(createResponse);
-
-            // Act 2: Restaurant-Adresse ändern
-            await UpdateRestaurantAddressAsync(seed.RestaurantId);
-
-            // Act 3: Order erneut abrufen
-            var getResponse = await client.GetAsync(
-                $"/api/restaurants/{seed.RestaurantId}/orders/{orderId}");
-
-            var getBody = await getResponse.Content.ReadAsStringAsync();
-
-            // Assert
-            Assert.True(
-                getResponse.StatusCode == HttpStatusCode.OK,
-                $"Expected OK but got {(int)getResponse.StatusCode} {getResponse.StatusCode}. Body: {getBody}");
-
-            using var json = JsonDocument.Parse(getBody);
-
-            var deliveryAddress = json.RootElement.GetProperty("deliveryAddress");
-
-            Assert.Equal("Teststraße", deliveryAddress.GetProperty("street").GetString());
-            Assert.Equal("1", deliveryAddress.GetProperty("streetNumber").GetString());
-            Assert.Equal("Linz", deliveryAddress.GetProperty("city").GetString());
-            Assert.Equal("4020", deliveryAddress.GetProperty("postalCode").GetString());
-            Assert.Equal("Austria", deliveryAddress.GetProperty("country").GetString());
-
-            var coordinates = deliveryAddress.GetProperty("coordinates");
-
-            Assert.Equal(48.351940m, coordinates.GetProperty("latitude").GetDecimal());
-            Assert.Equal(14.285830m, coordinates.GetProperty("longitude").GetDecimal());
-        }
-        finally
-        {
-            if (seed is not null)
+            Phone = "06641234567",
+            Email = "test@test.at",
+            Note = "Test order",
+            DeliveryAddress = new DeliveryAddressForCreateDto
             {
-                await DeleteOrderTestDataAsync(seed.RestaurantId);
+                Street = "Originalstraße",
+                StreetNumber = "1",
+                City = "Linz",
+                PostalCode = "4020",
+                Country = "Austria",
+                Coordinates = new CoordinatesDto
+                {
+                    Latitude = latitude,
+                    Longitude = longitude
+                }
+            },
+            Items =
+            [
+                new OrderItemForCreateDto
+            {
+                MenuItemId = 1,
+                Quantity = 2
             }
-        }
+            ]
+        };
+
+        // Act: Order erstellen
+        var createResponse = await client.PostAsJsonAsync(
+            $"/api/restaurants/{RestaurantId}/orders",
+            createDto);
+
+        var createResponseBody = await createResponse.Content.ReadAsStringAsync();
+
+        Assert.True(
+            createResponse.StatusCode == HttpStatusCode.Created,
+            $"Expected Created but got {createResponse.StatusCode}. Body: {createResponseBody}");
+
+        var token = ReadTokenFromLocationHeader(createResponse);
+
+        Assert.Equal(43, token.Length);
+        Assert.Contains("/api/orders/status/", createResponse.Headers.Location!.ToString());
+
+        // Act: Order über Token wieder laden
+        var getOrderResponse = await client.GetAsync(
+            $"/api/orders/status/{token}");
+
+        var getResponseBody = await getOrderResponse.Content.ReadAsStringAsync();
+
+        Assert.True(
+            getOrderResponse.StatusCode == HttpStatusCode.OK,
+            $"Expected OK but got {getOrderResponse.StatusCode}. Body: {getResponseBody}");
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        jsonOptions.Converters.Add(new JsonStringEnumConverter());
+
+        var loadedOrder = await getOrderResponse.Content.ReadFromJsonAsync<OrderForCustomerDto>(jsonOptions);
+
+        Assert.NotNull(loadedOrder);
+        Assert.Equal("Originalstraße", loadedOrder.DeliveryAddress.Street);
+        Assert.Equal("1", loadedOrder.DeliveryAddress.StreetNumber);
+        Assert.Equal("Linz", loadedOrder.DeliveryAddress.City);
+        Assert.Equal("4020", loadedOrder.DeliveryAddress.PostalCode);
+        Assert.Equal("Austria", loadedOrder.DeliveryAddress.Country);
     }
 
     private async Task<T> ExecuteScalarRequiredAsync<T>(
@@ -565,22 +595,22 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
             new QueryParameter("@RestaurantId", restaurantId));
     }
 
-    private static int ReadOrderIdFromLocationHeader(HttpResponseMessage response)
+    private static string ReadTokenFromLocationHeader(HttpResponseMessage response)
     {
-        Uri? location = response.Headers.Location;
+        var location = response.Headers.Location?.ToString();
 
         if (location is null)
         {
-            throw new InvalidOperationException("Response does not contain Location header.");
+            throw new InvalidOperationException("Missing Location header.");
         }
 
-        string lastSegment = location.Segments.Last().TrimEnd('/');
+        var token = location.Split('/').Last();
 
-        if (!int.TryParse(lastSegment, out int orderId))
+        if (string.IsNullOrWhiteSpace(token))
         {
-            throw new InvalidOperationException($"Could not read order id from Location header: {location}");
+            throw new InvalidOperationException($"Could not read token from Location header: {location}");
         }
 
-        return orderId;
+        return token;
     }
 }

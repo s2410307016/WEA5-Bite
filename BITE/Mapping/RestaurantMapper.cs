@@ -43,22 +43,22 @@ public static class RestaurantMapper
         };
     }
 
-    public static Restaurant ToRestaurant(this RestaurantForUpdateDto dto)
-    {
-        return new Restaurant
-        {
-            Name = dto.Name,
-            Phone = dto.Phone,
-            Email = dto.Email,
-            WebhookUrl = dto.WebhookUrl,
-            ImageUrl = dto.ImageUrl,
+    //public static Restaurant ToRestaurant(this RestaurantForUpdateDto dto)
+    //{
+    //    return new Restaurant
+    //    {
+    //        Name = dto.Name,
+    //        Phone = dto.Phone,
+    //        Email = dto.Email,
+    //        WebhookUrl = dto.WebhookUrl,
+    //        ImageUrl = dto.ImageUrl,
 
-            Address = dto.Address.ToAddress(),
+    //        Address = dto.Address.ToAddress(),
 
-            // wird in der Logik gesetzt
-            ApiKeyHash = string.Empty
-        };
-    }
+    //        // wird in der Logik gesetzt
+    //        ApiKeyHash = string.Empty
+    //    };
+    //}
 
     public static void UpdateRestaurant(this RestaurantForUpdateDto dto, Restaurant restaurant)
     {

@@ -4,7 +4,7 @@ namespace BITE.Infrastructure.Interfaces
 {
     public interface IWebhookDeliveryDaoAsync
     {
-        Task CreateAsync(WebhookDelivery webhookDelivery);
+        //Task CreateAsync(WebhookDelivery webhookDelivery);
 
         Task<IEnumerable<WebhookDelivery>> FindPendingAsync(int maxAttempts);
 

@@ -85,7 +85,6 @@ public class CategoryCascadeTests : IClassFixture<WebApplicationFactory<Program>
         // Arrange
         await using var scope = factory.Services.CreateAsyncScope();
 
-        var categoryDao = scope.ServiceProvider.GetRequiredService<ICategoryDaoAsync>();
         var menuItemDao = scope.ServiceProvider.GetRequiredService<IMenuItemDaoAsync>();
         var connectionFactory = scope.ServiceProvider.GetRequiredService<IConnectionFactory>();
         var template = new AdoTemplate(connectionFactory);
@@ -113,7 +112,7 @@ public class CategoryCascadeTests : IClassFixture<WebApplicationFactory<Program>
             Assert.Equal(1, connectionCountBeforeDelete);
 
             // Act
-            var deleted = await menuItemDao.DeleteAsync(menuItemId.Value);
+            var deleted = await menuItemDao.DeleteAsync(RestaurantId, MenuId, menuItemId.Value);
 
             // Assert
             Assert.True(deleted);
