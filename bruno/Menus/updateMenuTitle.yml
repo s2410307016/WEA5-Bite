@@ -5,15 +5,18 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/1/menus/3"
+  url: "{{url}}/api/restaurants/4/menus/7"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+    - name: X-Api-Key
+      value: "{{Test-ApiKey}}"
+      disabled: true
   body:
     type: json
     data: |-
       {
-        "Title": "TestMenuWithItems420"
+        "Title": "updateMenuTitle test"
       }
   auth: inherit
 

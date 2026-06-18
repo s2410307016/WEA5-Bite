@@ -6,6 +6,11 @@ info:
 http:
   method: POST
   url: "{{url}}/api/restaurants/1/menus/1/menuItems/1/ingredients"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+    - name: X-Api-Key
+      value: "{{Test-ApiKey}}"
   body:
     type: json
     data: |-

@@ -6,6 +6,11 @@ info:
 http:
   method: GET
   url: ""
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+    - name: X-Api-Key
+      value: "{{Test-ApiKey}}"
   auth: inherit
 
 settings:
