@@ -5,18 +5,18 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/1/orders"
+  url: "{{url}}/api/restaurants/4/orders"
   body:
     type: json
     data: |-
       {
-        "phone": "+436507760164",
-        "email": "lukstar@gmx.at",
-        "note": "This is a note",
+        "phone": "0190666666",
+        "email": "restaur@gmx.at",
+        "note": "This is a Death Note",
         "paymentMethod": 0,
         "deliveryAddress": {
-          "street": "Ramsauerstraße",
-          "streetNumber": "119a",
+          "street": "Orderstraße",
+          "streetNumber": "42",
           "city": "Linz",
           "postalCode": "4020",
           "country": "Austria",
@@ -27,12 +27,8 @@ http:
         },
         "items": [
           {
-            "menuItemId": 1,
-            "quantity": 1
-          },
-          {
-            "menuItemId": 2,
-            "quantity": 2
+            "menuItemId": 52,
+            "quantity": 4
           }
         ]
       }

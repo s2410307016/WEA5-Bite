@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{url}}/api/restaurants/1/openingTimes/"
+  url: "{{url}}/api/restaurants/4/openingTimes/"
   auth: inherit
 
 settings:

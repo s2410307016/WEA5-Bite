@@ -5,7 +5,10 @@ info:
 
 http:
   method: GET
-  url: "{{url}}/api/orders/status/-3A1BZRcgu_Z0M17JAk49PC_ZwpBCIwoRvRjYs5l6NY"
+  url: "{{url}}/api/orders/status/{{CustomerOrderToken}}"
+  headers:
+    - name: ""
+      value: ""
   auth: inherit
 
 settings:

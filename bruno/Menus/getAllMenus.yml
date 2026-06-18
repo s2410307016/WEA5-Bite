@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{url}}/api/restaurants/1/menus"
+  url: "{{url}}/api/restaurants/4/menus"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"

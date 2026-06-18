@@ -5,17 +5,18 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/1/categories"
+  url: "{{url}}/api/restaurants/4/categories"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
     type: json
     data: |2-
         {
-          "name": "Säfte"
+          "name": "createCategory Test"
         }
   auth: inherit
 

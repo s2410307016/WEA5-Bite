@@ -5,10 +5,11 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/1/openingTimes"
+  url: "{{url}}/api/restaurants/4/openingTimes"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
@@ -16,11 +17,11 @@ http:
     data: |-
       [
         {
-          "dayOfWeek": null,
-          "date": "2026-12-24",
-          "open": null,
-          "close": null,
-          "isClosed": true
+          "dayOfWeek": "Monday",
+          "date": null,
+          "open": "08:00:00",
+          "close": "22:00:00",
+          "isClosed": false
         }
       ]
   auth: inherit

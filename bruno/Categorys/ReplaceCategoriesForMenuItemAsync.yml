@@ -16,7 +16,7 @@ http:
     data: |-
       {
         "categoryIds": [ 
-        1, 2
+          1, 2
         ]
       }
   auth: inherit

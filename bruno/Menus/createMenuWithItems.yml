@@ -9,14 +9,13 @@ http:
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
-      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
     type: json
     data: |-
       {
-        "title": "TestMenuWithItems100",
+        "title": "createMenuWithItems Test",
         "menuItemList": [
           {
             "name": "Test Pizza",

@@ -5,10 +5,11 @@ info:
 
 http:
   method: PUT
-  url: "{{url}}/api/restaurants/1/openingTimes"
+  url: "{{url}}/api/restaurants/4/openingTimes"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:

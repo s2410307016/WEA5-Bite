@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{url}}/api/restaurants/1/deliveryTerms/8"
+  url: "{{url}}/api/restaurants/4/deliveryTerms/6"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
@@ -15,9 +15,9 @@ http:
     type: json
     data: |2-
         {
-          "deliveryCosts": 9.00,
-          "minimumValue": 25.00,
-          "maxDistanceInKm": 25.00
+          "deliveryCosts": 99.00,
+          "minimumValue": 20.00,
+          "maxDistanceInKm": 55.00
         }
   auth: inherit
 

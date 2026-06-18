@@ -5,7 +5,12 @@ info:
 
 http:
   method: GET
-  url: "{{url}}/api/restaurants/1/menus/1/menuItems/1/ingredients/1"
+  url: "{{url}}/api/restaurants/4/menus/7/menuItems/52/ingredients/55"
+  headers:
+    - name: X-Api-Key
+      value: "{{Restaurant1-ApiKey}}"
+    - name: X-Api-Key
+      value: "{{Test-ApiKey}}"
   auth: inherit
 
 settings:

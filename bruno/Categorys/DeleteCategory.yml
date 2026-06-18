@@ -5,10 +5,11 @@ info:
 
 http:
   method: DELETE
-  url: "{{url}}/api/restaurants/1/categories/10"
+  url: "{{url}}/api/restaurants/4/categories/10"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   auth: inherit
