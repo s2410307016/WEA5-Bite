@@ -3,7 +3,6 @@ using BITE.Core.Entities;
 using BITE.Core.Interfaces;
 using System.Net;
 using Xunit;
-using static BITE.IntegrationTests.FakeWebhookDeliveryDao;
 
 namespace BITE.IntegrationTests;
 
@@ -40,6 +39,9 @@ public class WebhookDeliveryProcessorTests
         Assert.Equal(1, dao.MarkAsSentCalls);
         Assert.Equal(0, dao.MarkAsFailedCalls);
         Assert.Equal(1, dao.LastSentWebhookDeliveryId);
+
+        Assert.NotNull(webhook.SentAt);
+        Assert.Null(webhook.LastError);
     }
 
     [Fact]
@@ -76,13 +78,16 @@ public class WebhookDeliveryProcessorTests
         }
 
         // 6. Durchlauf: darf nichts mehr machen,
-        // weil Attempts jetzt 5 ist
+        // weil Attempts jetzt 5 ist und FindPendingAsync ihn nicht mehr zurückgibt
         await processor.ProcessPendingWebhooksAsync();
 
         // Assert
         Assert.Equal(0, dao.MarkAsSentCalls);
         Assert.Equal(5, dao.MarkAsFailedCalls);
         Assert.Equal(5, webhook.Attempts);
+
+        Assert.Null(webhook.SentAt);
+        Assert.NotNull(webhook.LastError);
     }
 }
 
@@ -99,19 +104,13 @@ public class FakeWebhookDeliveryDao : IWebhookDeliveryDaoAsync
         this.webhooks = webhooks.ToList();
     }
 
-    public Task CreateAsync(WebhookDelivery webhookDelivery)
-    {
-        webhooks.Add(webhookDelivery);
-        return Task.CompletedTask;
-    }
-
     public Task<IEnumerable<WebhookDelivery>> FindPendingAsync(int maxAttempts)
     {
-        var result = webhooks
+        IEnumerable<WebhookDelivery> result = webhooks
             .Where(w => w.SentAt is null)
             .Where(w => w.Attempts < maxAttempts)
             .OrderBy(w => w.CreatedAt)
-            .AsEnumerable();
+            .ToList();
 
         return Task.FromResult(result);
     }
@@ -122,6 +121,7 @@ public class FakeWebhookDeliveryDao : IWebhookDeliveryDaoAsync
         LastSentWebhookDeliveryId = webhookDeliveryId;
 
         var webhook = webhooks.Single(w => w.Id == webhookDeliveryId);
+
         webhook.SentAt = DateTime.UtcNow;
         webhook.LastError = null;
 
@@ -133,6 +133,7 @@ public class FakeWebhookDeliveryDao : IWebhookDeliveryDaoAsync
         MarkAsFailedCalls++;
 
         var webhook = webhooks.Single(w => w.Id == webhookDeliveryId);
+
         webhook.Attempts++;
         webhook.LastError = errorMessage;
 
