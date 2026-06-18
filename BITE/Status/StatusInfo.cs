@@ -187,6 +187,16 @@ namespace BITE.Api.Status
             };
         }
 
+        public static ProblemDetails InvalidMenuItem(string? detail = null)
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid menu item",
+                Detail = detail ?? "The menu item is invalid.",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
         public static ProblemDetails InvalidToken()
         {
             return new ProblemDetails

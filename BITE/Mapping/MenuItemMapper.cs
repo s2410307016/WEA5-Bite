@@ -11,9 +11,7 @@ namespace BITE.Api.Mapping
             {
                 Name = dto.Name,
                 Description = dto.Description,
-                Price = dto.Price,
-                Ingredients = dto.Ingredients.ToIngredientList(),
-                Categories = dto.Categories.ToCategoryList()
+                Price = dto.Price
             };
         }
 
@@ -23,9 +21,7 @@ namespace BITE.Api.Mapping
             {
                 Name = dto.Name,
                 Description = dto.Description,
-                Price = dto.Price,
-                Ingredients = dto.Ingredients.ToIngredientList(),
-                Categories = dto.Categories.ToCategoryList()
+                Price = dto.Price
             };
         }
 
