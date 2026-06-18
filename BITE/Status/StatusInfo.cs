@@ -1,5 +1,6 @@
 ﻿using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics.CodeAnalysis;
 
 namespace BITE.Api.Status
 {
@@ -193,6 +194,26 @@ namespace BITE.Api.Status
                 Title = "Invalid menu item",
                 Detail = detail ?? "The menu item is invalid.",
                 Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails InvalidToken()
+        {
+            return new ProblemDetails
+            {
+                Title = "Invalid token.",
+                Detail = $"The provided token is invalid.",
+                Status = StatusCodes.Status400BadRequest
+            };
+        }
+
+        public static ProblemDetails TokenNotFound()
+        {
+            return new ProblemDetails
+            {
+                Title = "Token not found.",
+                Detail = "No order was found for the provided token.",
+                Status = StatusCodes.Status404NotFound
             };
         }
     }

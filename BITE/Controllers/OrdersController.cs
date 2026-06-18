@@ -4,9 +4,7 @@ using BITE.Api.Mapping;
 using BITE.Api.Status;
 using BITE.Application.Enums;
 using BITE.Application.Interfaces;
-using BITE.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.OpenApi;
 using System.ComponentModel.DataAnnotations;
 
 namespace BITE.Api.Controllers
@@ -20,8 +18,9 @@ namespace BITE.Api.Controllers
 
         // GET api/restaurants/{restaurantId}/orders
 
+        [RequireRestaurantApiKey]
         [HttpGet]
-        public async Task<ActionResult<List<OrderForCustomerDto>>> GetAllOrdersAsync(
+        public async Task<ActionResult<List<OrderForRestaurantDto>>> GetAllOrdersAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId)
         {
             var result = await logic.FindOrdersByRestaurantIdAsync(restaurantId);
@@ -36,8 +35,9 @@ namespace BITE.Api.Controllers
 
         // GET api/restaurants/{restaurantId}/orders/{orderId}
 
+        [RequireRestaurantApiKey]
         [HttpGet("{orderId:int}", Name = "GetOrderByIdAsync")]
-        public async Task<ActionResult<OrderForCustomerDto>> GetOrderByIdAsync(
+        public async Task<ActionResult<OrderForRestaurantDto>> GetOrderByIdAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromRoute, Range(1, int.MaxValue)] int orderId)
         {
@@ -52,7 +52,22 @@ namespace BITE.Api.Controllers
             };
         }
 
-        // POST api/restaurants/{restaurantId}/orders/{orderId}
+        [HttpGet("/api/orders/status/{token}", Name = "GetOrderByTokenAsync")]
+        public async Task<ActionResult<OrderForCustomerDto>> GetOrderByTokenAsync(
+            [FromRoute, Required, StringLength(43, MinimumLength = 43)] string token)
+        {
+            var result = await logic.FindOrderByTokenAsync(token);
+
+            return result.Status switch
+            {
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidToken()),
+                LogicStatus.NotFound     => NotFound(StatusInfo.TokenNotFound()),
+                LogicStatus.Success      => Ok(result.Value!.ToOrderForCustomerDto()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
+        // POST api/restaurants/{restaurantId}/orders
 
         [HttpPost]
         public async Task<ActionResult<OrderForCustomerDto>> CreateOrderAsync(
@@ -67,13 +82,12 @@ namespace BITE.Api.Controllers
                 LogicStatus.InvalidInput  => BadRequest(StatusInfo.InvalidOrder(result.ErrorMessage)),
                 LogicStatus.NotFound      => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
                 LogicStatus.Success       => CreatedAtRoute(
-                                              routeName: "GetOrderByIdAsync",
+                                              routeName: "GetOrderByTokenAsync",
                                               routeValues: new
                                               {
-                                                  restaurantId,
-                                                  orderId = result.Value!.Id
+                                                  token = result.Value!.CustomerOrderToken
                                               },
-                                              value: result.Value!.ToOrderForRestaurantDto()),
+                                              value: result.Value!.ToOrderForCustomerDto()),
                                         _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
@@ -111,9 +125,10 @@ namespace BITE.Api.Controllers
 
             return result.Status switch
             {
-                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOrderStatus(token)),
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
-                LogicStatus.Success => NoContent(),
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidToken()),
+                LogicStatus.NotFound     => NotFound(StatusInfo.TokenNotFound()),
+                LogicStatus.Conflict     => Conflict(StatusInfo.InvalidToken()),
+                LogicStatus.Success      => NoContent(),
                 _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }

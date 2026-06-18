@@ -11,10 +11,10 @@ namespace BITE.Application.Services
     {
         public async Task<LogicResultGeneric<List<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId)
         {
-            //if (restaurantId <= 0)
-            //{
-            //    return LogicResultGeneric<List<Order>>.InvalidInput($"Restaurant ID must be greater than zero.");
-            //}
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<List<Order>>.InvalidInput($"Restaurant ID must be greater than zero.");
+            }
 
             var orders = await orderDao.FindByRestaurantIdAsync(restaurantId);
 
@@ -23,15 +23,15 @@ namespace BITE.Application.Services
 
         public async Task<LogicResultGeneric<Order>> FindOrderByIdAsync(int restaurantId, int orderId)
         {
-            //if (restaurantId <= 0)
-            //{
-            //    return LogicResultGeneric<Order>.InvalidInput($"Restaurant ID must be greater than zero.");
-            //}
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput($"Restaurant ID must be greater than zero.");
+            }
 
-            //if (orderId <= 0)
-            //{
-            //    return LogicResultGeneric<Order>.InvalidInput("Order ID must be greater than zero.");
-            //}
+            if (orderId <= 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Order ID must be greater than zero.");
+            }
 
             var order = await orderDao.FindByIdAsync(restaurantId, orderId);
 
@@ -42,13 +42,29 @@ namespace BITE.Application.Services
 
             return LogicResultGeneric<Order>.Success(order);
         }
+        public async Task<LogicResultGeneric<Order>> FindOrderByTokenAsync(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token) || token.Length != 43)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Invalid token.");
+            }
+
+            var existingOrder = await orderDao.FindByTokenAsync(token);
+
+            if (existingOrder is null)
+            {
+                return LogicResultGeneric<Order>.NotFound("Order not found.");
+            }
+
+            return LogicResultGeneric<Order>.Success(existingOrder);
+        }
 
         public async Task<LogicResultGeneric<Order>> CreateOrderAsync(int restaurantId, Order order)
         {
-            //if (restaurantId <= 0)
-            //{
-            //    return LogicResultGeneric<Order>.InvalidInput("Restaurant ID must be greater than zero.");
-            //}
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant ID must be greater than zero.");
+            }
 
             if (order is null)
             {
@@ -157,7 +173,7 @@ namespace BITE.Application.Services
 
             order.TotalPrice = itemsTotal + matchingDeliveryTerm.DeliveryCosts;
 
-            generateOrderStatusTokens(order);
+            GenerateOrderStatusTokens(order);
 
             var createdOrder = await orderDao.CreateAsync(order);
 
@@ -176,15 +192,15 @@ namespace BITE.Application.Services
 
         public async Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus orderStatus)
         {
-            //if (restaurantId <= 0)
-            //{
-            //    return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
-            //}
-            
-            //if (orderId <= 0)
-            //{
-            //    return LogicResult.InvalidInput("Order ID must be greater than zero.");
-            //}
+            if (restaurantId <= 0)
+            {
+                return LogicResult.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            if (orderId <= 0)
+            {
+                return LogicResult.InvalidInput("Order ID must be greater than zero.");
+            }
 
             if (!Enum.IsDefined(typeof(OrderStatus), orderStatus))
             {
@@ -207,7 +223,6 @@ namespace BITE.Application.Services
 
             return LogicResult.Success();
         }
-
 
         public async Task<LogicResult> UpdateOrderStatusViaTokenAsync(int restaurantId, int orderId, string token)
         {
@@ -278,23 +293,25 @@ namespace BITE.Application.Services
             return LogicResult.Success();
         }
 
-        private void generateOrderStatusTokens(Order order)
+        #region Helpermethods
+        private void GenerateOrderStatusTokens(Order order)
         {
             var values = Enum.GetValues<OrderStatus>();
+            var now = DateTime.UtcNow;
             for (int i = 0; i < 6; i++)
             {
                 order.OrderStatusTokens.Add(new OrderStatusToken
                 {
-                    Token = generateToken(),
+                    Token = GenerateToken(),
                     TargetStatus = values[i + 1],
-                    ExpiresAt = DateTime.UtcNow.AddDays(2),
-                    CreatedAt = DateTime.UtcNow
+                    ExpiresAt = now.AddDays(2),
+                    CreatedAt = now
                 });
             }
-            order.CustomerOrderToken = generateToken();
+            order.CustomerOrderToken = GenerateToken();
         }
 
-        private static string generateToken()
+        private static string GenerateToken()
         {
             byte[] bytes = RandomNumberGenerator.GetBytes(32);
             return Convert.ToBase64String(bytes)
@@ -302,7 +319,6 @@ namespace BITE.Application.Services
                 .Replace("/", "_")
                 .Replace("=", "");
         }
-
 
         private static string CreateWebhookPayload(Order order)
         {
@@ -352,5 +368,6 @@ namespace BITE.Application.Services
             return System.Text.Json.JsonSerializer.Serialize(payload);
         }
 
+        #endregion Helpermethods
     }
 }
