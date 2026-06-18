@@ -13,9 +13,9 @@ http:
     type: json
     data: |2-
         {
-          "name": "Test Create",
+          "name": "Test Create2",
           "phone": "0190666666",
-          "email": "create@test.at",
+          "email": "create@test.aat",
           "webhookUrl": "CreateTestWebhooktest",
           "imageUrl": "CreateTestImageUrltest",
           "address": {
@@ -25,7 +25,7 @@ http:
             "city": "Enns",
             "postalCode": "4470",
             "coordinates": {
-              "latitude": 30.250000,
+              "latitude": 69.86,
               "longitude": 70.990000
             }
           }

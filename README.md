@@ -116,9 +116,19 @@ Geplanter Ablauf:
 getAllRestaurants
 -> createRestaurant
 -> updateRestaurant
+-> getRestaurantById -->later getNearbyRestaurants
 -> getAllMenus
+1) mit Pitzi flitzi
+2) mit 4er Restaurant -> leere liste zeigen
 -> createMenuWithItems
+1) für Restaurant 4 --> unauthorized herzeigen
+2) für Restaurant 1 --> jetzt funktionierts -> ID is 6
+->GetMenuById -> ID = 6
+-> createMenuWithItems
+1) für Restaurant 4 --> zeigen: nicht mehr unauthorized
    -> createMenu
+
+
    -> updateMenu
 -> updateMenuTitle
 -> getAllCategories

@@ -9,6 +9,9 @@ http:
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+    - name: X-Api-Key
+      value: "{{Test-ApiKey}}"
+      disabled: true
   body:
     type: json
     data: |-

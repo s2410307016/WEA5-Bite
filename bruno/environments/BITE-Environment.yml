@@ -8,3 +8,5 @@ variables:
     value: bite_hubers_salat_test
   - name: Restaurant3-ApiKey
     value: bite_restaurant_max_test
+  - name: Test-ApiKey
+    value: bite_UpNNLbMlvBG+9+1PlXmzv4sqeI31tFVA0vP4Wfh0rFo=
