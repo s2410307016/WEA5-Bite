@@ -54,6 +54,8 @@ Ein Beispiel ist `CoordinatesEntityTests`, wo die Validierung der Koordinaten ge
 
 ## 1. Für welches Datenmodell haben Sie sich entschieden?
 
+![ER-Diagramm](images/ER-Diagramm.png)
+
 ### Menus, MenuItems, Ingredients und Categories
 
 Jedes Restaurant führt seine eigenen Categories. Diese funktionieren wie Tags und können MenuItems zugeordnet werden. Categories können daher auch eigenständig existieren.
