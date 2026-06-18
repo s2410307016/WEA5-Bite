@@ -8,9 +8,9 @@ VALUES
 -- Address
 INSERT INTO dbo.Address (RestaurantId, Country, Street, StreetNumber, City, PostalCode, Latitude, Longitude)
 VALUES
-    (1, 'Austria', N'Schnellstraße', '10', 'Enns', 4470, 69.420000, 67.670000),
-    (2, 'Austria', N'Nebenstraße', '60', 'Enns', 4470, 10.100000, 35.350000),
-    (3, 'Austria', N'Maximilian-Gut-Straße', '1', 'Linz', 4020, 30.010000, 51.600000);
+    (1, 'Austria', N'Schnellstraße', '10', 'Enns', "4470", 69.420000, 67.670000),
+    (2, 'Austria', N'Nebenstraße', '60', 'Enns', "4470", 10.100000, 35.350000),
+    (3, 'Austria', N'Maximilian-Gut-Straße', '1', 'Linz', "4020", 30.010000, 51.600000);
 
 -- Menu
 INSERT INTO dbo.Menu (Title, RestaurantId)
@@ -279,11 +279,13 @@ INSERT INTO dbo.Orders (
     Email,
     Note,
     RestaurantId,
+	CustomerOrderToken
 )
+
 VALUES
-    (0, 25.09, '06601234567', 'max@test.at', N'Bitte ohne Zwiebeln', 1),
-    (1, 12.50, '06761234567', 'anna@test.at', NULL, 2),
-    (2, 45.80, '06801234567', 'lukas@test.at', N'Lieferung schnell bitte', 3);
+    (0, 25.09, '06601234567', 'max@test.at', N'Bitte ohne Zwiebeln', 1, "WmJ8dNZWdRXiZ5kgWAGc01-lckP3ZRPoD0DgRAA4mfI"),
+    (1, 12.50, '06761234567', 'anna@test.at', NULL, 2,  "x_KBFhBEXB74FgkEkLp7bWCDg7RV_UlTUKgYRYf9kEU"),
+    (2, 45.80, '06801234567', 'lukas@test.at', N'Lieferung schnell bitte', 3, "OGV46ZxU7yWUBxK23M6qL0xM9uMZFBaAKf2WVlVF-wE");
 
 -- DeliveryAddress
 INSERT INTO dbo.DeliveryAddress (
