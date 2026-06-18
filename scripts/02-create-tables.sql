@@ -127,7 +127,7 @@ CREATE TABLE Orders (
         CHECK (OrderStatus BETWEEN 0 AND 7),
 
     CONSTRAINT CK_Orders_TotalPrice
-        CHECK (TotalPrice >= 0),
+        CHECK (TotalPrice >= 0)
 );
 GO
 
@@ -277,6 +277,8 @@ CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
 
     CONSTRAINT FK_WebhookDelivery_Restaurant
         FOREIGN KEY (RestaurantId)
-        REFERENCES Restaurant(Id)
+        REFERENCES Restaurant(Id),
+
+    CONSTRAINT UQ_WebhookDelivery_OrderId UNIQUE (OrderId)
 );
 GO
