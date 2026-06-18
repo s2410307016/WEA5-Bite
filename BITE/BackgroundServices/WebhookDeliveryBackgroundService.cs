@@ -9,14 +9,32 @@ public class WebhookDeliveryBackgroundService(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            using var scope = serviceScopeFactory.CreateScope();
+            try
+            {
+                using var scope = serviceScopeFactory.CreateScope();
 
-            var processor = scope.ServiceProvider
-                .GetRequiredService<WebhookDeliveryProcessor>();
+                var processor = scope.ServiceProvider
+                    .GetRequiredService<WebhookDeliveryProcessor>();
 
-            await processor.ProcessPendingWebhooksAsync(stoppingToken);
+                await processor.ProcessPendingWebhooksAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                // normales Beenden der Anwendung
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Webhook background service error: {ex.Message}");
+            }
 
-            await Task.Delay(Delay, stoppingToken);
+            try
+            {
+                await Task.Delay(Delay, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // normales Beenden der Anwendung
+            }
         }
     }
 }
