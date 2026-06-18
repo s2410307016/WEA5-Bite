@@ -105,18 +105,3 @@ namespace BITE.Infrastructure.Dal.Ado
         }
     }
 }
-
-//public async Task<Ingredient?> FindByIdAsync(int id)
-//{
-//    const string sql = """
-//        select Id, MenuItemId, Name
-//        from Ingredient
-//        where Id = @Id
-//        """;
-
-//    return await template.QuerySingleAsync(
-//        sql,
-//        MapIngredientToRow,
-//        new QueryParameter("@Id", id)
-//    );
-//}

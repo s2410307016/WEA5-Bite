@@ -293,68 +293,6 @@ namespace BITE.Infrastructure.Dal.Ado
             return restaurant;
         }
 
-        //public async Task<Restaurant?> FindByEmailAsync(string email)
-        //{
-        //    const string sql = """
-        //        select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
-        //        from Restaurant
-        //        where Email = @Email
-        //        """;
-
-        //    Restaurant? restaurant = await template.QuerySingleAsync(
-        //        sql,
-        //        MapRestaurantToRow,
-        //        new QueryParameter("@Email", email)
-        //    );
-
-        //    if (restaurant is null)
-        //    {
-        //        return null;
-        //    }
-
-        //    Address? address = await FindAddressByRestaurantIdAsync(restaurant.Id);
-
-        //    if (address is null)
-        //    {
-        //        return null;
-        //    }
-
-        //    restaurant.Address = address;
-
-        //    return restaurant;
-        //}
-
-        //public async Task<Restaurant?> FindByApiKeyHashAsync(string apiKeyHash)
-        //{
-        //    const string sql = """
-        //        select Id, Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl
-        //        from Restaurant
-        //        where ApiKeyHash = @ApiKeyHash
-        //        """;
-
-        //    Restaurant? restaurant = await template.QuerySingleAsync(
-        //        sql,
-        //        MapRestaurantToRow,
-        //        new QueryParameter("@ApiKeyHash", apiKeyHash)
-        //    );
-
-        //    if (restaurant is null)
-        //    {
-        //        return null;
-        //    }
-
-        //    Address? address = await FindAddressByRestaurantIdAsync(restaurant.Id);
-
-        //    if (address is null)
-        //    {
-        //        return null;
-        //    }
-
-        //    restaurant.Address = address;
-
-        //    return restaurant;
-        //}
-
         public async Task<bool> UpdateAsync(Restaurant restaurant)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();

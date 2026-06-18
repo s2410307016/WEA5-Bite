@@ -17,5 +17,3 @@ namespace BITE.Infrastructure.Interfaces
         Task<bool> DeleteAsync(int restaurantId, int menuId);
     }
 }
-
-        //Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items);

@@ -88,7 +88,6 @@ namespace BITE.Api.Mapping
             };
         }
 
-        // BATCH OPERATION ONLY FOR RESTAURANT. CLIENT WON'T BE ABLE TO ACCESS GETALL ENDPOINT
         public static List<OrderForRestaurantDto> ToOrderForRestaurantDtoList(this IEnumerable<Order> orders)
         {
             return  orders.Select(o => o.ToOrderForRestaurantDto()).ToList();

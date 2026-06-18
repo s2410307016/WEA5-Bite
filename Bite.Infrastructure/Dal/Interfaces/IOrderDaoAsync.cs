@@ -14,13 +14,5 @@ namespace BITE.Infrastructure.Interfaces
         Task<Order> CreateAsync(Restaurant restaurant, Order order);
         Task<bool> UpdateOrderStatusAsync(int orderId, OrderStatus orderStatus);
         Task<bool> UpdateOrderStatusViaTokenAsync(int orderId, OrderStatus targetStatus, IEnumerable<OrderStatusToken> tokenList);
-
-
-
-        //Task<IEnumerable<Order>> FindAllAsync();
-        //Task<IEnumerable<Order>> FindByOrderStatusAsync(OrderStatus orderStatus);
-        //Task<IEnumerable<Order>> FindByOrderStatusAsyncWithItemsAsync(OrderStatus orderStatus);
-        //Task<IEnumerable<Order>> FindByRestaurantIdAndOrderStatusWithItemsAsync(int restaurantId, OrderStatus orderStatus);
-        //Task<bool> DeleteAsync(int id);
     }
 }

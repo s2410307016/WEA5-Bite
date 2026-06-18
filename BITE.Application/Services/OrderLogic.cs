@@ -177,16 +177,6 @@ namespace BITE.Application.Services
 
             var createdOrder = await orderDao.CreateAsync(restaurant, order);
 
-            //string payload = CreateWebhookPayload(createdOrder);
-
-            //await webhookDeliveryDao.CreateAsync(new WebhookDelivery
-            //{
-            //    OrderId = createdOrder.Id,
-            //    RestaurantId = createdOrder.RestaurantId,
-            //    WebhookUrl = restaurant.WebhookUrl,
-            //    Payload = payload
-            //});
-
             return LogicResultGeneric<Order>.Success(createdOrder);
         }
 
@@ -434,51 +424,3 @@ namespace BITE.Application.Services
         #endregion Helpermethods
     }
 }
-
-//private static string CreateWebhookPayload(Order order)
-//{
-//    //if (order.DeliveryAddress is null)
-//    //{
-//    //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
-//    //}
-
-//    //if (order.DeliveryAddress.Coordinates is null)
-//    //{
-//    //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
-//    //}
-
-//    var payload = new
-//    {
-//        orderId = order.Id,
-//        restaurantId = order.RestaurantId,
-//        items = order.Items.Select(i => new
-//        {
-//            menuItemId = i.MenuItemId,
-//            quantity = i.Quantity,
-//            price = i.Price
-//        }),
-//        deliveryAddress = new
-//        {
-//            street = order.DeliveryAddress!.Street,
-//            streetNumber = order.DeliveryAddress.StreetNumber,
-//            city = order.DeliveryAddress.City,
-//            postalCode = order.DeliveryAddress.PostalCode,
-//            country = order.DeliveryAddress.Country,
-//            latitude = order.DeliveryAddress.Coordinates.Latitude,
-//            longitude = order.DeliveryAddress.Coordinates.Longitude
-//        },
-//        note = order.Note,
-//        totalPrice = order.TotalPrice,
-
-//        tokens = order.OrderStatusTokens.Select(t => new
-//        {
-//            targetStatus = t.TargetStatus.ToString(),
-//            token = t.Token,
-//            expiresAt = t.ExpiresAt,
-//            createdAt = t.CreatedAt,
-//            usedAt = t.UsedAt
-//        })
-//    };
-
-//    return System.Text.Json.JsonSerializer.Serialize(payload);
-//}

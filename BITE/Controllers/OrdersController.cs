@@ -103,16 +103,9 @@ namespace BITE.Api.Controllers
             return result.Status switch
             {
                 LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOrder(result.ErrorMessage)),
-                LogicStatus.NotFound => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
-                //LogicStatus.Success => CreatedAtRoute(
-                //                              routeName: "GetOrderByTokenAsync",
-                //                              routeValues: new
-                //                              {
-                //                                  token = result.Value!.CustomerOrderToken
-                //                              },
-                //                              value: result.Value!.ToOrderForCustomerDto()),
-                LogicStatus.Success => Ok(result.Value!.ToOrderForCustomerDto()),
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                LogicStatus.Success      => Ok(result.Value!.ToOrderForCustomerDto()),
+                                       _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
 

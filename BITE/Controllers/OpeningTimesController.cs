@@ -28,25 +28,6 @@ public class OpeningTimesController(IOpeningTimesLogic logic) : ControllerBase
         return Ok(openingTimes.ToOpeningTimesDtoEnumeration());
     }
 
-    //// GET /api/restaurants/{restaurantId}/openingTimes/{openingTimesId}
-
-    //[HttpGet("{openingTimesId:int}")]
-    //public async Task<ActionResult<OpeningTimesDto>> GetOpeningTimeByIdAsync(
-    //    [FromRoute] int restaurantId,
-    //    [FromRoute] int openingTimesId)
-    //{
-    //    var openingTime = await logic.GetOpeningTimeByIdAsync(
-    //        restaurantId,
-    //        openingTimesId);
-
-    //    if (openingTime is null)
-    //    {
-    //        return NotFound(StatusInfo.InvalidOpeningTimesId(openingTimesId));
-    //    }
-
-    //    return Ok(openingTime.ToOpeningTimesDto());
-    //}
-
     // POST /api/restaurants/{restaurantId}/openingTimes
 
     [RequireRestaurantApiKey]

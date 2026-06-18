@@ -37,10 +37,5 @@ namespace BITE.Api.Mapping
         {
             return menus.Select(m => m.ToMenuDto()).ToList();
         }
-
-        //public static List<Menu> ToMenuList(this IEnumerable<MenuDto> dtos)
-        //{
-        //    return dtos.Select(d => d.ToMenu()).ToList();
-        //}
     }
 }
