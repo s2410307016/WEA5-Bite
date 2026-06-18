@@ -1,99 +1,267 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/BfRaPdoe)
 
-# Project Structure
+# Projektstruktur
 
 ## BITE.Api
-Contains controllers (currently just RestaurauntController.cs) and main Program.cs
-ad. RestaurantController: We're currently passing a RestaurantDao to the user. We only did this to check if our code works. We still need to implement DTOs to pass instead.
+
+`BITE.Api` enthält die Web-API-Schicht des Projekts. Dazu gehören `Program.cs`, die Controller, DTOs, Mapper, Filter, Status-Informationen und die BackgroundServices.
+
+## BITE.Application
+
+`BITE.Application` enthält die Geschäftslogik der Anwendung.
+
+Die API ruft die Application-Services auf. Diese prüfen Eingaben, koordinieren DAO-Aufrufe und entscheiden, welches Ergebnis an die API zurückgegeben wird.
 
 ## BITE.Core
-Contains all domain classes (entities), interfaces, and enums used by the app
+
+`BITE.Core` enthält die zentralen Domain-Klassen und Enums des Projekts.
 
 ## BITE.Infrastructure
-Contains classes of the data access layer.
-- Ado: contains Data Access Objects
-- Common: contains classes needed by the whole data access layer
-- InMemory (leftover): contains the first implementation of our SimpleRestaurant.
+
+`BITE.Infrastructure` enthält die Datenzugriffsschicht -> Ist zuständig für Kommunikation mit der Datenbank. Implementiert die DAO-Klassen.
 
 ## BITE.IntegrationTests
-Contains IntegrationTests.
-We decided against writing tests for AdoTemplate, since the functionality is used by all AdoXYZDao classes anyways.
+
+`BITE.IntegrationTests` enthält Tests, die mehrere Schichten gemeinsam prüfen.
+
+Dazu gehören Controller-Tests, DAO-Tests und Webhook-Tests.
+
+Beispiele:
+
+- `OpeningTimesControllerTests`
+- `OrdersControllerTests`
+- `RestaurantControllerTests`
+- `WebhookDeliveryProcessorTests`
+
+Wir haben uns gegen eigene Tests für `AdoTemplate` entschieden, weil dessen Funktionalität ohnehin durch die ADO-DAO-Klassen indirekt mitgetestet wird.
+
+---
 
 ## BITE.UnitTests
-Contains UnitTests
 
-### Domain Classes
+`BITE.UnitTests` enthält Tests für kleinere, isolierte Bestandteile des Projekts.
 
-![ER-Diagram](er-diagram.drawio.png)
+Beispiele:
 
-#### AddressSnapshot
-- needed for orders: stays the same, even when an Address is changed
+- Tests für Controllerlogik
+- Tests für Core-Entities
+- Tests für Infrastructure-Komponenten
 
-#### Address
-At the moment Address has an ID, AddressSnapshot doesn't. We need to add Snapshot to Order somehow, though. 
-So, do we need a foreign key from AddressSnapshot to Order. Address does have a RestaurantId. But, if we want to use Address as superclass for DeliveryAddress and RestaurantAddress, we need to come up with some kind of mechanism.
-Idea:
--Superclass Address -> implement sublasses: RestaurantAddress and DeliveryAddress
--implement one Snapshot each
-open question: does AddressSnapshot need Coordinates?
-
-#### Category
-MenuItems receive one or more Categories. These can be used to group/filter MenuItems.
-Examples: vegetarian, vegan, starter, main dish, dessert
-
-#### Coordinates
-Adress objects hold a Coordinates object that contains values for lattitude and longitude.
-These values are validated.
-We have yet to figure out how coordinates will be used to calculate distance.
-
-#### Customer
-We try to keep storage of personal data as minimal as possible.
-For now we leave this as is. Will probably change later.
-
-#### DeliveryTerms
-A Restaurant has a List<DeliveryTerms> (sorted asc by MaxDistanceInKm).
-When Client enters a DeliveryAddress, we iterate over the list and check if distance from RestaurantAddress to DeliveryAddress is higher than current element's MaxDistanceInKm. If so -> next element. If the distance is higher than the highest MaxDistanceInKm -> the Restaurant doesn't deliver to that DeliveryAddress
-This means that the client needs to enter the DeliveryAddress in order for us to be able to only show available Restaurants
-
-DeliveryTerms.DeliveryCost: cost for delivery for that distance category (<= MaxDistanceInKm) -> final cost will be calculated in the app for each order.
-DeliveryTerms.MinimumValue: the min. value of an order for this distance category
+Ein Beispiel ist `CoordinatesEntityTests`, wo die Validierung der Koordinaten geprüft wird.
 
 
-#### Ingredient
-Ingredients can be added to MenuItems.
-They hold a reference to a specific MenuItem, so one Ingredient can only belong to one MenuItem.
-The Name is required.
+# Beantwortung der Fragen
 
-#### Menu
-A Restaurant has a List<Menu>.
-RestaurantAdmins can create different Menus and add menuItems to them.
-This way, a RestaurantAdmin can choose which Menu is available when. -> mechanism for this is not yet implemented
-RestaurantAdmins could also place a reduction on all items on one Menu -> mechanism for this is not yet implemented
-Menu's have a title (i.e. "breakfast menu")
-A menu has a List<MenuItem>.
+## 1. Für welches Datenmodell haben Sie sich entschieden?
 
-#### MenuItem
-A MenuItem can be used by one or more Menus.
-If we want one MenuItem to be usable by multiple menus, we probably need a List<Menu> instead of MenuId.
+### Menus, MenuItems, Ingredients und Categories
 
-MenuItems have a Name, an optional Description and a Price.
-MenuItems also have a List<Ingredient> and a List<Category>.
+Jedes Restaurant führt seine eigenen Categories. Diese funktionieren wie Tags und können MenuItems zugeordnet werden. Categories können daher auch eigenständig existieren.
 
-#### OpeningTime
-Restaurants have a List<OpeningTime>.
-OpeningTime can be attributed to a certain day of the week via DayOfWeek.
-There can be more than one OpeningTime attributed to the same DayOfWeek to account for breaks during the day.
-Later in the UI this might be a mechanism where the RestaurantAdmin can add new OpeningTime elements via a "plus"-button.
+MenuItems werden einem Restaurant zugeordnet, damit ein Kunde bei einem Restaurant nur jene MenuItems bestellen kann, die auch tatsächlich zu diesem Restaurant gehören.
 
-If there is no OpeningTime element for a given DayOfWeek, we display something like "Ruhetag"
+MenuItems können nicht ohne ein Menu existieren. Jedes Menu hat also seine eigenen MenuItems. Das führt allerdings zu Duplikaten, wenn ein MenuItem in mehreren Menus vorkommen soll.
 
-OpeningTime.Open: When the Restaurant opens
-OpeningTime.Close: When the Restaurant closes
-^^^^^these need to be validated, so that Close can't be before Open
+Wir haben uns ursprünglich dafür entschieden, weil wir dachten, dass dadurch das Löschen von MenuItems bzw. Menus einfacher wird. Rückblickend wäre es besser gewesen, wenn wir auch MenuItems von Menus entkoppelt hätten, ähnlich wie bei Categories. Dasselbe gilt für Ingredients, die wir ebenfalls fix mit MenuItems verheiratet haben.
 
-OpeningTime.Date: If this value is set, that means that all other OpeningTime objects for this date will be ignored.
---> will be used for special opening times (i.e. holidays, winter break, vacation, etc.)
+### OpeningTimes
 
-#### User
-We're not yet sure how to manage users.
-What we have so far is our first draft.
+Ein Restaurant kann für jeden Wochentag mehrere OpeningTimes erstellen. Dadurch lassen sich z. B. Mittagspausen abbilden.
+
+Zusätzlich können Restaurants Special Opening Times festlegen. Diese sind daran erkennbar, dass das Datumsfeld gesetzt ist. Außerdem gibt es ein Boolean-Feld `IsClosed`. Dadurch lassen sich spezielle Öffnungszeiten, wie verkürzte Öffnungszeiten an Feiertagen oder Abwesenheiten während des Betriebsurlaubs, abbilden.
+
+Sobald das Datumsfeld gesetzt ist, übertrumpft dieser Datensatz die regulären Öffnungszeiten.
+
+### DeliveryTerms
+
+Ein Restaurant kann mehrere DeliveryTerms für unterschiedlich große Lieferumkreise angeben. Jeder Lieferumkreis besitzt eine `MaxDistance` und die dazugehörigen Lieferkosten.
+
+Liegt die Lieferadresse außerhalb der äußersten `MaxDistance`, wird dorthin nicht geliefert.
+
+### OrderItems
+
+OrderItems referenzieren immer ein MenuItem und enthalten zusätzlich eine Quantity, um den Preis zu bestimmen.
+
+Die Referenz auf MenuItems erfolgt über deren Id. Diese ist nullable, damit MenuItems gelöscht werden können, ohne dass bestehende OrderItems gelöscht werden oder das Löschen verhindern.
+
+### OrderStatusToken
+
+Wir wollten einfach nur mitteilen, dass das ziemlich cool zu implementieren war ;-)
+
+Tokens werden nicht gehashed. Stattdessen wird ein zufälliger String generiert. Hashing wird dadurch überflüssig.
+
+### Customers
+
+Die Abwesenheit einer Customer-Klasse ist Absicht.
+
+Wir dachten uns zu Beginn, dass wir eine super coole App schreiben, bei der so wenige Daten wie möglich gesammelt werden. Damit wollten wir die große Zielgruppe der privacy-affinen Menschen ansprechen.
+
+Heute sammelt ja jeder immer überall Daten. NUR NICHT WIR! Das wird auch unser Slogan.
+
+### WebhookDelivery
+
+Für WebhookDelivery wurde eine eigene Tabelle in der Datenbank angelegt. Beim Erstellen einer Order wird dort ein Eintrag zur Bestellung hinterlegt.
+
+Zusätzlich speichern wir Daten zur Überprüfung, ob die Benachrichtigung über eine eingegangene Bestellung tatsächlich an die angegebene URL geschickt wurde. Das geschieht über einen BackgroundService, der ähnlich wie ein Singleton läuft und alle 30 Sekunden prüft, ob neue Einträge vorhanden sind oder ob noch nicht gesendete Einträge verarbeitet werden müssen.
+
+---
+
+## 2. Workflow auf Request-Ebene
+
+Der Workflow wird anhand eines durchgängigen Beispiels dokumentiert, von der Registrierung eines Restaurants bis zur Abfrage des Bestellstatus.
+
+Geplanter Ablauf:
+
+```text
+getAllRestaurants
+-> createRestaurant
+-> updateRestaurant
+-> getAllMenus
+-> createMenuWithItems
+   -> createMenu
+   -> updateMenu
+-> updateMenuTitle
+-> getAllCategories
+-> createCategory
+-> replaceCategoriesForMenuItemAsync
+-> getAllIngredients
+-> createIngredient
+-> updateIngredient
+-> getAllOpeningTimes
+-> createOpeningTimes
+-> updateOpeningTimes
+-> createSpecialOpeningTimes
+-> getEffectiveOpeningTime
+-> getAllDeliveryTerms
+-> createDeliveryTerms
+-> updateDeliveryTerms
+-> getAllOrders
+-> createOrder
+-> Webhook checken
+-> updateOrderStatusViaToken
+-> updateOrderStatus
+-> getOrderByToken
+```
+
+Zusätzlich sollen Löschvorgänge getestet werden:
+
+```text
+delete Ingredients
+delete Category
+delete Menu
+-> verschwinden dann die MenuItems?
+-> zeigen, dass MenuItemId bei Orders NULL geworden ist
+
+delete Restaurant
+-> verschwinden dann DeliveryTerms und OpeningTimes?
+-> prüfen, wie es sich mit Orders verhält
+```
+
+---
+
+## 3. Wie stellen Sie sicher, dass manche Requests nur mit einem gültigen API-Key aufgerufen werden können?
+
+Wir haben einen `Microsoft.AspNetCore.Mvc.Filter` angelegt.
+
+Dieser schützt restaurant-spezifische Endpunkte, indem er die `restaurantId` aus der Route und den API-Key aus dem Header `X-Api-Key` liest. Der Request wird nur dann weitergelassen, wenn der API-Key zum jeweiligen Restaurant passt.
+
+Die API-Keys werden beim Erstellen eines Restaurants zufällig generiert. Dem Restaurant wird der API-Key einmalig im Klartext zurückgegeben. In der Datenbank speichern wir nur den SHA256-Hash.
+
+Bei späteren Requests wird der mitgeschickte API-Key erneut gehasht und mit dem gespeicherten Hash des Restaurants verglichen.
+
+---
+
+## 4. Bei welchen Teilen Ihres Systems ist eine korrekte Funktionsweise aus Sicht von BITE am wichtigsten?
+
+### Bestellservice
+
+Am wichtigsten ist, dass Bestellungen mit allen dazugehörigen Datensätzen korrekt in die Tabellen der Datenbank eingetragen werden.
+
+Dafür verwenden wir DAO-Workflows mit Transactions. Zusätzlich haben wir dafür Tests erstellt.
+
+Wichtig ist außerdem die Weiterleitung bzw. Aufteilung der Bestellinformationen an Restaurant und Kunden. Dafür verwenden wir unterschiedliche DTOs. Für Kunden und Restaurant werden unterschiedliche Tokens erstellt, über die die jeweiligen Akteure die Datensätze abrufen können.
+
+Ein weiterer kritischer Punkt ist, dass Tokens korrekt entwertet werden. Wenn ein Token verwendet wurde, muss er in der Datenbank als `Used` gekennzeichnet werden.
+
+---
+
+## 5. Wie stellen Sie sicher, dass die API bei der Berechnung des Gesamtpreises korrekt arbeitet?
+
+Wir stellen das sicher, indem der Gesamtpreis nicht vom Client übernommen, sondern serverseitig in der Application-Logic berechnet wird.
+
+Der Client sendet bei einer Bestellung nur die `MenuItemId` und die `Quantity`. Die API lädt anschließend die aktuellen Menüartikel aus der Datenbank, validiert, ob diese zum angegebenen Restaurant gehören, und verwendet ausschließlich die dort gespeicherten Preise.
+
+OrderItems sind von MenuItems entkoppelt. Vor dem Eintragen in die Datenbank holen wir einmalig die aktuellen Preise der MenuItems und übernehmen diese in die OrderItems. Danach sind die Preise in den OrderItems fixiert. Wenn sich MenuItem-Preise später ändern, betrifft das bestehende Bestellungen nicht mehr. Zukünftige Bestellungen verwenden dann wieder die aktuell eingetragenen Preise.
+
+Für die Berechnung der Lieferkosten wird zusätzlich die Distanz berücksichtigt.
+
+Wir haben Tests geschrieben, die überprüfen, ob sich die Preise ändern, wenn sich die Distanz zwischen Lieferadresse und Restaurantadresse ändert.
+
+---
+
+## 6. Wie stellen Sie sicher, dass alle Bestellungen tatsächlich beim Restaurant ankommen?
+
+Wir speichern jede ausgehende Webhook-Benachrichtigung zuerst persistent in der Tabelle `WebhookDelivery`.
+
+Ein BackgroundService verarbeitet diese Einträge anschließend unabhängig vom eigentlichen Bestell-Request. Wenn die Restaurant-API kurzfristig nicht erreichbar ist, wird der Fehler in `LastError` gespeichert, `Attempts` wird erhöht und der Versand später erneut versucht.
+
+Erst bei erfolgreicher Zustellung wird `SentAt` gesetzt.
+
+Dadurch gehen Bestellungen nicht verloren, wenn die Restaurant-API vorübergehend ausfällt oder die Anwendung neu gestartet wird.
+
+---
+
+## 7. Ein Restaurant behauptet, keine Bestellungen übermittelt zu bekommen. Wie analysieren Sie das Problem?
+
+Zuerst würden wir in der Datenbank prüfen, ob für das Restaurant überhaupt Orders vorhanden sind und ob dazu Einträge in `WebhookDelivery` erstellt wurden.
+
+Danach kontrollieren wir bei den WebhookDelivery-Einträgen die Felder `SentAt`, `Attempts` und `LastError`.
+
+Wenn `SentAt` gesetzt ist, wurde der Webhook erfolgreich versendet. Wenn `SentAt` leer ist und `Attempts` größer als 0 ist, gab es Fehler bei der Versendung. Die Ursache sollte dann in `LastError` stehen.
+
+Außerdem prüfen wir ob die `WebhookUrl` vom Restaurant korrekt ist und ob der BackgroundService läuft.
+
+Falls nötig, könnten wir auch die Payload aus `WebhookDelivery.Payload` kontrollieren und den Webhook noch einmal manuell testen.
+
+---
+
+## 8. Wie haben Sie sichergestellt, dass die Lieferbedingungen möglichst einfach erweiterbar sind?
+
+Wir haben das nicht mit Postleitzahlen, sondern mit Lieferumkreisen gelöst.
+
+Ein Restaurant kann einfach neue Lieferumkreise hinzufügen und die Kosten für bestehende Lieferumkreise ändern.
+
+Die relevanten Stellen im Design sind die DeliveryTerms. Dort werden Mindestwert, maximale Distanz und Lieferkosten pro Restaurant gespeichert.
+
+---
+
+## 9. Skalierbarkeit: Was macht Ihnen am meisten Kopfzerbrechen?
+
+Bei starker Nutzung machen uns vor allem DB-Last, Webhooks und parallele Zugriffe Kopfzerbrechen.
+
+Beim Erstellen einer Bestellung werden mehrere Tabellen in einer Transaction beschrieben. Wenn viele Bestellungen gleichzeitig eingehen, könnten diese vielen Schreibaktionen zur Überlastung führen.
+
+Der BackgroundService für Webhooks könnte auch Probleme machen. Wenn viele Webhooks gleichzeitig verschickt werden müssen oder Restaurant-APIs langsam reagieren, kann sich die Tabelle WebhookDelivery schnell aufstauen.
+Aktuell bearbeitet unser Backgroundservice einen Webhook nach dem anderen. Wie kann man das besser gestalten? Aktuell wartet der Service auch immer 30 Sekunden bevor er neue Webhooks bearbeitet. Dieses Intervall müsste man dann wahrscheinlich noch anpassen. (Reicht ein Backgroundservice aus?)
+
+Zusätzlich müssen parallele Zugriffe sauber behandelt werden. Besonders bei Tokens muss verhindert werden, dass ein Token mehrfach verwendet wird.
+
+## 10. Erfahrungen mit KI-Agenten zur Generierung von Sourcecode
+
+Wir haben mit ChatGPT gearbeitet, nicht mit Codex.
+
+Besonders bei Konzepten, die wir nicht in der Übung durchgemacht haben, war die KI eine große Hilfe. Bei diesen Teilen können wir im Source Code allerdings nicht immer gut beurteilen, ob die vorgeschlagenen Ansätze wirklich gut sind oder ob es bessere Lösungen gegeben hätte.
+
+Ein Problem war, dass der Kontext bei so einem Projekt schnell zu groß wird. Die KI konnte dann oft die Zusammenhänge nicht mehr sauber erkennen.
+
+---
+
+## 11. Was würden Sie anders machen, wenn Sie das Projekt neu anfangen würden?
+
+Wir würden nicht zuerst hunderte ADO-Methoden schreiben, sondern eher von den Controller-Endpunkten ausgehen und daraus ableiten, welche ADO-Methoden wirklich benötigt werden.
+
+Dasselbe gilt für DB-Entities. Wir würden nur jene erstellen und seeden, die für den aktuellen Controller benötigt werden.
+
+Außerdem würden wir von Anfang an GUIDs verwenden und nicht IDs.
+
+Zusätzlich würden wir keine Extra-Ideen umsetzen wollen, wie PaymentMethods, mehrere Adressen pro Restaurant oder Allergene. Stattdessen würden wir die Requirements genauer lesen und nur das umsetzen, wofür man bezahlt wird.
