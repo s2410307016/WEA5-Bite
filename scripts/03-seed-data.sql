@@ -279,16 +279,14 @@ INSERT INTO dbo.Orders (
     Email,
     Note,
     RestaurantId,
-    PaymentMethod,
-    PaymentStatus
 )
 VALUES
-    (0, 25.09, '06601234567', 'max@test.at', N'Bitte ohne Zwiebeln', 1, 0, 0),
-    (1, 12.50, '06761234567', 'anna@test.at', NULL, 2, 1, 1),
-    (2, 45.80, '06801234567', 'lukas@test.at', N'Lieferung schnell bitte', 3, 2, 0);
+    (0, 25.09, '06601234567', 'max@test.at', N'Bitte ohne Zwiebeln', 1),
+    (1, 12.50, '06761234567', 'anna@test.at', NULL, 2),
+    (2, 45.80, '06801234567', 'lukas@test.at', N'Lieferung schnell bitte', 3);
 
--- DeliveryAddressSnapshot
-INSERT INTO dbo.DeliveryAddressSnapshot (
+-- DeliveryAddress
+INSERT INTO dbo.DeliveryAddress (
     OrderId,
     Street,
     StreetNumber,

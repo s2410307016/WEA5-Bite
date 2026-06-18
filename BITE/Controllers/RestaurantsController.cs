@@ -128,7 +128,7 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
 
     [HttpPost("search")]
     public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetNearbyRestaurantsAsync(
-        [FromBody] DeliveryAddressSnapshotForCreateDto dto)
+        [FromBody] DeliveryAddressForCreateDto dto)
     {
         var coordinates = dto.Coordinates.ToCoordinates();
 

@@ -14,15 +14,12 @@ namespace BITE.Api.Mapping
                 Email = dto.Email,
                 Note = dto.Note,
 
-                PaymentMethod = dto.PaymentMethod,
-                PaymentStatus = PaymentStatus.Pending,
-
                 OrderStatus = OrderStatus.Pending,
                 OrderDate = DateTime.UtcNow,
 
                 RestaurantId = restaurantId,
 
-                DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddressSnapshot(orderId: 0),
+                DeliveryAddress = dto.DeliveryAddress.ToDeliveryAddress(orderId: 0),
                 Items = dto.Items.ToOrderItemList(orderId: 0),
 
                 TotalPrice = 0,
@@ -42,7 +39,7 @@ namespace BITE.Api.Mapping
                 Phone = order.Phone,
                 Email = order.Email,
                 Note = order.Note,
-                DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressSnapshotDto()
+                DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressDto()
                     ?? throw new InvalidOperationException("Order delivery address was not loaded."),
                 Items = order.Items.ToOrderItemDtoList(),
                 CustomerOrderToken = order.CustomerOrderToken
@@ -59,7 +56,7 @@ namespace BITE.Api.Mapping
                 Phone = order.Phone,
                 Email = order.Email,
                 Note = order.Note,
-                DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressSnapshotDto()
+                DeliveryAddress = order.DeliveryAddress?.ToDeliveryAddressDto()
                     ?? throw new InvalidOperationException("Order delivery address was not loaded."),
                 Items = order.Items.ToOrderItemDtoList(),
                 OrderStatusTokens = order.OrderStatusTokens.ToOrderStatusTokenForRestaurantDtoList()

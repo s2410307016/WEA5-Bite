@@ -117,8 +117,6 @@ CREATE TABLE Orders (
     Email NVARCHAR(255) NOT NULL,
     Note NVARCHAR(255) NULL,
     RestaurantId INT NOT NULL,
-    PaymentMethod INT NOT NULL,
-    PaymentStatus INT NOT NULL,
 	CustomerOrderToken NVARCHAR(255) NOT NULL UNIQUE,
 
     CONSTRAINT FK_Orders_Restaurant
@@ -130,16 +128,10 @@ CREATE TABLE Orders (
 
     CONSTRAINT CK_Orders_TotalPrice
         CHECK (TotalPrice >= 0),
-
-    CONSTRAINT CK_Orders_PaymentMethod
-        CHECK (PaymentMethod BETWEEN 0 AND 4),
-
-    CONSTRAINT CK_Orders_PaymentStatus
-        CHECK (PaymentStatus BETWEEN 0 AND 2)
 );
 GO
 
-CREATE TABLE DeliveryAddressSnapshot (
+CREATE TABLE DeliveryAddress (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     OrderId INT NOT NULL UNIQUE,
     Street NVARCHAR(255) NOT NULL,
@@ -150,12 +142,12 @@ CREATE TABLE DeliveryAddressSnapshot (
     Latitude DECIMAL(9,6) NOT NULL,
     Longitude DECIMAL(9,6) NOT NULL,
 
-    CONSTRAINT FK_DeliveryAddressSnapshot_Order
+    CONSTRAINT FK_DeliveryAddress_Order
             FOREIGN KEY (OrderId)
             REFERENCES Orders(Id)
             ON DELETE CASCADE,
 
-    CONSTRAINT CK_DeliveryAddressSnapshot_Coordinates
+    CONSTRAINT CK_DeliveryAddress_Coordinates
         CHECK (
             Latitude BETWEEN -90 AND 90 AND
             Longitude BETWEEN -180 AND 180

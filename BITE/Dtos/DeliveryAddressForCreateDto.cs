@@ -1,6 +1,6 @@
 ﻿namespace BITE.Api.Dtos
 {
-    public class DeliveryAddressSnapshotForCreateDto
+    public class DeliveryAddressForCreateDto
     {
         public required string Street { get; set; }
         public required string StreetNumber { get; set; }

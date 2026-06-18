@@ -95,8 +95,7 @@ namespace BITE.Api.Controllers
         // PATCH api/restaurants/{restaurantId}/orders/{orderId}
 
         [RequireRestaurantApiKey]
-        [HttpPatch]
-        [Route("{orderId:int}")]
+        [HttpPatch("{orderId:int}")]
         public async Task<ActionResult> UpdateOrderStatusAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId,
             [FromRoute, Range(1, int.MaxValue)] int orderId,
@@ -132,5 +131,32 @@ namespace BITE.Api.Controllers
                 _ => StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
+
+        
+        
+        [HttpPost("quote")]
+        public async Task<ActionResult<OrderForCustomerDto>> CreateQuoteAsync(
+                   [FromRoute, Range(1, int.MaxValue)] int restaurantId,
+                   [FromBody] OrderForCreateDto dto)
+        {
+            var order = dto.ToOrder(restaurantId);
+            var result = await logic.CreateQuoteAsync(restaurantId, order);
+
+            return result.Status switch
+            {
+                LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidOrder(result.ErrorMessage)),
+                LogicStatus.NotFound     => NotFound(StatusInfo.InvalidRestaurantId(restaurantId)),
+                //LogicStatus.Success => CreatedAtRoute(
+                //                              routeName: "GetOrderByTokenAsync",
+                //                              routeValues: new
+                //                              {
+                //                                  token = result.Value!.CustomerOrderToken
+                //                              },
+                //                              value: result.Value!.ToOrderForCustomerDto()),
+                LogicStatus.Success => Ok(result.Value!.ToOrderForCustomerDto()),
+                _ => StatusCode(StatusCodes.Status500InternalServerError)
+            };
+        }
+
     }
 }

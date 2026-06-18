@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 
 namespace BITE.Application.Services
 {
-    public class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao, IWebhookDeliveryDaoAsync webhookDeliveryDao, IRestaurantDaoAsync restaurantDao) : IOrderLogic
+    public class OrderLogic(IOrderDaoAsync orderDao, IMenuItemDaoAsync menuItemDao, IRestaurantDaoAsync restaurantDao) : IOrderLogic
     {
         public async Task<LogicResultGeneric<List<Order>>> FindOrdersByRestaurantIdAsync(int restaurantId)
         {
@@ -175,19 +175,131 @@ namespace BITE.Application.Services
 
             GenerateOrderStatusTokens(order);
 
-            var createdOrder = await orderDao.CreateAsync(order);
+            var createdOrder = await orderDao.CreateAsync(restaurant, order);
 
-            string payload = CreateWebhookPayload(createdOrder);
+            //string payload = CreateWebhookPayload(createdOrder);
 
-            await webhookDeliveryDao.CreateAsync(new WebhookDelivery
-            {
-                OrderId = createdOrder.Id,
-                RestaurantId = createdOrder.RestaurantId,
-                WebhookUrl = restaurant.WebhookUrl,
-                Payload = payload
-            });
+            //await webhookDeliveryDao.CreateAsync(new WebhookDelivery
+            //{
+            //    OrderId = createdOrder.Id,
+            //    RestaurantId = createdOrder.RestaurantId,
+            //    WebhookUrl = restaurant.WebhookUrl,
+            //    Payload = payload
+            //});
 
             return LogicResultGeneric<Order>.Success(createdOrder);
+        }
+
+        public async Task<LogicResultGeneric<Order>> CreateQuoteAsync(int restaurantId, Order order)
+        {
+            if (restaurantId <= 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant ID must be greater than zero.");
+            }
+
+            if (order is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Order is required.");
+            }
+
+            var restaurant = await restaurantDao.FindByIdAsync(restaurantId);
+
+            if (restaurant is null)
+            {
+                return LogicResultGeneric<Order>.NotFound(
+                    $"Restaurant with ID {restaurantId} does not exist.");
+            }
+
+            if (order.DeliveryAddress is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Delivery address is required.");
+            }
+
+            if (order.DeliveryAddress.Coordinates is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Coordinates are required.");
+            }
+
+            if (order.Items.Count == 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("At least one order item is required.");
+            }
+
+            if (order.Items.Any(i => i.MenuItemId is null || i.MenuItemId <= 0))
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Menu item ID must be greater than zero.");
+            }
+
+            if (order.Items.Any(i => i.Quantity <= 0))
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Quantity must be greater than zero.");
+            }
+
+            var requestedItemIds = order.Items
+                .Select(i => i.MenuItemId!.Value)
+                .Distinct()
+                .ToHashSet();
+
+            var menuItems = await menuItemDao.FindByIdsAsync(restaurantId, requestedItemIds);
+            var foundMenuItemIds = menuItems.Select(m => m.Id).ToHashSet();
+
+            if (!requestedItemIds.SetEquals(foundMenuItemIds))
+            {
+                return LogicResultGeneric<Order>.InvalidInput("One or more menu items are invalid.");
+            }
+
+            var menuItemsById = menuItems.ToDictionary(m => m.Id);
+
+            foreach (var item in order.Items)
+            {
+                var menuItem = menuItemsById[item.MenuItemId!.Value];
+
+                item.Price = menuItem.Price;
+                item.Name = menuItem.Name;
+                item.Description = menuItem.Description;
+            }
+
+            order.RestaurantId = restaurantId;
+
+            if (restaurant.Address is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant address is required.");
+            }
+
+            if (restaurant.Address.Coordinates is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant coordinates are required.");
+            }
+
+            if (restaurant.DeliveryTerms is null || restaurant.DeliveryTerms.Count == 0)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant has no delivery terms.");
+            }
+
+            decimal distanceInKm = DistanceCalculator.CalculateDistanceInKm(
+                restaurant.Address.Coordinates,
+                order.DeliveryAddress.Coordinates);
+
+            decimal itemsTotal = order.Items.Sum(i => i.Price * i.Quantity);
+
+            var matchingDeliveryTerm = restaurant.DeliveryTerms
+                .Where(dt => distanceInKm <= dt.MaxDistanceInKm)
+                .OrderBy(dt => dt.MaxDistanceInKm)
+                .FirstOrDefault();
+
+            if (matchingDeliveryTerm is null)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Restaurant does not deliver to this address.");
+            }
+
+            if (itemsTotal < matchingDeliveryTerm.MinimumValue)
+            {
+                return LogicResultGeneric<Order>.InvalidInput("Minimum order value was not reached.");
+            }
+
+            order.TotalPrice = itemsTotal + matchingDeliveryTerm.DeliveryCosts;
+
+            return LogicResultGeneric<Order>.Success(order);
         }
 
         public async Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus orderStatus)
@@ -320,53 +432,53 @@ namespace BITE.Application.Services
                 .Replace("=", "");
         }
 
-        private static string CreateWebhookPayload(Order order)
-        {
-            //if (order.DeliveryAddress is null)
-            //{
-            //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
-            //}
+        //private static string CreateWebhookPayload(Order order)
+        //{
+        //    //if (order.DeliveryAddress is null)
+        //    //{
+        //    //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
+        //    //}
 
-            //if (order.DeliveryAddress.Coordinates is null)
-            //{
-            //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
-            //}
+        //    //if (order.DeliveryAddress.Coordinates is null)
+        //    //{
+        //    //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
+        //    //}
 
-            var payload = new
-            {
-                orderId = order.Id,
-                restaurantId = order.RestaurantId,
-                items = order.Items.Select(i => new
-                {
-                    menuItemId = i.MenuItemId,
-                    quantity = i.Quantity,
-                    price = i.Price
-                }),
-                deliveryAddress = new
-                {
-                    street = order.DeliveryAddress!.Street,
-                    streetNumber = order.DeliveryAddress.StreetNumber,
-                    city = order.DeliveryAddress.City,
-                    postalCode = order.DeliveryAddress.PostalCode,
-                    country = order.DeliveryAddress.Country,
-                    latitude = order.DeliveryAddress.Coordinates.Latitude,
-                    longitude = order.DeliveryAddress.Coordinates.Longitude
-                },
-                note = order.Note,
-                totalPrice = order.TotalPrice,
+        //    var payload = new
+        //    {
+        //        orderId = order.Id,
+        //        restaurantId = order.RestaurantId,
+        //        items = order.Items.Select(i => new
+        //        {
+        //            menuItemId = i.MenuItemId,
+        //            quantity = i.Quantity,
+        //            price = i.Price
+        //        }),
+        //        deliveryAddress = new
+        //        {
+        //            street = order.DeliveryAddress!.Street,
+        //            streetNumber = order.DeliveryAddress.StreetNumber,
+        //            city = order.DeliveryAddress.City,
+        //            postalCode = order.DeliveryAddress.PostalCode,
+        //            country = order.DeliveryAddress.Country,
+        //            latitude = order.DeliveryAddress.Coordinates.Latitude,
+        //            longitude = order.DeliveryAddress.Coordinates.Longitude
+        //        },
+        //        note = order.Note,
+        //        totalPrice = order.TotalPrice,
 
-                tokens = order.OrderStatusTokens.Select(t => new
-                {
-                    targetStatus = t.TargetStatus.ToString(),
-                    token = t.Token,
-                    expiresAt = t.ExpiresAt,
-                    createdAt = t.CreatedAt,
-                    usedAt = t.UsedAt
-                })
-            };
+        //        tokens = order.OrderStatusTokens.Select(t => new
+        //        {
+        //            targetStatus = t.TargetStatus.ToString(),
+        //            token = t.Token,
+        //            expiresAt = t.ExpiresAt,
+        //            createdAt = t.CreatedAt,
+        //            usedAt = t.UsedAt
+        //        })
+        //    };
 
-            return System.Text.Json.JsonSerializer.Serialize(payload);
-        }
+        //    return System.Text.Json.JsonSerializer.Serialize(payload);
+        //}
 
         #endregion Helpermethods
     }

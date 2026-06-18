@@ -10,8 +10,7 @@ namespace BITE.Api.Dtos
         public required string Phone { get; set; }
         public required string Email { get; set; }
         public string? Note { get; set; }
-        public PaymentMethod PaymentMethod { get; set; }
-        public required DeliveryAddressSnapshotForCreateDto DeliveryAddress { get; set; }
+        public required DeliveryAddressForCreateDto DeliveryAddress { get; set; }
         public List<OrderItemForCreateDto> Items { get; set; } = [];
     }
 }

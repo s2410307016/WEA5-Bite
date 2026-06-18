@@ -1,0 +1,45 @@
+info:
+  name: getQuote
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{url}}/api/restaurants/1/orders/quote"
+  body:
+    type: json
+    data: |-
+      {
+        "phone": "+436507760164",
+        "email": "lukstar@gmx.at",
+        "note": "This is a note",
+        "paymentMethod": 0,
+        "deliveryAddress": {
+          "street": "Ramsauerstraße",
+          "streetNumber": "119a",
+          "city": "Linz",
+          "postalCode": "4020",
+          "country": "Austria",
+          "coordinates": {
+            "latitude": 69.420004,
+            "longitude": 67.670004
+          }
+        },
+        "items": [
+          {
+            "menuItemId": 1,
+            "quantity": 1
+          },
+          {
+            "menuItemId": 2,
+            "quantity": 2
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

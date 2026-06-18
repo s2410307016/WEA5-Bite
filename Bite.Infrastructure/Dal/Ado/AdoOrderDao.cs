@@ -22,11 +22,9 @@ namespace BITE.Infrastructure.Dal.Ado
                 o.Email,
                 o.Note,
                 o.RestaurantId,
-                o.PaymentMethod,
-                o.PaymentStatus,
                 o.CustomerOrderToken,
 
-                d.Id as DeliveryAddressSnapshotId,
+                d.Id as DeliveryAddressId,
                 d.OrderId as DeliveryAddressOrderId,
                 d.Street as DeliveryStreet,
                 d.StreetNumber as DeliveryStreetNumber,
@@ -36,7 +34,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 d.Latitude as DeliveryLatitude,
                 d.Longitude as DeliveryLongitude
             from Orders o
-            inner join DeliveryAddressSnapshot d on d.OrderId = o.Id
+            inner join DeliveryAddress d on d.OrderId = o.Id
             """;
 
 
@@ -78,7 +76,7 @@ namespace BITE.Infrastructure.Dal.Ado
 
         //public async Task<bool> DeleteAsync(int id)
         //{
-        //    // DeliveryAddressSnapshot and OrderItems are deleted automatically by ON DELETE CASCADE.
+        //    // DeliveryAddress and OrderItems are deleted automatically by ON DELETE CASCADE.
         //    const string sql = """
         //        delete from Orders
         //        where Id = @Id
@@ -167,23 +165,6 @@ namespace BITE.Infrastructure.Dal.Ado
         //    return orders;
         //}
 
-        //public async Task<bool> UpdatePaymentStatusAsync(int orderId, PaymentStatus paymentStatus)
-        //{
-        //    const string sql = """
-        //        update Orders
-        //        set PaymentStatus = @PaymentStatus
-        //        where Id = @Id
-        //        """;
-
-        //    int affectedRows = await template.ExecuteAsync(
-        //        sql,
-        //        new QueryParameter("@Id", orderId),
-        //        new QueryParameter("@PaymentStatus", (int)paymentStatus)
-        //    );
-
-        //    return affectedRows > 0;
-        //}
-
 
 
 
@@ -210,17 +191,14 @@ namespace BITE.Infrastructure.Dal.Ado
                 Note = row["Note"] as string,
 
                 RestaurantId = (int)row["RestaurantId"],
-
-                PaymentMethod = (PaymentMethod)(int)row["PaymentMethod"],
-                PaymentStatus = (PaymentStatus)(int)row["PaymentStatus"],
                 CustomerOrderToken = (string)row["CustomerOrderToken"],
 
                 // The delivery address is stored as snapshot data in its own table.
                 // This guarantees that an order keeps its original delivery address,
                 // even if the customer or restaurant address changes later.
-                DeliveryAddress = new DeliveryAddressSnapshot
+                DeliveryAddress = new DeliveryAddress
                 {
-                    Id = (int)row["DeliveryAddressSnapshotId"],
+                    Id = (int)row["DeliveryAddressId"],
                     OrderId = (int)row["DeliveryAddressOrderId"],
                     Street = (string)row["DeliveryStreet"],
                     StreetNumber = (string)row["DeliveryStreetNumber"],
@@ -314,9 +292,9 @@ namespace BITE.Infrastructure.Dal.Ado
                                                  Order order)
         {
             const string sql = """
-                insert into Orders (OrderDate, OrderStatus, TotalPrice, Phone, Email, Note, RestaurantId, PaymentMethod, PaymentStatus, CustomerOrderToken)
+                insert into Orders (OrderDate, OrderStatus, TotalPrice, Phone, Email, Note, RestaurantId, CustomerOrderToken)
                 output inserted.Id
-                values (@OrderDate, @OrderStatus, @TotalPrice, @Phone, @Email, @Note, @RestaurantId, @PaymentMethod, @PaymentStatus, @CustomerOrderToken)
+                values (@OrderDate, @OrderStatus, @TotalPrice, @Phone, @Email, @Note, @RestaurantId, @CustomerOrderToken)
                 """;
 
             return await template.ExecuteScalarAsync<int>(
@@ -330,18 +308,16 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@Email", order.Email),
                 new QueryParameter("@Note", order.Note),
                 new QueryParameter("@RestaurantId", order.RestaurantId),
-                new QueryParameter("@PaymentMethod", (int)order.PaymentMethod),
-                new QueryParameter("@PaymentStatus", (int)order.PaymentStatus),
                 new QueryParameter("@CustomerOrderToken", order.CustomerOrderToken)
             );
         }
 
-        private async Task InsertDeliveryAddressSnapshotAsync(DbConnection connection,
-                                                              DbTransaction transaction,
-                                                              DeliveryAddressSnapshot deliveryAddress)
+        private async Task InsertDeliveryAddressAsync(DbConnection connection,
+                                                      DbTransaction transaction,
+                                                      DeliveryAddress deliveryAddress)
         {
             const string sql = """
-                insert into DeliveryAddressSnapshot
+                insert into DeliveryAddress
                     (OrderId, Street, StreetNumber, City, PostalCode, Country, Latitude, Longitude)
                 values
                     (@OrderId, @Street, @StreetNumber, @City, @PostalCode, @Country, @Latitude, @Longitude)
@@ -386,7 +362,7 @@ namespace BITE.Infrastructure.Dal.Ado
             );
         }
 
-        private async Task InsertOrderStatusTokenASync(DbConnection connection,
+        private async Task InsertOrderStatusTokenAsync(DbConnection connection,
                                                        DbTransaction transaction,
                                                        OrderStatusToken token)
         {
@@ -409,6 +385,76 @@ namespace BITE.Infrastructure.Dal.Ado
                 new QueryParameter("@UsedAt", token.UsedAt)
                 );
         }
+
+        private async Task InsertWebhookDeliveryAsync(DbConnection connection,
+                                                      DbTransaction transaction,
+                                                      WebhookDelivery webhookDelivery)
+        {
+            const string sql = """
+                insert into WebhookDelivery (OrderId, RestaurantId, WebhookUrl, Payload)
+                values (@OrderId, @RestaurantId, @WebhookUrl, @Payload)
+                """;
+
+            await template.ExecuteAsync(
+                connection,
+                transaction,
+                sql,
+                new QueryParameter("@OrderId", webhookDelivery.OrderId),
+                new QueryParameter("@RestaurantId", webhookDelivery.RestaurantId),
+                new QueryParameter("@WebhookUrl", webhookDelivery.WebhookUrl),
+                new QueryParameter("@Payload", webhookDelivery.Payload)
+            );
+        }
+
+        private static string GenerateWebhookPayload(Order order)
+        {
+            //if (order.DeliveryAddress is null)
+            //{
+            //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
+            //}
+
+            //if (order.DeliveryAddress.Coordinates is null)
+            //{
+            //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
+            //}
+
+            var payload = new
+            {
+                orderId = order.Id,
+                restaurantId = order.RestaurantId,
+                items = order.Items.Select(i => new
+                {
+                    menuItemId = i.MenuItemId,
+                    quantity = i.Quantity,
+                    price = i.Price
+                }),
+                deliveryAddress = new
+                {
+                    street = order.DeliveryAddress!.Street,
+                    streetNumber = order.DeliveryAddress.StreetNumber,
+                    city = order.DeliveryAddress.City,
+                    postalCode = order.DeliveryAddress.PostalCode,
+                    country = order.DeliveryAddress.Country,
+                    latitude = order.DeliveryAddress.Coordinates.Latitude,
+                    longitude = order.DeliveryAddress.Coordinates.Longitude
+                },
+                note = order.Note,
+                totalPrice = order.TotalPrice,
+
+                tokens = order.OrderStatusTokens.Select(t => new
+                {
+                    targetStatus = t.TargetStatus.ToString(),
+                    token = t.Token,
+                    expiresAt = t.ExpiresAt,
+                    createdAt = t.CreatedAt,
+                    usedAt = t.UsedAt
+                })
+            };
+
+            return System.Text.Json.JsonSerializer.Serialize(payload);
+        }
+
+
 
         #endregion
 
@@ -525,7 +571,7 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task<Order> CreateAsync(Order order)
+        public async Task<Order> CreateAsync(Restaurant restaurant, Order order)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
             await using DbTransaction transaction = await connection.BeginTransactionAsync();
@@ -533,10 +579,11 @@ namespace BITE.Infrastructure.Dal.Ado
             try
             {
                 int orderId = await InsertOrderAsync(connection, transaction, order);
+                order.Id = orderId;
 
                 order.DeliveryAddress!.OrderId = orderId;
 
-                await InsertDeliveryAddressSnapshotAsync(
+                await InsertDeliveryAddressAsync(
                     connection,
                     transaction,
                     order.DeliveryAddress
@@ -546,7 +593,7 @@ namespace BITE.Infrastructure.Dal.Ado
                 {
                     token.OrderId = orderId;
 
-                    await InsertOrderStatusTokenASync(
+                    await InsertOrderStatusTokenAsync(
                         connection,
                         transaction,
                         token);
@@ -563,9 +610,21 @@ namespace BITE.Infrastructure.Dal.Ado
                     );
                 }
 
-                await transaction.CommitAsync();
+                var webhookDelivery = new WebhookDelivery
+                {
+                    OrderId = orderId,
+                    RestaurantId = order.RestaurantId,
+                    WebhookUrl = restaurant.WebhookUrl,
+                    Payload = GenerateWebhookPayload(order)
+                };
 
-                order.Id = orderId;
+                await InsertWebhookDeliveryAsync(
+                    connection,
+                    transaction,
+                    webhookDelivery);
+
+
+                await transaction.CommitAsync();
                 return order;
             }
             catch

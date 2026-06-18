@@ -1,6 +1,6 @@
 ﻿namespace BITE.Core.Entities
 {
-    public class DeliveryAddressSnapshot // Address stays same, even when an Address gets changed - no Ado needed we Map it in Orders
+    public class DeliveryAddress // Address stays same, even when an Address gets changed - no Ado needed we Map it in Orders
     {
         public int Id { get; set; }
         public required int OrderId { get; set; }

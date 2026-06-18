@@ -171,9 +171,7 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
             Email = "test@student.at",
             Note = "Integration test order",
 
-            PaymentMethod = PaymentMethod.Cash,
-
-            DeliveryAddress = new DeliveryAddressSnapshotForCreateDto
+            DeliveryAddress = new DeliveryAddressForCreateDto
             {
                 Street = "Teststraße",
                 StreetNumber = "1",
@@ -396,7 +394,7 @@ public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task GetOrderByIdAsync_AfterRestaurantAddressChanged_DeliveryAddressSnapshotStaysUnchanged()
+    public async Task GetOrderByIdAsync_AfterRestaurantAddressChanged_DeliveryAddressStaysUnchanged()
     {
         OrderTestSeed? seed = null;
 

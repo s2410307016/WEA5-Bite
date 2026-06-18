@@ -45,11 +45,11 @@ public static class AddressMapper
         };
     }
 
-    public static DeliveryAddressSnapshot ToDeliveryAddressSnapshot(
-                                            this DeliveryAddressSnapshotForCreateDto dto,
+    public static DeliveryAddress ToDeliveryAddress(
+                                            this DeliveryAddressForCreateDto dto,
                                             int orderId)
     {
-        return new DeliveryAddressSnapshot
+        return new DeliveryAddress
         {
             OrderId = orderId,
             Street = dto.Street,
@@ -61,10 +61,10 @@ public static class AddressMapper
         };
     }
 
-    public static DeliveryAddressSnapshotDto ToDeliveryAddressSnapshotDto(
-    this DeliveryAddressSnapshot address)
+    public static DeliveryAddressDto ToDeliveryAddressDto(
+    this DeliveryAddress address)
     {
-        return new DeliveryAddressSnapshotDto
+        return new DeliveryAddressDto
         {
             Street = address.Street,
             StreetNumber = address.StreetNumber,

@@ -83,7 +83,7 @@ public class RestaurantsControllerTests : IClassFixture<WebApplicationFactory<Pr
         var restaurantCoordinates = await GetRestaurantCoordinatesAsync(restaurantId);
         Assert.NotNull(restaurantCoordinates);
 
-        var dto = new DeliveryAddressSnapshotForCreateDto
+        var dto = new DeliveryAddressForCreateDto
         {
             Street = "Teststraße",
             StreetNumber = "10",
@@ -144,7 +144,7 @@ public class RestaurantsControllerTests : IClassFixture<WebApplicationFactory<Pr
     public async Task SearchRestaurants_WithCoordinates_ShouldReturnNearbyRestaurants()
     {
         // Arrange
-        var dto = new DeliveryAddressSnapshotForCreateDto
+        var dto = new DeliveryAddressForCreateDto
         {
             Street = "Teststraße",
             StreetNumber = "10",

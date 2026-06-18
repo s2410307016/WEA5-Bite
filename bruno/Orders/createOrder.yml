@@ -21,8 +21,8 @@ http:
           "postalCode": "4020",
           "country": "Austria",
           "coordinates": {
-            "latitude": 50,
-            "longitude": 100
+            "latitude": 69.420004,
+            "longitude": 67.670004
           }
         },
         "items": [

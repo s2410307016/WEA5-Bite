@@ -11,7 +11,7 @@ namespace BITE.Api.Dtos
         public required string Phone { get; set; }
         public required string Email { get; set; }
         public string? Note { get; set; }
-        public required DeliveryAddressSnapshotDto DeliveryAddress { get; set; }
+        public required DeliveryAddressDto DeliveryAddress { get; set; }
         public required List<OrderItemDto> Items { get; set; }
         public required List<OrderStatusTokenForRestaurantDto> OrderStatusTokens { get; set; }
     }
