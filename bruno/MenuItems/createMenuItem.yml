@@ -5,17 +5,18 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/1/menus/1/menuItems"
+  url: "{{url}}/api/restaurants/4/menus/7/menuItems"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
     type: json
     data: |-
       {
-        "name": "Pizza Diavolo",
+        "name": "CreateMenuItem test",
         "description": "Salami, Chilli",
         "price": 11.90
       }

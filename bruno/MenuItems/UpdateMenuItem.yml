@@ -5,17 +5,18 @@ info:
 
 http:
   method: PUT
-  url: "{{url}}/api/restaurants/1/menus/1/menuItems/50"
+  url: "{{url}}/api/restaurants/4/menus/7/menuItems/53"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
     type: json
     data: |-
       {
-          "name": "Pizza Cheese",
+          "name": "UpdateMenuItem test",
           "description": "Cheese, Chilli",
           "price": 10.50
       }

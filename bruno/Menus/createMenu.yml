@@ -16,7 +16,7 @@ http:
     type: json
     data: |-
       {
-        "title": "TestMenu99",
+        "title": "createMenu Test without MenuItemList",
         "menuItemList": []
       }
   auth: inherit

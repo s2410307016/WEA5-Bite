@@ -9,4 +9,8 @@ variables:
   - name: Restaurant3-ApiKey
     value: bite_restaurant_max_test
   - name: Test-ApiKey
-    value: bite_UpNNLbMlvBG+9+1PlXmzv4sqeI31tFVA0vP4Wfh0rFo=
+    value: bite_Snxv8GZdDpBrd39en4aBGiIb0V0eNI0b2YZpFeAYt/g=
+  - name: CustomerOrderToken
+    value: kqZ0xuRWLGsO9vpSwyE3_WhMG1ZWSWz59h5w22IiYX8
+  - name: UpdateOrderStatusToken
+    value: BJEs_iVxLXVd4_2PVZIvuG8HnhtMhprh9n2AkorCfkA

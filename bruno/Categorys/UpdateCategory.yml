@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: "{{url}}/api/restaurants/1/categories/10"
+  url: "{{url}}/api/restaurants/4/categories/10"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
@@ -15,7 +15,7 @@ http:
     type: json
     data: |2-
         {
-          "name": "Saefte mit ae"
+          "name": "updateCategory test"
         }
   auth: inherit
 

@@ -19,6 +19,7 @@ namespace BITE.Api.Controllers
 
         // GET /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients
 
+        [RequireRestaurantApiKey]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<IngredientDto>>> GetAllIngredientsAsync(
             [FromRoute, Range(1, int.MaxValue)] int restaurantId,
@@ -32,6 +33,7 @@ namespace BITE.Api.Controllers
 
         // POST /api/restaurants/{restaurantId}/menus/{menuId}/menuItems/{menuItemId}/ingredients/{ingredientId}
 
+        [RequireRestaurantApiKey]
         [HttpGet("{ingredientId:int}")]
         [ActionName(nameof(GetIngredientByIdAsync))]
         public async Task<ActionResult<IngredientDto>> GetIngredientByIdAsync(

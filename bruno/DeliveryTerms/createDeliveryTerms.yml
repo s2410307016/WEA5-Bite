@@ -5,10 +5,11 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/1/deliveryTerms"
+  url: "{{url}}/api/restaurants/4/deliveryTerms"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
+      disabled: true
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
   body:
