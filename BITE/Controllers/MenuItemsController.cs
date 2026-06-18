@@ -11,6 +11,7 @@ namespace BITE.Api.Controllers
     [Route("api/restaurants/{restaurantId:int}/menus/{menuId:int}/menuItems")]
     public class MenuItemsController(IMenuItemsLogic logic) : ControllerBase
     {
+        [RequireRestaurantApiKey]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MenuItemDto>>> GetAllMenuItemsAsync(
             [FromRoute] int restaurantId,
@@ -28,6 +29,7 @@ namespace BITE.Api.Controllers
             };
         }
 
+        [RequireRestaurantApiKey]
         [HttpGet("{menuItemId:int}")]
         [ActionName(nameof(GetMenuItemByIdAsync))]
         public async Task<ActionResult<MenuItemDto>> GetMenuItemByIdAsync(
