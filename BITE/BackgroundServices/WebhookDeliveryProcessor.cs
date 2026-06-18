@@ -1,4 +1,4 @@
-﻿using BITE.Core.Interfaces;
+﻿using BITE.Infrastructure.Interfaces;
 using System.Text;
 
 namespace BITE.Api.BackgroundServices;

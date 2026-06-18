@@ -1,17 +1,10 @@
 using BITE.Api.BackgroundServices;
-using BITE.Api.Dtos;
 using BITE.Api.Filters;
 using BITE.Application.Interfaces;
 using BITE.Application.Services;
-using BITE.Core.Interfaces;
-using BITE.Infrastructure;
+using BITE.Infrastructure.Interfaces;
 using BITE.Infrastructure.Dal.Ado;
 using BITE.Infrastructure.Dal.Common;
-using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
-using System.Data.Common;
-using System.Security.Cryptography;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,7 +28,6 @@ builder.Services.AddScoped<IRestaurantDaoAsync,         AdoRestaurantDao>();
 builder.Services.AddScoped<IOpeningTimeDaoAsync,        AdoOpeningTimeDao>();
 builder.Services.AddScoped<IDeliveryTermsDaoAsync,      AdoDeliveryTermsDao>();
 builder.Services.AddScoped<IIngredientDaoAsync,         AdoIngredientDao>();
-builder.Services.AddScoped<IOrderItemDaoAsync,          AdoOrderItemDao>();
 builder.Services.AddScoped<IMenuItemDaoAsync,           AdoMenuItemDao>();
 builder.Services.AddScoped<IOrderDaoAsync,              AdoOrderDao>();
 builder.Services.AddScoped<IMenuDaoAsync,               AdoMenuDao>();

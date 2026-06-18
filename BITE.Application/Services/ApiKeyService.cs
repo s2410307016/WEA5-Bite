@@ -1,7 +1,7 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using BITE.Application.Interfaces;
-using BITE.Core.Interfaces;
+using BITE.Infrastructure.Interfaces;
 
 namespace BITE.Application.Services
 {

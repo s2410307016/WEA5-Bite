@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Core.Interfaces
+namespace BITE.Infrastructure.Interfaces
 {
     public interface IMenuDaoAsync
     {
@@ -14,7 +14,8 @@ namespace BITE.Core.Interfaces
         Task<Menu> CreateWithItemsAsync(int restaurantId, Menu menu);
         Task<bool> UpdateTitleAsync(int restaurantId, int menuId, string title);
         Task<bool> UpdateAsync(int restaurantId, int menuId, string title, IEnumerable<MenuItem> items);
-        Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items);
         Task<bool> DeleteAsync(int restaurantId, int menuId);
     }
 }
+
+        //Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items);

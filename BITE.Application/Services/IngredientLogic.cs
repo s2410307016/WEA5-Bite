@@ -1,7 +1,7 @@
 ﻿using BITE.Application.Interfaces;
 using BITE.Application.Results;
 using BITE.Core.Entities;
-using BITE.Core.Interfaces;
+using BITE.Infrastructure.Interfaces;
 
 namespace BITE.Application.Services
 {

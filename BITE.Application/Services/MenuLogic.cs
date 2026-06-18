@@ -1,12 +1,7 @@
-﻿using BITE.Application.Enums;
-using BITE.Application.Interfaces;
+﻿using BITE.Application.Interfaces;
 using BITE.Application.Results;
 using BITE.Core.Entities;
-using BITE.Core.Interfaces;
-using BITE.Infrastructure;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using BITE.Infrastructure.Interfaces;
 
 namespace BITE.Application.Services
 {

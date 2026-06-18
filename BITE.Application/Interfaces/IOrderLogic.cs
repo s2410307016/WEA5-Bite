@@ -14,6 +14,5 @@ namespace BITE.Application.Interfaces
         Task<LogicResultGeneric<Order>> CreateQuoteAsync(int restaurantId, Order order);
         Task<LogicResult> UpdateOrderStatusAsync(int restaurantId, int orderId, OrderStatus status);
         Task<LogicResult> UpdateOrderStatusViaTokenAsync(int restaurantId, int orderId, string token);
-
     }
 }

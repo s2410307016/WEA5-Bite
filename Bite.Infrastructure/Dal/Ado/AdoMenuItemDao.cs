@@ -1,7 +1,8 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
+using System.Data.Common;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -47,9 +48,10 @@ namespace BITE.Infrastructure.Dal.Ado
 
         #endregion
 
-        #region ChildData
+        #region Helperfunctions
 
-        private async Task<IEnumerable<Category>> FindCategoriesByMenuItemIdAsync(int menuItemId)
+        private async Task<IEnumerable<Category>> FindCategoriesByMenuItemIdAsync(
+            DbConnection connection, DbTransaction transaction, int menuItemId)
         {
             const string sql = """
                 select c.Id, c.RestaurantId, c.Name
@@ -59,13 +61,16 @@ namespace BITE.Infrastructure.Dal.Ado
                 """;
 
             return await template.QueryAsync(
+                connection,
+                transaction,
                 sql,
                 MapCategoryToRow,
                 new QueryParameter("@MenuItemId", menuItemId)
             );
         }
 
-        private async Task<IEnumerable<Ingredient>> FindIngredientsByMenuItemIdAsync(int menuItemId)
+        private async Task<IEnumerable<Ingredient>> FindIngredientsByMenuItemIdAsync(
+            DbConnection connection, DbTransaction transaction, int menuItemId)
         {
             const string sql = """
                 select Id, MenuItemId, Name
@@ -74,65 +79,73 @@ namespace BITE.Infrastructure.Dal.Ado
                 """;
 
             return await template.QueryAsync(
+                connection,
+                transaction,
                 sql,
                 MapIngredientToRow,
                 new QueryParameter("@MenuItemId", menuItemId)
             );
         }
 
-        private async Task LoadChildDataAsync(MenuItem menuItem)
+        private async Task LoadChildDataAsync(DbConnection connection,
+                                              DbTransaction transaction,
+                                              MenuItem menuItem)
         {
-            menuItem.Categories = (await FindCategoriesByMenuItemIdAsync(menuItem.Id)).ToList();
-            menuItem.Ingredients = (await FindIngredientsByMenuItemIdAsync(menuItem.Id)).ToList();
+            menuItem.Categories = (await FindCategoriesByMenuItemIdAsync(connection,
+                                                                         transaction,
+                                                                         menuItem.Id)).ToList();
+
+            menuItem.Ingredients = (await FindIngredientsByMenuItemIdAsync(connection,
+                                                                           transaction,
+                                                                           menuItem.Id)).ToList();
         }
 
-        private async Task LoadChildDataAsync(IEnumerable<MenuItem> menuItems)
+        private async Task LoadChildDataAsync(DbConnection connection,
+                                              DbTransaction transaction,
+                                              IEnumerable<MenuItem> menuItems)
         {
             foreach (MenuItem menuItem in menuItems)
             {
-                await LoadChildDataAsync(menuItem);
+                await LoadChildDataAsync(connection, transaction, menuItem);
             }
         }
 
-        #endregion
-
-        public async Task<IEnumerable<MenuItem>> FindAllAsync()
-        {
-            const string sql = """
-                select Id, MenuId, Name, Description, Price
-                from MenuItem
-                """;
-
-            List<MenuItem> menuItems = (await template.QueryAsync(
-                sql,
-                MapMenuItemToRow
-            )).ToList();
-
-            await LoadChildDataAsync(menuItems);
-
-            return menuItems;
-        }
+        #endregion Helperfunctions
 
         public async Task<IEnumerable<MenuItem>> FindByMenuIdAsync(int restaurantId, int menuId)
         {
-            const string sql = """
-                select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
-                from MenuItem mi
-                inner join Menu m on mi.MenuId = m.Id
-                where mi.MenuId = @MenuId
-                and m.RestaurantId = @RestaurantId
-                """;
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            List<MenuItem> menuItems = (await template.QueryAsync(
-                sql,
-                MapMenuItemToRow,
-                new QueryParameter("@MenuId", menuId),
-                new QueryParameter("@RestaurantId", restaurantId)
-            )).ToList();
+            try
+            {
+                const string sql = """
+                    select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
+                    from MenuItem mi
+                    inner join Menu m on mi.MenuId = m.Id
+                    where mi.MenuId = @MenuId
+                    and m.RestaurantId = @RestaurantId
+                    """;
 
-            await LoadChildDataAsync(menuItems);
+                List<MenuItem> menuItems = (await template.QueryAsync(
+                    connection,
+                    transaction,
+                    sql,
+                    MapMenuItemToRow,
+                    new QueryParameter("@MenuId", menuId),
+                    new QueryParameter("@RestaurantId", restaurantId)
+                )).ToList();
 
-            return menuItems;
+                await LoadChildDataAsync(connection, transaction, menuItems);
+
+                await transaction.CommitAsync();
+                return menuItems;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<MenuItem?> FindByIdAsync(
@@ -140,62 +153,89 @@ namespace BITE.Infrastructure.Dal.Ado
             int menuId,
             int menuItemId)
         {
-            const string sql = """
-                select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
-                from MenuItem mi
-                inner join Menu m on mi.MenuId = m.Id
-                where mi.Id = @MenuItemId
-                and mi.MenuId = @MenuId
-                and m.RestaurantId = @RestaurantId
-                """;
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            MenuItem? menuItem = await template.QuerySingleAsync(
-                sql,
-                MapMenuItemToRow,
-                new QueryParameter("@MenuItemId", menuItemId),
-                new QueryParameter("@MenuId", menuId),
-                new QueryParameter("@RestaurantId", restaurantId)
-            );
-
-            if (menuItem is null)
+            try
             {
-                return null;
+                const string sql = """
+                    select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
+                    from MenuItem mi
+                    inner join Menu m on mi.MenuId = m.Id
+                    where mi.Id = @MenuItemId
+                    and mi.MenuId = @MenuId
+                    and m.RestaurantId = @RestaurantId
+                    """;
+
+                MenuItem? menuItem = await template.QuerySingleAsync(
+                    sql,
+                    MapMenuItemToRow,
+                    new QueryParameter("@MenuItemId", menuItemId),
+                    new QueryParameter("@MenuId", menuId),
+                    new QueryParameter("@RestaurantId", restaurantId)
+                );
+
+                if (menuItem is null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                await LoadChildDataAsync(connection, transaction, menuItem);
+
+                await transaction.CommitAsync();
+                return menuItem;
             }
-
-            await LoadChildDataAsync(menuItem);
-
-            return menuItem;
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<List<MenuItem>> FindByIdsAsync(int restaurantId, IEnumerable<int> ids)
         {
-            List<MenuItem> result = [];
+            await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+            await using DbTransaction transaction = await connection.BeginTransactionAsync();
 
-            const string sql = """
-                select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
-                from MenuItem mi
-                inner join Menu m on mi.MenuId = m.Id
-                where m.RestaurantId = @RestaurantId
-                and mi.Id = @MenuItemId
-                """;
-
-            foreach (int id in ids.Distinct())
+            try
             {
-                MenuItem? menuItem = await template.QuerySingleAsync(
-                    sql,
-                    MapMenuItemToRow,
-                    new QueryParameter("@MenuItemId", id),
-                    new QueryParameter("@RestaurantId", restaurantId)
-                );
+                List<MenuItem> result = [];
 
-                if (menuItem is not null)
+                const string sql = """
+                    select mi.Id, mi.MenuId, mi.Name, mi.Description, mi.Price
+                    from MenuItem mi
+                    inner join Menu m on mi.MenuId = m.Id
+                    where m.RestaurantId = @RestaurantId
+                    and mi.Id = @MenuItemId
+                    """;
+
+                foreach (int id in ids.Distinct())
                 {
-                    await LoadChildDataAsync(menuItem);
-                    result.Add(menuItem);
-                }
-            }
+                    MenuItem? menuItem = await template.QuerySingleAsync(
+                        connection,
+                        transaction,
+                        sql,
+                        MapMenuItemToRow,
+                        new QueryParameter("@MenuItemId", id),
+                        new QueryParameter("@RestaurantId", restaurantId)
+                    );
 
-            return result;
+                    if (menuItem is not null)
+                    {
+                        await LoadChildDataAsync(connection, transaction, menuItem);
+                        result.Add(menuItem);
+                    }
+                }
+
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<MenuItem> CreateAsync(
@@ -280,3 +320,22 @@ namespace BITE.Infrastructure.Dal.Ado
         }
     }
 }
+
+
+
+//public async Task<IEnumerable<MenuItem>> FindAllAsync()
+//{
+//    const string sql = """
+//                select Id, MenuId, Name, Description, Price
+//                from MenuItem
+//                """;
+
+//    List<MenuItem> menuItems = (await template.QueryAsync(
+//        sql,
+//        MapMenuItemToRow
+//    )).ToList();
+
+//    await LoadChildDataAsync(menuItems);
+
+//    return menuItems;
+//}

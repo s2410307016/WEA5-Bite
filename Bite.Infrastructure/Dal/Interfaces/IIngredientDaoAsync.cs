@@ -1,6 +1,6 @@
 ﻿using BITE.Core.Entities;
 
-namespace BITE.Core.Interfaces
+namespace BITE.Infrastructure.Interfaces
 {
     public interface IIngredientDaoAsync
     {

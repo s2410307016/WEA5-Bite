@@ -1,12 +1,8 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
-using System;
-using System.Collections.Generic;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
 using System.Data.Common;
-using System.Text;
-using System.Transactions;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -543,31 +539,6 @@ namespace BITE.Infrastructure.Dal.Ado
             }
         }
 
-        public async Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items)
-        {
-            var itemList = items.ToList();
-
-            await using var connection = await connectionFactory.CreateConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync();
-
-            try
-            {
-                await ReplaceItemsWithTransactionAsync(
-                    connection,
-                    transaction,
-                    restaurantId,
-                    menuId,
-                    items);
-
-                await transaction.CommitAsync();
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-        }
-
         public async Task<bool> DeleteAsync(int restaurantId, int menuId)
         {
             const string sql = """
@@ -586,3 +557,28 @@ namespace BITE.Infrastructure.Dal.Ado
 
     }
 }
+
+//public async Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items)
+//{
+//    var itemList = items.ToList();
+
+//    await using var connection = await connectionFactory.CreateConnectionAsync();
+//    await using var transaction = await connection.BeginTransactionAsync();
+
+//    try
+//    {
+//        await ReplaceItemsWithTransactionAsync(
+//            connection,
+//            transaction,
+//            restaurantId,
+//            menuId,
+//            items);
+
+//        await transaction.CommitAsync();
+//    }
+//    catch
+//    {
+//        await transaction.RollbackAsync();
+//        throw;
+//    }
+//}

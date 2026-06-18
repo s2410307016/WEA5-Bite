@@ -1,11 +1,9 @@
 ﻿using BITE.Core.Entities;
 using BITE.Core.Enums;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
 using System.Data.Common;
-using System.Transactions;
-using System.Xml.Linq;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
@@ -36,144 +34,6 @@ namespace BITE.Infrastructure.Dal.Ado
             from Orders o
             inner join DeliveryAddress d on d.OrderId = o.Id
             """;
-
-
-        //#region MapperFunctions
-
-        //private static MenuItem MapMenuItemToRow(IDataRecord row)
-        //{
-        //    return new MenuItem
-        //    {
-        //        Id = (int)row["Id"],
-        //        MenuId = (int)row["MenuId"],
-        //        Name = (string)row["Name"],
-        //        Description = row["Description"] as string,
-        //        Price = (decimal)row["Price"],
-        //        Ingredients = [],
-        //        Categories = []
-        //    };
-        //}
-
-        //#endregion
-
-        //#region HelperFunctions
-
-
-
-        //private async Task LoadItemsAsync(DbConnection connection,
-        //                                  DbTransaction transaction,
-        //                                  IEnumerable<Order> orders)
-        //{
-        //    foreach (Order order in orders)
-        //    {
-        //        order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
-        //    }
-        //}
-
-        //#endregion
-
-
-
-        //public async Task<bool> DeleteAsync(int id)
-        //{
-        //    // DeliveryAddress and OrderItems are deleted automatically by ON DELETE CASCADE.
-        //    const string sql = """
-        //        delete from Orders
-        //        where Id = @Id
-        //        """;
-
-        //    int affectedRows = await template.ExecuteAsync(
-        //        sql,
-        //        new QueryParameter("@Id", id)
-        //    );
-
-        //    return affectedRows > 0;
-        //}
-
-        //public async Task<IEnumerable<Order>> FindAllAsync()
-        //{
-        //    // We only load the order and its address snapshot here, not the items.
-        //    // Use the WithItems methods when item details are needed.
-        //    string sql = SelectOrderWithSnapshotSql;
-
-        //    return await template.QueryAsync(sql, MapOrderToRow);
-        //}
-
-
-
-
-        //public async Task<IEnumerable<Order>> FindByOrderStatusAsync(OrderStatus orderStatus)
-        //{
-        //    // Only orders with address snapshot, without items.
-        //    string sql = SelectOrderWithSnapshotSql + """
-
-        //        where o.OrderStatus = @OrderStatus
-        //        """;
-
-        //    return await template.QueryAsync(
-        //        sql,
-        //        MapOrderToRow,
-        //        new QueryParameter("@OrderStatus", (int)orderStatus)
-        //    );
-        //}
-
-        //public async Task<IEnumerable<Order>> FindByOrderStatusAsyncWithItemsAsync(OrderStatus orderStatus)
-        //{
-        //    await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
-        //    await using DbTransaction transaction = await connection.BeginTransactionAsync();
-
-        //    string sql = SelectOrderWithSnapshotSql + """
-
-        //        where o.Status = @Status
-        //        """;
-
-        //    List<Order> orders = (await template.QueryAsync(
-        //        connection,
-        //        transaction,
-        //        sql,
-        //        MapOrderToRow,
-        //        new QueryParameter("@Status", (int)status))).ToList();
-
-        //    await LoadItemsAsync(connection, transaction, orders);
-
-        //    await transaction.CommitAsync();
-        //    return orders;
-        //}
-
-        //public async Task<IEnumerable<Order>> FindByRestaurantIdAndOrderStatusWithItemsAsync(int restaurantId,
-        //                                                                                     OrderStatus orderStatus)
-        //{
-        //    await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
-        //    await using DbTransaction transaction = await connection.BeginTransactionAsync();
-
-        //    string sql = SelectOrderWithSnapshotSql + """
-
-        //        where o.RestaurantId = @RestaurantId
-        //          and o.OrderStatus = @OrderStatus
-        //        """;
-
-        //    List<Order> orders = (await template.QueryAsync(
-        //        connection,
-        //        transaction,
-        //        sql,
-        //        MapOrderToRow,
-        //        new QueryParameter("@RestaurantId", restaurantId),
-        //        new QueryParameter("@OrderStatus", (int)orderStatus))).ToList();
-
-        //    await LoadItemsAsync(connection, transaction, orders);
-
-        //    return orders;
-        //}
-
-
-
-
-        //-------------------------------------------------------------------------------------------------------
-        //-------------------------------------------------------------------------------------------------------
-        //-------------------------------------------------------------------------------------------------------
-        //-------------------------------------------------------------------------------------------------------
-        //-------------------------------------------------------------------------------------------------------
-
 
         #region MapperFunctions
 
@@ -408,16 +268,6 @@ namespace BITE.Infrastructure.Dal.Ado
 
         private static string GenerateWebhookPayload(Order order)
         {
-            //if (order.DeliveryAddress is null)
-            //{
-            //    throw new InvalidOperationException("Delivery address is required for webhook payload.");
-            //}
-
-            //if (order.DeliveryAddress.Coordinates is null)
-            //{
-            //    throw new InvalidOperationException("Coordinates are required for webhook payload.");
-            //}
-
             var payload = new
             {
                 orderId = order.Id,
@@ -453,8 +303,6 @@ namespace BITE.Infrastructure.Dal.Ado
 
             return System.Text.Json.JsonSerializer.Serialize(payload);
         }
-
-
 
         #endregion
 
@@ -651,7 +499,6 @@ namespace BITE.Infrastructure.Dal.Ado
             return affectedRows > 0;
         }
 
-
         public async Task<bool> UpdateOrderStatusViaTokenAsync(int orderId, OrderStatus targetStatus, IEnumerable<OrderStatusToken> tokenList)
         {
             await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
@@ -702,3 +549,130 @@ namespace BITE.Infrastructure.Dal.Ado
 
     }
 }
+
+//#region MapperFunctions
+
+//private static MenuItem MapMenuItemToRow(IDataRecord row)
+//{
+//    return new MenuItem
+//    {
+//        Id = (int)row["Id"],
+//        MenuId = (int)row["MenuId"],
+//        Name = (string)row["Name"],
+//        Description = row["Description"] as string,
+//        Price = (decimal)row["Price"],
+//        Ingredients = [],
+//        Categories = []
+//    };
+//}
+
+//#endregion
+
+//#region HelperFunctions
+
+
+
+//private async Task LoadItemsAsync(DbConnection connection,
+//                                  DbTransaction transaction,
+//                                  IEnumerable<Order> orders)
+//{
+//    foreach (Order order in orders)
+//    {
+//        order.Items = await FindOrderItemsByOrderIdAsync(connection, transaction, order.Id);
+//    }
+//}
+
+//#endregion
+
+
+
+//public async Task<bool> DeleteAsync(int id)
+//{
+//    // DeliveryAddress and OrderItems are deleted automatically by ON DELETE CASCADE.
+//    const string sql = """
+//        delete from Orders
+//        where Id = @Id
+//        """;
+
+//    int affectedRows = await template.ExecuteAsync(
+//        sql,
+//        new QueryParameter("@Id", id)
+//    );
+
+//    return affectedRows > 0;
+//}
+
+//public async Task<IEnumerable<Order>> FindAllAsync()
+//{
+//    // We only load the order and its address snapshot here, not the items.
+//    // Use the WithItems methods when item details are needed.
+//    string sql = SelectOrderWithSnapshotSql;
+
+//    return await template.QueryAsync(sql, MapOrderToRow);
+//}
+
+
+
+
+//public async Task<IEnumerable<Order>> FindByOrderStatusAsync(OrderStatus orderStatus)
+//{
+//    // Only orders with address snapshot, without items.
+//    string sql = SelectOrderWithSnapshotSql + """
+
+//        where o.OrderStatus = @OrderStatus
+//        """;
+
+//    return await template.QueryAsync(
+//        sql,
+//        MapOrderToRow,
+//        new QueryParameter("@OrderStatus", (int)orderStatus)
+//    );
+//}
+
+//public async Task<IEnumerable<Order>> FindByOrderStatusAsyncWithItemsAsync(OrderStatus orderStatus)
+//{
+//    await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+//    await using DbTransaction transaction = await connection.BeginTransactionAsync();
+
+//    string sql = SelectOrderWithSnapshotSql + """
+
+//        where o.Status = @Status
+//        """;
+
+//    List<Order> orders = (await template.QueryAsync(
+//        connection,
+//        transaction,
+//        sql,
+//        MapOrderToRow,
+//        new QueryParameter("@Status", (int)status))).ToList();
+
+//    await LoadItemsAsync(connection, transaction, orders);
+
+//    await transaction.CommitAsync();
+//    return orders;
+//}
+
+//public async Task<IEnumerable<Order>> FindByRestaurantIdAndOrderStatusWithItemsAsync(int restaurantId,
+//                                                                                     OrderStatus orderStatus)
+//{
+//    await using DbConnection connection = await connectionFactory.CreateConnectionAsync();
+//    await using DbTransaction transaction = await connection.BeginTransactionAsync();
+
+//    string sql = SelectOrderWithSnapshotSql + """
+
+//        where o.RestaurantId = @RestaurantId
+//          and o.OrderStatus = @OrderStatus
+//        """;
+
+//    List<Order> orders = (await template.QueryAsync(
+//        connection,
+//        transaction,
+//        sql,
+//        MapOrderToRow,
+//        new QueryParameter("@RestaurantId", restaurantId),
+//        new QueryParameter("@OrderStatus", (int)orderStatus))).ToList();
+
+//    await LoadItemsAsync(connection, transaction, orders);
+
+//    return orders;
+//}

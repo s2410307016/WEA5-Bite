@@ -1,6 +1,6 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
 using System.Data.Common;
 

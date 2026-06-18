@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace BITE.Core.Interfaces
+namespace BITE.Infrastructure.Interfaces
 {
     public interface IRestaurantDaoAsync
     {

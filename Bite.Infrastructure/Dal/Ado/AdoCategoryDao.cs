@@ -1,6 +1,6 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
 using System.Data.Common;
 
@@ -128,21 +128,6 @@ namespace BITE.Infrastructure.Dal.Ado
 
             return await template.QuerySingleAsync(sql, MapCategoryToRow,
                 new QueryParameter("@RestaurantId", restaurantId),
-                new QueryParameter("@CategoryId", categoryId)
-            );
-        }
-
-        public async Task<Category?> FindByIdAsync(int categoryId)
-        {
-            const string sql = """
-                select Id, RestaurantId, Name
-                from Category
-                where Id = @CategoryId
-                """;
-
-            return await template.QuerySingleAsync(
-                sql,
-                MapCategoryToRow,
                 new QueryParameter("@CategoryId", categoryId)
             );
         }
@@ -289,3 +274,18 @@ namespace BITE.Infrastructure.Dal.Ado
         }
     }
 }
+
+//public async Task<Category?> FindByIdAsync(int categoryId)
+//{
+//    const string sql = """
+//        select Id, RestaurantId, Name
+//        from Category
+//        where Id = @CategoryId
+//        """;
+
+//    return await template.QuerySingleAsync(
+//        sql,
+//        MapCategoryToRow,
+//        new QueryParameter("@CategoryId", categoryId)
+//    );
+//}

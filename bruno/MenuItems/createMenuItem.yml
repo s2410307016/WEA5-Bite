@@ -13,9 +13,9 @@ http:
     type: json
     data: |-
       {
-          "name": "Pizza Diavolo",
-          "description": "Salami, Chilli",
-          "price": 11.90,
+        "name": "Pizza Diavolo",
+        "description": "Salami, Chilli",
+        "price": 11.90
       }
   auth: inherit
 

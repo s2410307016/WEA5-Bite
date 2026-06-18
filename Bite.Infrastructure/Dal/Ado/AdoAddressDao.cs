@@ -1,16 +1,15 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
+using BITE.Infrastructure.Interfaces;
 using BITE.Infrastructure.Dal.Common;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Text;
 
 namespace BITE.Infrastructure.Dal.Ado
 {
     public class AdoAddressDao(IConnectionFactory connectionFactory) : IAddressDaoAsync
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
+
+        #region Helperfunctions
 
         private static Address MapAddressToRow(IDataRecord row)
         {
@@ -30,6 +29,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 )
             };
         }
+
+        #endregion Helperfunctions
 
         public async Task<Address> CreateAsync(int restaurantId, Address address)
         {

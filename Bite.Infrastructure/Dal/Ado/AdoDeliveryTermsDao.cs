@@ -1,6 +1,6 @@
 ﻿using BITE.Core.Entities;
-using BITE.Core.Interfaces;
 using BITE.Infrastructure.Dal.Common;
+using BITE.Infrastructure.Interfaces;
 using System.Data;
 
 namespace BITE.Infrastructure.Dal.Ado
@@ -8,6 +8,8 @@ namespace BITE.Infrastructure.Dal.Ado
     public class AdoDeliveryTermsDao(IConnectionFactory connectionFactory) : IDeliveryTermsDaoAsync
     {
         private readonly AdoTemplate template = new AdoTemplate(connectionFactory);
+
+        #region Mapperfunctions
 
         private static DeliveryTerms MapDeliveryTermsToRow(IDataRecord row)
         {
@@ -20,6 +22,8 @@ namespace BITE.Infrastructure.Dal.Ado
                 MaxDistanceInKm = (decimal)row["MaxDistanceInKm"]
             };
         }
+
+        #endregion Mapperfunctions
 
         public async Task<DeliveryTerms> CreateAsync(int restaurantId, DeliveryTerms deliveryTerms)
         {
