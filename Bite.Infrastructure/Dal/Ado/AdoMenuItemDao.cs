@@ -320,22 +320,3 @@ namespace BITE.Infrastructure.Dal.Ado
         }
     }
 }
-
-
-
-//public async Task<IEnumerable<MenuItem>> FindAllAsync()
-//{
-//    const string sql = """
-//                select Id, MenuId, Name, Description, Price
-//                from MenuItem
-//                """;
-
-//    List<MenuItem> menuItems = (await template.QueryAsync(
-//        sql,
-//        MapMenuItemToRow
-//    )).ToList();
-
-//    await LoadChildDataAsync(menuItems);
-
-//    return menuItems;
-//}

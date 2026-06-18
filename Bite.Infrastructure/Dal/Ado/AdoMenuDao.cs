@@ -557,28 +557,3 @@ namespace BITE.Infrastructure.Dal.Ado
 
     }
 }
-
-//public async Task ReplaceItemsAsync(int restaurantId, int menuId, IEnumerable<MenuItem> items)
-//{
-//    var itemList = items.ToList();
-
-//    await using var connection = await connectionFactory.CreateConnectionAsync();
-//    await using var transaction = await connection.BeginTransactionAsync();
-
-//    try
-//    {
-//        await ReplaceItemsWithTransactionAsync(
-//            connection,
-//            transaction,
-//            restaurantId,
-//            menuId,
-//            items);
-
-//        await transaction.CommitAsync();
-//    }
-//    catch
-//    {
-//        await transaction.RollbackAsync();
-//        throw;
-//    }
-//}

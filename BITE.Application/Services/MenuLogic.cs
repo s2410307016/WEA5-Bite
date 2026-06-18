@@ -168,11 +168,6 @@ namespace BITE.Application.Services
                 return LogicResult.InvalidInput("Menu is required.");
             }
 
-            //if (string.IsNullOrWhiteSpace(menu.Title))
-            //{
-            //    return LogicResult.InvalidInput("Title must not be empty.");
-            //}
-
             var existingMenu = await menuDao.FindByIdAsync(restaurantId, menuId);
 
             if (existingMenu is null)

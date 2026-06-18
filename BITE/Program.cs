@@ -19,9 +19,6 @@ builder.Services.AddScoped<IConnectionFactory>(_ =>
 builder.Services.AddScoped<IApiKeyService,      ApiKeyService>();
 builder.Services.AddScoped<RequireRestaurantApiKeyFilter>();
 
-// TODO
-//builder.Services.AddScoped<IOrderStatusTokenService, OrderStatusTokenService>();
-
 builder.Services.AddScoped<IAddressDaoAsync,            AdoAddressDao>();
 builder.Services.AddScoped<ICategoryDaoAsync,           AdoCategoryDao>();
 builder.Services.AddScoped<IRestaurantDaoAsync,         AdoRestaurantDao>();
