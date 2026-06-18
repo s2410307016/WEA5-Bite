@@ -1,17 +1,3 @@
-4. Ein registriertes Restaurant kann seine Speisekarte hochladen oder aktualisieren.
--Ein Aufruf darf nur mit gültigem API-Key erfolgen.
--Create
--Put
-
-
-
-6. Studierende können die Speisekarte eines Restaurants abfragen.
-Get
-->wir laden die gesamte Speisekarte inklusive MenuItems, Ingredients und Categories
-->wir zeigen in der MenuAnsicht schon die Ingredients und Preise an
-->Category kann für die Gruppierung der Menüitems verwendet werden
-
-
 Restaurant Actions
 
 api/restaurants
