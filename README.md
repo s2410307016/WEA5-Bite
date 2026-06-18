@@ -118,49 +118,175 @@ getAllRestaurants
 -> updateRestaurant
 -> getRestaurantById -->later getNearbyRestaurants
 -> getAllMenus
-1) mit Pitzi flitzi
-2) mit 4er Restaurant -> leere liste zeigen
+1) mit 4er Restaurant -> leere liste zeigen
+2) mit Pitzi flitzi
 -> createMenuWithItems
 1) für Restaurant 4 --> unauthorized herzeigen
 2) für Restaurant 1 --> jetzt funktionierts -> ID is 6
 ->GetMenuById -> ID = 6
 -> createMenuWithItems
 1) für Restaurant 4 --> zeigen: nicht mehr unauthorized
-   -> createMenu
-
-
-   -> updateMenu
+-> createMenu --> erklären: das ist dafür, wenn man nur mal ein Menü erstellen möchte
+1) für Restaurant 1
 -> updateMenuTitle
--> getAllCategories
--> createCategory
--> replaceCategoriesForMenuItemAsync
--> getAllIngredients
--> createIngredient
--> updateIngredient
--> getAllOpeningTimes
--> createOpeningTimes
--> updateOpeningTimes
--> createSpecialOpeningTimes
--> getEffectiveOpeningTime
--> getAllDeliveryTerms
--> createDeliveryTerms
--> updateDeliveryTerms
--> getAllOrders
--> createOrder
--> Webhook checken
--> updateOrderStatusViaToken
--> updateOrderStatus
--> getOrderByToken
-```
+1) für Restaurant 4 --> Menu-ID 7
+-> getMenuById -> für Restaurant 4 zeigen, dass umbenennung funktioniert hat
+1) für Restaurant 4 -> Menu-ID 7 
+-> updateMenu
+1) für Restaurant 4 --> Menu-ID 7
+-> getMenuById
+1) für Restaurant 4 --> Menu-ID 7
 
-Zusätzlich sollen Löschvorgänge getestet werden:
+
+-> getAllMenuItems
+1) für Restaurant 4 -> Menu 7
+
+-> createMenuItem
+1) für Restaurant 4 -> Menu 7
+
+-> updateMenuItem
+1) für Restaurant 4 -> Menu 7 -> MenuItem 53
+
+-> getAllMenuItems
+1) für Restaurant 4 -> Menu 7
+
+
+
+-> getAllCategories
+1) für Restaurant 1
+
+->getCategoriesForMenuItems
+1) Restaurant 1, Menu 1, MenuItem 1
+
+-> replaceCategoriesForMenuItemAsync
+1) für Restaurant 1 -> Menu-ID 1 -> MenuItem-ID 1
+
+->getCategoriesForMenuItems
+1) Restaurant 1, Menu 1, MenuItem 1
+
+-> createCategory
+1) für Restaurant 4
+
+-> getAllCategories
+1) für Restaurant 4
+
+->updateCategory
+1) für Restaurant 4 -> Category 10
+
+-> getAllCategories
+1) für Restaurant 4
+
+-> getAllIngredients
+1) für Restaurant 1, 1, 1
+
+-> createIngredient
+1) für Restaurant 4 -> menu 7 -> menuItem 52
+--> wir sagen dazu, dass wir Duplikate zulassen
+
+-> getIngredientById
+1) für Restaurant 4 -> menu 7 -> menuItem 52 -> Ingredient 55
+
+-> updateIngredient
+1) für Restaurant 4 -> menu 7 -> menuItem 52 -> ingredient 55
+
+
+-> getAllOpeningTimes
+1) für Restaurant 1
+
+-> getEffectiveOpeningTimes
+1) für Restaurant 1 --> mit value date -> wir zeigen, dass zu Weihnachten laut normaler öffnungszeit offen wäre,
+
+-> createSpecialOpeningTimes
+1) für Restaurant 1 --> special opening time für weihnachten -> geschlossen
+
+-> getEffectiveOpeningTimes
+1) zegen -> jetzt wird die Special Opening time angezeigt
+
+-> createOpeningTimes
+1) für Restaurant 4
+
+-> getAllOpeningTimes
+1) für Restaurant 4
+
+-> updateOpeningTimes
+1) für Restaurant 4
+
+-> getAllOpeningTimes
+1) für Restaurant 4
+
+-> getAllDeliveryTerms
+1) für Restaurant 1
+
+-> getAllDeliveryTerms
+1) für Restaurant 4
+
+-> createDeliveryTerms
+1) für Restaurant 4
+
+-> getAllDeliveryTerms
+1) für Restaurant 4
+
+-> updateDeliveryTerms 
+1) für Restaurant 4 -> DeliverTerms-ID 6
+
+-> getAllDeliveryTerms
+1) für Restaurant 4
+
+-> getNearbyRestaurants
+--> zeigen, dass das neue Restaurant jetzt angezeigt wird
+
+-> getAllOrders
+1) für Restaurant 4
+
+-> get Quote
+1) für Restaurant 4
+--> customerOrderToken ist leer -> das bedeutet, dass kein Eintrag in der Orders Tabelle vorgenommen wurde
+
+-> getAllOrders
+1) für Restaurant 4
+
+-> createOrder
+1) für Restaurant 4 
+--> dann customerOrderToken in EnvironmentVariable einsetzen
+
+-> getOrderByToken
+--> wir verweisen auf Zustand: Pending
+
+-> updateOrder
+1) für Restaurant 4 -> Order ID 4 -> auf Status: "InDelivery"
+
+-> getOrderById
+1) für Restaurant 4 -> Order ID 4 -> statuswechsel zeigen
+--> erklären, dass der Statuswechsel auch mittels Token funktioniert
+--> Token für vorherigen Zustand in Environmentvariable eintragen
+
+-> updateOrderStatusViaToken
+1) für Restaurant 4 -> Order ID 4 -> zeigen, dass Token invalid, weil vorheriger Status
+
+-> updateOrderStatusViaToken
+1) wiederholen, aber mit Token für "Delivered"
+
+-> getOrderById
+1) für Restaurant 4 -> Order ID 4 -> statuswechsel zeigen
+
+-> Webhook checken bzw. DB in Visual Studio herzeigen
+
+```
+Jetzt wird gelöscht:
 
 ```text
-delete Ingredients
-delete Category
-delete Menu
--> verschwinden dann die MenuItems?
--> zeigen, dass MenuItemId bei Orders NULL geworden ist
+NACH JEDEM SCHRITT: getALL
+
+-> delete Ingredient
+1) für Restaurant 4, Menu 7, MenuItem 52
+
+-> delete Category
+1) für Restaurant 4, Category 10
+
+-> delete Menu
+1) für Restaurant 4 -> menu 7
+-> zeigen, dass MenuItems auch verschwinden
+-> mit getAllOrders zeigen, dass MenuItemId bei OrderItem NULL geworden ist
 
 delete Restaurant
 -> verschwinden dann DeliveryTerms und OpeningTimes?

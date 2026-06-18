@@ -9,8 +9,6 @@
   <ItemGroup>
     <Compile Remove="Entities\User.cs" />
     <Compile Remove="Enums\UserRole.cs" />
-    <Compile Remove="Interfaces\ICustomerDaoAsync.cs" />
-    <Compile Remove="Interfaces\IUserDaoAsync.cs" />
   </ItemGroup>
 
 </Project>
