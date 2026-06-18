@@ -121,8 +121,7 @@ CREATE TABLE Orders (
 
     CONSTRAINT FK_Orders_Restaurant
         FOREIGN KEY (RestaurantId)
-        REFERENCES Restaurant(Id)
-        ON DELETE SET DEFAULT,
+        REFERENCES Restaurant(Id),
 
     CONSTRAINT CK_Orders_Status
         CHECK (OrderStatus BETWEEN 0 AND 7),
