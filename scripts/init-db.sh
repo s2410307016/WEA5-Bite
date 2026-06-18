@@ -16,7 +16,7 @@ echo "Running init script..."
   -U sa \
   -P "$MSSQL_SA_PASSWORD" \
   -C \
-  -i /scripts/01-create-db-and-user.sql
+  -i /scripts/01-create-db.sql
 
 /opt/mssql-tools/bin/sqlcmd \
   -S sqlserver \

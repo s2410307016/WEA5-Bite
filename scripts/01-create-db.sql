@@ -1,0 +1,5 @@
+IF DB_ID('biteDB') IS NULL
+BEGIN
+    CREATE DATABASE biteDB;
+END
+GO
