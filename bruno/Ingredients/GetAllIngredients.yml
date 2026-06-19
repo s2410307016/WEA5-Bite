@@ -11,6 +11,7 @@ http:
       value: "{{Restaurant1-ApiKey}}"
     - name: X-Api-Key
       value: "{{Test-ApiKey}}"
+      disabled: true
   auth: inherit
 
 settings:

@@ -1,7 +1,7 @@
 -- Restaurant
 INSERT INTO dbo.Restaurant (Name, Phone, Email, ApiKeyHash, WebhookUrl, ImageUrl)
 VALUES
-    ('Pizzi Flitzi', '456789123', 'pflitzi@test.at', 'stdwBkJ8ehY9rbDO5dqd3HRZOmegI9ibDpf/ERSbrtg=', 'https://webhook.site/775009cd-6f04-4ec0-b568-012d5ceced21', 'ImageUrltest'),
+    ('Pizzi Flitzi', '456789123', 'pflitzi@test.at', 'stdwBkJ8ehY9rbDO5dqd3HRZOmegI9ibDpf/ERSbrtg=', 'https://webhook.site/d680a117-f23f-47b6-b417-1a3a7a50d53a', 'ImageUrltest'),
     ('Hubers Salat', '12233445', 'huber@salat.at', 'FHVdzhnJs7f3X1hQ3+dGShRGXH18vGs67XP81LGKtcI=', 'huberWebhooktest', NULL),
     ('Restaurant Max', '3568744454', 'restaurant@max.at', 'EQTfWBsy8UMQIhpXgHUzzhk3DO+CHJU/4hUVO9NpUMI=', 'Maxhooktest', NULL);
 

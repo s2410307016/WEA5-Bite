@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/api/restaurants/4/orders"
+  url: "{{url}}/api/restaurants/1/orders"
   body:
     type: json
     data: |-
@@ -27,7 +27,7 @@ http:
         },
         "items": [
           {
-            "menuItemId": 52,
+            "menuItemId": 1,
             "quantity": 4
           }
         ]

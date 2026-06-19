@@ -5,7 +5,7 @@ info:
 
 http:
   method: PATCH
-  url: "{{url}}/api/restaurants/4/orders/4/{{UpdateOrderStatusToken}}"
+  url: "{{url}}/api/restaurants/1/orders/34/H8BqlceBFTycGa2O0fM-0cV3nn8f239gpMp2RdOJAFM"
   headers:
     - name: X-Api-Key
       value: "{{Restaurant1-ApiKey}}"
