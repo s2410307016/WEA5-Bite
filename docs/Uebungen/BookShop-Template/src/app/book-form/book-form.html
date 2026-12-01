@@ -1,0 +1,73 @@
+<h1>Buchformular</h1>
+<form class="ui large form"
+  #myForm="ngForm"
+  (ngSubmit)="submitForm()">
+
+  <div class="field">
+    <label>Buchtitel</label>
+    <input name="title" [(ngModel)]="book.title" pattern="[a-zA-Z-:,?!äöü ]*" required>
+    @if (errors['title']) {
+    <div class="ui negative message">
+      {{ errors['title'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Autor</label>
+    <input name="author" [(ngModel)]="book.author" pattern="[a-zA-Zäöü ]*" required>
+    @if (errors['author']) {
+    <div class="ui negative message">
+      {{ errors['author'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Erscheinungsjahr</label>
+    <input name="year" [(ngModel)]="book.year" required>
+    @if (errors['year']) {
+    <div class="ui negative message">
+      {{ errors['year'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Verlag</label>
+    <input name="publisher" [(ngModel)]="book.publisher" pattern="[a-zA-Zäöü ]*" required>
+    @if (errors['publisher']) {
+    <div class="ui negative message">
+      {{ errors['publisher'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Preis</label>
+    <input name="price" [(ngModel)]="book.price" pattern="[0-9]*,[0-9]*" required>
+    @if (errors['price']) {
+    <div class="ui negative message">
+      {{ errors['price'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>ISBN</label>
+    <input name="isbn" [(ngModel)]="book.isbn" wea5IsbnValidator required />
+    @if (errors['isbn']) {
+    <div class="ui negative message">
+      {{ errors['isbn'] }}
+    </div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Beschreibung</label>
+    <textarea name="description" [(ngModel)]="book.description" rows="3"></textarea>
+  </div>
+
+  <button type="submit" class="ui button" 
+    [disabled]="myForm.invalid">Speichern</button>
+</form>

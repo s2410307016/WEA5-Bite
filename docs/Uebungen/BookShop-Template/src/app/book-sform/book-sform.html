@@ -1,0 +1,66 @@
+<form class="ui large form" [formRoot]="myForm">
+
+  <div class="field">
+    <label>Buchtitel</label>
+    <input [formField]="myForm.title">
+    @if (myForm.title().touched() && myForm.title().errors().length) {
+    <div class="ui negative message">{{ myForm.title().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Autor</label>
+    <input [formField]="myForm.author">
+    @if (myForm.author().touched() && myForm.author().errors().length) {
+    <div class="ui negative message">{{ myForm.author().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Erscheinungsdatum</label>
+    <input [formField]="myForm.year">
+    @if (myForm.year().touched() && myForm.year().errors().length) {
+    <div class="ui negative message">{{ myForm.year().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Verlag</label>
+    <input [formField]="myForm.publisher">
+    @if (myForm.publisher().touched() && myForm.publisher().errors().length) {
+    <div class="ui negative message">{{ myForm.publisher().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Preis</label>
+    <input [formField]="myForm.price">
+    @if (myForm.price().touched() && myForm.price().errors().length) {
+    <div class="ui negative message">{{ myForm.price().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Bildquelle</label>
+    <input [formField]="myForm.picture">
+    @if (myForm.picture().touched() && myForm.picture().errors().length) {
+    <div class="ui negative message">{{ myForm.picture().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>ISBN</label>
+    <input [formField]="myForm.isbn">
+    @if (myForm.isbn().touched() && myForm.isbn().errors().length) {
+    <div class="ui negative message">{{ myForm.isbn().errors()[0].message }}</div>
+    }
+  </div>
+
+  <div class="field">
+    <label>Beschreibung</label>
+    <textarea [formField]="myForm.description" rows="3"></textarea>
+  </div>
+
+  <button type="submit" class="ui button" 
+    [disabled]="myForm().invalid()">Speichern</button>
+</form>

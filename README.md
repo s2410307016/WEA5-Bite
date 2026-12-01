@@ -1,4 +1,8 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/BfRaPdoe)
+# BITE – Bestell- und Informationssystem für Takeaway-Essen
+
+Das gemeinsam entwickelte Backend wird in diesem Repository um ein Angular-Frontend erweitert. Die weitere Entwicklung erfolgt außerhalb von GitHub Classroom.
+
+Einstieg: [Projektübersicht und Dokumentationswegweiser](docs/README.md). Dort stehen der aktuelle technische Stand, die Einordnung der Angular-Unterlagen und die nächsten Entwicklungsschritte. Die folgenden Abschnitte enthalten die bisherige Backend-Dokumentation und die Antworten zur ursprünglichen Projektarbeit.
 
 # Projektstruktur
 

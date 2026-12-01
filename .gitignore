@@ -59,6 +59,7 @@ docker-compose.override.yml
 # Node (falls Frontend dabei ist)
 node_modules/
 dist/
+.angular/
 
 # Environment files
 .env

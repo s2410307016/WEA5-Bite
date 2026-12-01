@@ -1,0 +1,16 @@
+<div class="ui search" [class.loading]="isLoading()" >
+  <div class="ui icon input">
+    <input #search type="text" class="prompt" placeholder="Buch suchen ..."
+      (input)="searchTerm.set(search.value)" />
+    <i class="search icon"></i>
+  </div>
+  <div class="results transition" [class.visible]="foundBooks().length">
+    @for (book of foundBooks(); track book.id) {
+      <a href (click)="bookSelected.emit(book); false" class="result">
+        <div class="content">
+          <div class="title">{{ book.title }}</div>
+        </div>
+      </a>
+    }
+  </div>
+</div>

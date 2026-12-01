@@ -1,0 +1,15 @@
+<div class="ui middle aligned selection divided list">
+  @if (isLoading()) { <div class="ui active inline loader"></div> }
+  @for (book of books(); track book.id) {
+    <div class="item">
+        @if (ratingEnabled()) {
+        <wea5-rating
+            [rating]="book.rating"
+            (ratingChanged)="ratingChanged($event, book)"
+        />
+        }
+        <a class="wea5-book-list-item content" [book]="book"
+            [routerLink]="book.id"> </a>
+    </div>
+  }
+</div>

@@ -1,0 +1,5 @@
+<div class="ui yellow rating">
+  @for (r of ratings(); track $index) {
+    <i class="star icon" [class.active]="rating() >= r" (click)="rate(r)"></i>
+  }
+</div>
