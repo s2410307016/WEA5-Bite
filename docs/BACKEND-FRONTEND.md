@@ -87,6 +87,12 @@ dotnet test BITE/BITE.slnx
 
 `BiteWebApplicationFactory` entfernt den Webhook-Hintergrunddienst aus dem Testhost. Die vorhandenen Webhook-Processor-Tests arbeiten weiterhin mit ihren Fake-Empfängern. So verschickt der API-Testlauf keine echten Webhook-Nachrichten.
 
-Beim Restore wurden bestehende NuGet-Warnungen zu `Microsoft.OpenApi` 2.0.0 (NU1903) und `System.Security.Cryptography.Pkcs` 9.0.13 (NU1902/NU1903) gemeldet. Paketversionen wurden bei dieser funktionalen Erweiterung nicht geändert; ein separates Abhängigkeitsupdate steht noch aus.
+Die zuvor gemeldeten NuGet-Warnungen wurden durch ein separates Paketupdate behoben:
+
+- `Microsoft.Data.SqlClient`: 7.0.0 → 7.0.4; lädt nun `System.Security.Cryptography.Pkcs` 9.0.21.
+- `Microsoft.AspNetCore.OpenApi`: 10.0.5 → 10.0.15; lädt nun `Microsoft.OpenApi` 2.13.0.
+- `Microsoft.AspNetCore.Mvc.Testing`: 10.0.9 → 10.0.15, passend zur ASP.NET-Core-Version.
+
+Nach einem frischen Restore meldet `dotnet list BITE/BITE.slnx package --vulnerable --include-transitive --no-restore` am 1. Dezember 2026 für keines der sechs Backend-Projekte bekannte verwundbare Pakete. Die Prüfung umfasst auch indirekte Abhängigkeiten; Sicherheitswarnungen werden nicht unterdrückt. Die bisherigen 54 Tests wurden nach dem Update erneut erfolgreich ausgeführt.
 
 OAuth-Login, Restaurantzuordnung im Frontend, Diagramme und die Anpassung der alten benutzergebundenen CI-Runner sind weiterhin offene Arbeitsschritte. Die Projektangabe erlaubt eine simulierte Restaurantzuordnung beim OAuth-Login; daraus folgt keine Pflicht zur Umstellung der gesamten API auf Bearer-Tokens.

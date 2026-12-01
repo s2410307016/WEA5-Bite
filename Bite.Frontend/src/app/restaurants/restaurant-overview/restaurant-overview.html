@@ -1,0 +1,15 @@
+@if (isLoading()) {
+  <p>Restaurants werden geladen …</p>
+} @else if (error()) {
+  <p>Restaurants konnten nicht geladen werden.</p>
+} @else {
+    <ul>
+      @for (restaurant of restaurants(); track restaurant.id) {
+        <li>
+          <bite-restaurant-list-item [restaurant]="restaurant" />
+        </li>
+      } @empty {
+        <li>Keine Restaurants vorhanden.</li>
+      }
+    </ul>
+}
