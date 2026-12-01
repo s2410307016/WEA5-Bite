@@ -11,14 +11,14 @@ using Xunit;
 
 namespace BITE.IntegrationTests;
 
-public class OpeningTimesControllerTests : IClassFixture<WebApplicationFactory<Program>>
+public class OpeningTimesControllerTests : IClassFixture<BiteWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly BiteWebApplicationFactory factory;
     private readonly HttpClient client;
 
     private const string ApiKeyHeaderName = "X-Api-Key";
 
-    public OpeningTimesControllerTests(WebApplicationFactory<Program> factory)
+    public OpeningTimesControllerTests(BiteWebApplicationFactory factory)
     {
         this.factory = factory;
         client = factory.CreateClient();

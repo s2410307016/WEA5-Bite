@@ -10,14 +10,14 @@ using Xunit;
 
 namespace BITE.IntegrationTests;
 
-public class OrdersControllerTests : IClassFixture<WebApplicationFactory<Program>>
+public class OrdersControllerTests : IClassFixture<BiteWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly BiteWebApplicationFactory factory;
     private readonly HttpClient client;
 
     private const int RestaurantId = 1;
 
-    public OrdersControllerTests(WebApplicationFactory<Program> factory)
+    public OrdersControllerTests(BiteWebApplicationFactory factory)
     {
         this.factory = factory;
         client = factory.CreateClient();

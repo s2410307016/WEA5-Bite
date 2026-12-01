@@ -127,17 +127,17 @@ public class RestaurantsController(IRestaurantLogic logic, IApiKeyService apiKey
     // POST /api/restaurants/search
 
     [HttpPost("search")]
-    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetNearbyRestaurantsAsync(
-        [FromBody] DeliveryAddressForCreateDto dto)
+    public async Task<ActionResult<IEnumerable<RestaurantSearchResultDto>>> GetNearbyRestaurantsAsync(
+        [FromBody] RestaurantSearchDto dto)
     {
         var coordinates = dto.Coordinates.ToCoordinates();
 
-        var result = await logic.GetNearbyRestaurantsAsync(coordinates);
+        var result = await logic.GetNearbyRestaurantsAsync(coordinates, dto.OnlyOpen, dto.Limit);
 
         return result.Status switch
         {
             LogicStatus.InvalidInput => BadRequest(StatusInfo.InvalidRestaurant(result.ErrorMessage)),
-            LogicStatus.Success      => Ok(result.Value!.ToRestaurantDtoEnumeration()),
+            LogicStatus.Success      => Ok(result.Value!.Select(r => r.ToRestaurantSearchResultDto())),
                                    _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
     }

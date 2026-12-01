@@ -31,10 +31,14 @@ builder.Services.AddScoped<IMenuDaoAsync,               AdoMenuDao>();
 builder.Services.AddScoped<IWebhookDeliveryDaoAsync,    AdoWebhookDeliveryDao>();
 
 builder.Services.AddScoped<IRestaurantLogic,    RestaurantLogic>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(TimeZoneInfo.FindSystemTimeZoneById(
+    builder.Configuration["Restaurants:TimeZoneId"] ?? "Europe/Vienna"));
 builder.Services.AddScoped<IOpeningTimesLogic,  OpeningTimesLogic>();
 builder.Services.AddScoped<IDeliveryTermsLogic, DeliveryTermsLogic>();
 builder.Services.AddScoped<IIngredientLogic,    IngredientLogic>();
 builder.Services.AddScoped<IOrderLogic,         OrderLogic>();
+builder.Services.AddScoped<IOrderStatisticsLogic, OrderStatisticsLogic>();
 builder.Services.AddScoped<IMenuLogic,          MenuLogic>();
 builder.Services.AddScoped<ICategoryLogic,      CategoryLogic>();
 builder.Services.AddScoped<IMenuItemsLogic,     MenuItemsLogic>();
@@ -57,6 +61,18 @@ builder.Services
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
+{
+    if (allowedOrigins.Length > 0)
+    {
+        policy.WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Content-Type", "X-Api-Key")
+            .WithExposedHeaders("Location");
+    }
+}));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -67,6 +83,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("Frontend");
+
 app.UseAuthorization();
 
 app.MapControllers();
@@ -74,3 +92,5 @@ app.MapControllers();
 
 
 app.Run();
+
+public partial class Program { }

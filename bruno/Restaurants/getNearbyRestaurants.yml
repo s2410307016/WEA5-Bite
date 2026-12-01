@@ -15,6 +15,8 @@ http:
         "city": "Enns",
         "postalCode": "4470",
         "country": "Austria",
+        "onlyOpen": false,
+        "limit": 10,
         "coordinates": {
           "latitude": 69.42,
           "longitude": 67.67

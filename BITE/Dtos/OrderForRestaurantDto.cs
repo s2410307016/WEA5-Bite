@@ -5,6 +5,7 @@ namespace BITE.Api.Dtos
 {
     public class OrderForRestaurantDto
     {
+        public int Id { get; set; }
         public OrderStatus OrderStatus { get; set; }
         public decimal TotalPrice { get; set; }  // will be calculated from MenuItem-Price * Quantity
         public DateTime OrderDate { get; set; }

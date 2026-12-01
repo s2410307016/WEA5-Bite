@@ -1,5 +1,6 @@
 ﻿using BITE.Core.Entities;
 using BITE.Core.Enums;
+using BITE.Core.Models;
 using BITE.Infrastructure.Dal.Common;
 using BITE.Infrastructure.Interfaces;
 using System.Data;
@@ -339,6 +340,29 @@ namespace BITE.Infrastructure.Dal.Ado
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        public async Task<IReadOnlyList<OrderStatisticsEntry>> FindStatisticsAsync(
+            int restaurantId, DateTime fromUtc, DateTime toUtcExclusive)
+        {
+            const string sql = """
+                select cast(OrderDate as date) as OrderDay, OrderStatus,
+                       count(*) as OrderCount, sum(TotalPrice) as TotalOrderValue
+                from Orders
+                where RestaurantId = @RestaurantId
+                  and OrderDate >= @FromUtc and OrderDate < @ToUtcExclusive
+                group by cast(OrderDate as date), OrderStatus
+                order by OrderDay, OrderStatus
+                """;
+
+            return (await template.QueryAsync(sql, row => new OrderStatisticsEntry(
+                    DateOnly.FromDateTime((DateTime)row["OrderDay"]),
+                    (OrderStatus)(int)row["OrderStatus"],
+                    (int)row["OrderCount"],
+                    (decimal)row["TotalOrderValue"]),
+                new QueryParameter("@RestaurantId", restaurantId),
+                new QueryParameter("@FromUtc", fromUtc, DbType.DateTime2),
+                new QueryParameter("@ToUtcExclusive", toUtcExclusive, DbType.DateTime2))).ToList();
         }
 
         public async Task<Order?> FindByIdAsync(int restaurantId, int orderId)

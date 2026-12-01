@@ -50,6 +50,7 @@ namespace BITE.Api.Mapping
         {
             return new OrderForRestaurantDto
             {
+                Id = order.Id,
                 OrderStatus = order.OrderStatus,
                 TotalPrice = order.TotalPrice,
                 OrderDate = order.OrderDate,

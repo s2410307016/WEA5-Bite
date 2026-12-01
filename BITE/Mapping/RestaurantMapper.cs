@@ -1,10 +1,28 @@
 ﻿using BITE.Api.Dtos;
 using BITE.Core.Entities;
+using BITE.Application.Results;
 
 namespace BITE.Api.Mapping;
 
 public static class RestaurantMapper
 {
+    public static RestaurantSearchResultDto ToRestaurantSearchResultDto(this RestaurantSearchResult result)
+    {
+        var restaurant = result.Restaurant;
+        return new RestaurantSearchResultDto
+        {
+            Id = restaurant.Id,
+            Name = restaurant.Name,
+            Phone = restaurant.Phone,
+            Email = restaurant.Email,
+            WebhookUrl = restaurant.WebhookUrl,
+            ImageUrl = restaurant.ImageUrl,
+            Address = restaurant.Address.ToAddressDto(),
+            DistanceInKm = result.DistanceInKm,
+            IsOpen = result.IsOpen
+        };
+    }
+
     public static RestaurantDto ToRestaurantDto(this Restaurant restaurant)
     {
         return new RestaurantDto

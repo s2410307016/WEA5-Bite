@@ -7,14 +7,14 @@ using Xunit;
 
 namespace BITE.IntegrationTests;
 
-public class CategoryCascadeTests : IClassFixture<WebApplicationFactory<Program>>
+public class CategoryCascadeTests : IClassFixture<BiteWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly BiteWebApplicationFactory factory;
 
     private const int RestaurantId = 1;
     private const int MenuId = 1;
 
-    public CategoryCascadeTests(WebApplicationFactory<Program> factory)
+    public CategoryCascadeTests(BiteWebApplicationFactory factory)
     {
         this.factory = factory;
     }

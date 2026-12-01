@@ -18,6 +18,10 @@ namespace BITE.Infrastructure.Dal.Common
                 DbParameter parameter = command.CreateParameter();
                 parameter.ParameterName = p.Name;
                 parameter.Value = p.Value ?? DBNull.Value;
+                if (p.DbType is { } dbType)
+                {
+                    parameter.DbType = dbType;
+                }
                 command.Parameters.Add(parameter);
             }
         }

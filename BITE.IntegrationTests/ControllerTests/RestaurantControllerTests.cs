@@ -9,12 +9,12 @@ using Xunit;
 
 namespace BITE.IntegrationTests;
 
-public class RestaurantsControllerTests : IClassFixture<WebApplicationFactory<Program>>
+public class RestaurantsControllerTests : IClassFixture<BiteWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly BiteWebApplicationFactory factory;
     private readonly HttpClient client;
 
-    public RestaurantsControllerTests(WebApplicationFactory<Program> factory)
+    public RestaurantsControllerTests(BiteWebApplicationFactory factory)
     {
         this.factory = factory;
         client = factory.CreateClient();

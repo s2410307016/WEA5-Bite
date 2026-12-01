@@ -5,7 +5,11 @@ using BITE.Infrastructure.Interfaces;
 
 namespace BITE.Application.Services;
 
-public class RestaurantLogic(IRestaurantDaoAsync restaurantDao) : IRestaurantLogic
+public class RestaurantLogic(
+    IRestaurantDaoAsync restaurantDao,
+    IOpeningTimeDaoAsync openingTimeDao,
+    TimeProvider timeProvider,
+    TimeZoneInfo restaurantTimeZone) : IRestaurantLogic
 {
     public async Task<IEnumerable<Restaurant>> GetRestaurantsAsync()
     {
@@ -101,26 +105,54 @@ public class RestaurantLogic(IRestaurantDaoAsync restaurantDao) : IRestaurantLog
         return await restaurantDao.FindByIdAsync(restaurantId) is not null;
     }
 
-    public async Task<LogicResultGeneric<IEnumerable<Restaurant>>> GetNearbyRestaurantsAsync(
-    Coordinates coordinates)
+    public async Task<LogicResultGeneric<IEnumerable<RestaurantSearchResult>>> GetNearbyRestaurantsAsync(
+        Coordinates coordinates, bool onlyOpen = false, int? limit = null)
     {
+        if (coordinates is null || limit is < 1 or > 100)
+        {
+            return LogicResultGeneric<IEnumerable<RestaurantSearchResult>>.InvalidInput(
+                "Coordinates are required and limit must be between 1 and 100.");
+        }
+
+        // All restaurants currently share the configured business time zone.
+        var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), restaurantTimeZone);
+        var date = DateOnly.FromDateTime(localNow.DateTime);
+        var time = TimeOnly.FromDateTime(localNow.DateTime);
         var restaurants = await restaurantDao.FindAllAsync();
-
-        var nearbyRestaurants = restaurants
+        var candidates = restaurants
             .Where(r => r.Address is not null)
-            .Where(r => r.DeliveryTerms.Any())
-            .Where(r =>
+            .Select(r => new
             {
-                decimal distance = DistanceCalculator.CalculateDistanceInKm(
-                    coordinates,
-                    r.Address.Coordinates
-                );
-
-                return r.DeliveryTerms.Any(d =>
-                    distance <= d.MaxDistanceInKm);
+                Restaurant = r,
+                Distance = DistanceCalculator.CalculateDistanceInKm(coordinates, r.Address.Coordinates)
             })
+            .Where(r => r.Restaurant.DeliveryTerms.Any(d => r.Distance <= d.MaxDistanceInKm))
+            .OrderBy(r => r.Distance)
+            .ThenBy(r => r.Restaurant.Id)
             .ToList();
 
-        return LogicResultGeneric<IEnumerable<Restaurant>>.Success(nearbyRestaurants);
+        var results = new List<RestaurantSearchResult>();
+        foreach (var candidate in candidates)
+        {
+            var openingTimes = (await openingTimeDao.FindEffectiveForDateAsync(
+                candidate.Restaurant.Id, date)).ToList();
+            // Special-date rules are resolved by the DAO. A closed day takes precedence.
+            bool isOpen = !openingTimes.Any(o => o.IsClosed)
+                && openingTimes.Any(o => o.Open is { } open && o.Close is { } close
+                    && open <= time && time < close);
+
+            if (onlyOpen && !isOpen)
+            {
+                continue;
+            }
+
+            results.Add(new RestaurantSearchResult(candidate.Restaurant, candidate.Distance, isOpen));
+            if (results.Count == limit)
+            {
+                break;
+            }
+        }
+
+        return LogicResultGeneric<IEnumerable<RestaurantSearchResult>>.Success(results);
     }
 }
